@@ -85,12 +85,13 @@
   }
   /* Sterne: x, y, Groesse, Helligkeit - bewusst unregelmaessig, mit Haeufungen und Luecken */
   var STARS=[[98,21,.28,.5],[103,33,.4,.8],[105,35.5,.25,.5],[110,23,.25,.45],[113,51,.25,.4],[133,40,.25,.4],[148,46,.25,.45],[166,20.5,.3,.6],[169,37,.45,.9],[171.5,39,.22,.5],[173,35,.22,.45],[181,27,.3,.55],[176,55,.22,.4],
-    [191,22,.5,.95],[195,24.5,.22,.45],[193,41,.25,.45],[203,29,.3,.6],[205,31.5,.22,.45],[206.5,28,.22,.4],[213,46,.25,.45],[222,21,.25,.5],[229,37,.45,.85],[232,51,.22,.4],[271,23,.35,.7],[268,52,.25,.45]];
-  /* Grosser Wagen ueber der Elbphilharmonie, gerechnet aus den echten Sternpositionen */
-  var WAGEN=[[160.2,19.8],[160.6,29.4],[147.6,34.2],[142.2,28.4],[132.4,30.2],[125,32.1],[119,42]], LINIE=[6,5,4,3,0,1,2,3];
-  function wagen(){
-    return '<path d="M'+LINIE.map(function(i){ return WAGEN[i].join(' '); }).join(' L')+'" fill="none" stroke="#C9D8FF" stroke-width=".35" opacity=".28"/>'+
-      WAGEN.map(function(s,i){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="1.5" fill="#BFD2FF" opacity=".18"/><circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(i===3?.5:.72)+'" fill="#FFFFFF"/>'; }).join('');
+    [193,43,.25,.45],[204,21,.22,.4],[215,47,.25,.45],[225,20.5,.28,.5],[190.5,33,.22,.4],[229,37,.45,.85],[232,51,.22,.4],[271,23,.35,.7],[268,52,.25,.45]];
+  /* Zwei echte Sternbilder, gerechnet aus den wahren Sternpositionen im gleichen Massstab. Bewusst ohne Linien: wer sie kennt, findet sie.
+     Links ueber der Elbphilharmonie der Grosse Wagen, rechts neben dem Mond Kassiopeia (das "W") */
+  var BILDER=[[160.2,19.8,.72],[160.6,29.4,.66],[147.6,34.2,.66],[142.2,28.4,.48],[132.4,30.2,.72],[125,32.1,.7],[119,42,.72],
+    [194.8,24.3,.5],[201.1,30.6,.62],[207.7,29.7,.7],[211.4,37.3,.7],[218.5,32.5,.68]];
+  function sternbilder(){
+    return BILDER.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*2).toFixed(2)+'" fill="#BFD2FF" opacity=".18"/><circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#FFFFFF"/>'; }).join('');
   }
   /* Lichter der Stadt: x, y, Farbe (w warm, k kuehl, r rot) */
   var CITY=[[102,73,'w'],[106,76,'w'],[111,72,'k'],[152,76,'w'],[157,77.4,'w'],[163,75.6,'k'],[169,77.2,'w'],[176,76,'w'],[182,77.4,'w'],[192,77,'w'],[199,76.4,'k'],
@@ -156,7 +157,7 @@
     if(M&&M.sun) h='<defs><radialGradient id="zSun"><stop offset="0" stop-color="'+M.sun.h+'" stop-opacity=".9"/><stop offset="1" stop-color="'+M.sun.h+'" stop-opacity="0"/></radialGradient></defs>'+
       '<circle cx="'+M.sun.x+'" cy="'+sy+'" r="34" fill="url(#zSun)"/>'+(alt>-1.5?'<circle cx="'+M.sun.x+'" cy="'+sy+'" r="'+M.sun.r+'" fill="'+M.sun.c+'"/>':'');
     if(mood==='nacht') h='<defs><radialGradient id="zMoon"><stop offset="0" stop-color="#DCE6FF" stop-opacity=".5"/><stop offset="1" stop-color="#DCE6FF" stop-opacity="0"/></radialGradient></defs>'+
-      STARS.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#FFFFFF" opacity="'+s[3]+'"/>'; }).join('')+wagen()+moon(d);
+      STARS.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#FFFFFF" opacity="'+s[3]+'"/>'; }).join('')+sternbilder()+moon(d);
     var skyRect=skyG.firstElementChild, hz=svg.querySelector('#z-himmel');
     if(!hz){ hz=document.createElementNS(NS,'g'); hz.setAttribute('id','z-himmel'); hz.setAttribute('clip-path','url(#panes)'); elG.parentNode.insertBefore(hz,elG); }
     hz.innerHTML=h;
@@ -208,32 +209,55 @@
   var PLANE='<path d="M-5 0 Q-4.4 -.9 -3 -.9 L3.6 -.8 L5.4 -2.8 L6.2 -2.8 L5.4 0 Q4 .7 0 .7 L-3.6 .7 Q-4.8 .6 -5 0 Z" fill="#7486B5"/><path d="M-.8 .1 L2.6 2.1 L3.5 2.1 L1.6 .1 Z" fill="#5A6B99"/>'+
     '<g fill="#FFE6AE"><rect x="-3" y="-.5" width=".5" height=".5"/><rect x="-1.9" y="-.5" width=".5" height=".5"/><rect x="-.8" y="-.5" width=".5" height=".5"/><rect x=".3" y="-.5" width=".5" height=".5"/><rect x="1.4" y="-.5" width=".5" height=".5"/></g>'+
     '<g class="z-rot"><circle cx="0" cy="1" r="2.3" fill="#FF5A4E" opacity=".35"/><circle cx="0" cy="1" r=".8" fill="#FF6A5C"/></g><g class="z-blitz"><circle cx="5.9" cy="-2.6" r="2.6" fill="#FFFFFF" opacity=".35"/><circle cx="5.9" cy="-2.6" r=".8" fill="#FFFFFF"/></g>';
-  var WING='<path d="M-1.6 .3 C-2.6 -3.6 -.6 -7.6 4.2 -9 C5.6 -6.6 5.2 -2.6 2.6 .3 Z"';
-  var OWL='<g transform="translate(.8 -.8)"><g class="z-fluegel">'+WING+' fill="#6F6258"/></g></g><path d="M3 -.9 L7.4 -.5 L7.2 1.1 L2.8 1.3 Z" fill="#7D6E60"/><ellipse cx="0" cy="0" rx="4.4" ry="2.2" fill="#A08D78"/><ellipse cx="-.6" cy=".7" rx="3.2" ry="1.3" fill="#CBB99E"/>'+
+  var OWL='<path class="z-hinten" fill="#665A50"/><path d="M3 -.9 L7.4 -.5 L7.2 1.1 L2.8 1.3 Z" fill="#7D6E60"/><ellipse cx="0" cy="0" rx="4.4" ry="2.2" fill="#A08D78"/><ellipse cx="-.6" cy=".7" rx="3.2" ry="1.3" fill="#CBB99E"/>'+
     '<path d="M-5.9 -2.6 L-5.3 -4 L-4.3 -3 Z M-2.1 -2.6 L-2.7 -4 L-3.7 -3 Z" fill="#8A7864"/><circle cx="-4" cy="-1" r="2.4" fill="#A08D78"/><ellipse cx="-4.9" cy="-1" rx="1.15" ry="1.35" fill="#E9DBC0"/><ellipse cx="-3.1" cy="-1" rx="1.15" ry="1.35" fill="#E9DBC0"/>'+
     '<g class="z-augen"><circle cx="-4.8" cy="-1.1" r=".68" fill="#FFC93C"/><circle cx="-3.2" cy="-1.1" r=".68" fill="#FFC93C"/><circle cx="-4.8" cy="-1.1" r=".32" fill="#1E2228"/><circle cx="-3.2" cy="-1.1" r=".32" fill="#1E2228"/></g><path d="M-4.25 -.5 L-3.75 -.5 L-4 .2 Z" fill="#D9973A"/>'+
-    '<g transform="translate(.2 -.4)"><g class="z-fluegel">'+WING+' fill="#8C7A67"/><path class="z-feder" d="M.6 -1 Q1 -4.6 3.6 -7 M2 -.8 Q2.6 -3.6 4.3 -5.4" fill="none" stroke="#6F6258" stroke-width=".35"/></g></g>';
+    '<path class="z-vorn" fill="#8F7D6A"/><path class="z-saum" fill="#6F6258"/>';
+  /* Eulenfluegel: breite, runde Schwinge. Der Schlag beginnt an der Schulter und laeuft verzoegert zur Spitze,
+     dadurch biegt sich der Fluegel wie ein S. a = Winkel an jeder Stelle der Schwinge. */
+  function wingPts(phi,k,side){
+    var N=10, L=13.5*(1-.16*k*Math.max(0,-Math.sin(phi))), x=side*.3-.2, y=-.9, front=[], back=[], seam=[]; /* beim Hochziehen etwas eingezogen */
+    for(var i=0;i<=N;i++){
+      var u=i/N, a=(12*(1-k)+k*(8+(44+24*u)*Math.cos(phi-1.65*u)))*Math.PI/180;
+      if(i){ x+=L/N*Math.cos(a)*(side>0?.5:.1); y-=L/N*(Math.sin(a)-side*.27*Math.cos(a)); /* schraeg gesehen: der nahe Fluegel kommt auf uns zu, der ferne geht weg */ }
+      var c=u<.62?4.7+.5*Math.sin(u*4):5*Math.sqrt(Math.max(0,1-Math.pow((u-.62)/.385,2)));
+      front.push([x-c*.45,y]); back.push([x+c*.55,y+c*.2]); seam.push([x+c*.2,y+c*.1]);
+    }
+    return {front:front,back:back,seam:seam};
+  }
+  function curve(A,B){ /* glatte, geschlossene Form aus zwei Kanten */
+    var p=A.concat(B.slice().reverse()), d='M'+p[0][0].toFixed(2)+' '+p[0][1].toFixed(2);
+    for(var i=1;i<p.length-1;i++) d+=' Q'+p[i][0].toFixed(2)+' '+p[i][1].toFixed(2)+' '+((p[i][0]+p[i+1][0])/2).toFixed(2)+' '+((p[i][1]+p[i+1][1])/2).toFixed(2);
+    return d+' L'+p[p.length-1][0].toFixed(2)+' '+p[p.length-1][1].toFixed(2)+' Z';
+  }
+  /* vier ruhige Schlaege, dann gleiten */
+  function owlPose(g,ms){
+    var P=1050, C=P*4+1900, t=ms%C, k=t<P*4?Math.min(1,t/350,(P*4-t)/450):0; k=k*k*(3-2*k);
+    var phi=t/P*2*Math.PI, v=wingPts(phi,k,1), h=wingPts(phi-.12,k,-1);
+    g.querySelector('.z-vorn').setAttribute('d',curve(v.front,v.back)); g.querySelector('.z-saum').setAttribute('d',curve(v.seam,v.back)); g.querySelector('.z-hinten').setAttribute('d',curve(h.front,h.back));
+    g.querySelector('.z-koerper').setAttribute('transform','translate(0 '+(-.8*k*Math.sin(phi)).toFixed(2)+')'); /* Abschlag hebt den Koerper */
+  }
   var CSS='.z-rot{animation:zRot 1.3s linear infinite}.z-blitz{animation:zBlitz 1.3s linear infinite}'+
     '@keyframes zRot{0%,14%{opacity:1}18%,100%{opacity:0}}@keyframes zBlitz{0%,48%{opacity:0}50%,54%{opacity:1}56%,60%{opacity:0}62%,66%{opacity:1}68%,100%{opacity:0}}'+
-    '.z-fluegel{animation:zFlug 3.4s ease-in-out infinite}@keyframes zFlug{0%{transform:scaleY(.95)}10%{transform:scaleY(-.55)}20%{transform:scaleY(.95)}30%{transform:scaleY(-.55)}40%{transform:scaleY(.95)}50%{transform:scaleY(-.5)}62%{transform:scaleY(.3)}88%{transform:scaleY(.36)}100%{transform:scaleY(.95)}}'+
     '.z-augen{transform-box:fill-box;transform-origin:center;animation:zAugen 4.1s linear infinite}@keyframes zAugen{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}';
   var nightT=[], flying={};
   function still(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function isNight(){ return document.getElementById('stage').getAttribute('data-tageszeit')==='nacht'; }
   /* fliegt einmal durchs Fenster und raeumt sich danach selbst weg */
-  function flyer(id,before,art,frames,ms){
+  function flyer(id,before,art,frames,ms,blur,pose){
     if(!svg||flying[id]||!isNight()) return;
     var host=group(id,before), g=document.createElementNS(NS,'g');
-    g.innerHTML='<style>'+CSS+'</style>'+art; host.appendChild(g);
+    g.innerHTML='<style>'+CSS+'</style><filter id="'+id+'-f" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="'+blur+'"/></filter><g filter="url(#'+id+'-f)"><g class="z-koerper">'+art+'</g></g>'; host.appendChild(g);
     var a=g.animate(frames,{duration:ms,easing:'linear',fill:'both'});
+    if(pose) (function f(){ if(!g.parentNode&&flying[id]!==a) return; pose(g,+a.currentTime||0); requestAnimationFrame(f); })(); /* haengt an der Uhr der Animation, pausiert also mit ihr */
     flying[id]=a; a.onfinish=a.oncancel=function(){ g.remove(); delete flying[id]; };
   }
-  function plane(){ /* fliegt nach links, dicht am Mond vorbei */
-    flyer('z-flugzeug',svg.querySelector('#elphi').parentNode,PLANE,[{transform:'translate(284px,37px) rotate(5deg)'},{transform:'translate(84px,20px) rotate(5deg)'}],26000);
+  function plane(){ /* weit weg, waagerecht nach links, am Mond vorbei */
+    flyer('z-flugzeug',svg.querySelector('#elphi').parentNode,PLANE,[{transform:'translate(280px,32.5px) scale(.62)'},{transform:'translate(90px,32.5px) scale(.62)'}],32000,.55);
   }
-  function owl(){
-    var f=[]; for(var i=0;i<=24;i++){ var u=i/24; f.push({transform:'translate('+(286-206*u).toFixed(1)+'px,'+(43+3*Math.sin(u*9)-2*u).toFixed(1)+'px) scale(.72)'}); }
-    flyer('z-eule',svg.querySelector('#elphi').parentNode,OWL,f,21000); /* weit hinten, hinter der Elbphilharmonie */
+  function owl(){ /* weit hinten, hinter der Elbphilharmonie */
+    var f=[]; for(var i=0;i<=24;i++){ var u=i/24; f.push({transform:'translate('+(286-206*u).toFixed(1)+'px,'+(44+2.5*Math.sin(u*8)-2*u).toFixed(1)+'px) scale(.72)'}); }
+    flyer('z-eule',svg.querySelector('#elphi').parentNode,OWL,f,21000,.42,owlPose);
   }
   function nightLife(){
     nightStop(); if(!svg||!isNight()||still()) return;
