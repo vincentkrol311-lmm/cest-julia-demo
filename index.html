@@ -188,6 +188,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .stage[data-tageszeit="nacht"] #terr-lamp circle{fill:#5E647A}
 /* v48: Grashalme nachts so dunkel wie der Rest */
 .stage[data-tageszeit="nacht"] #rh-grass{stroke:#5A5E6B}
+/* v49: am Computer leuchtet Antippbares leicht auf */
+.e-glanz{opacity:0;transition:opacity .28s ease;pointer-events:none}.e-glanz.an{opacity:1}
+@media (hover:hover) and (pointer:fine){.chat .stage .walker>.jpw>svg.jl{transition:filter .28s ease}.chat .stage .walker:hover>.jpw>svg.jl{filter:drop-shadow(0 0 5px rgba(255,214,140,.75))}}
 .zeit-test{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:6px}
 .zeit-test button{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #d8c47a;background:#fff;color:#5b4a00;cursor:pointer}
 .zeit-test button[aria-pressed="true"]{background:#5b4a00;color:#fff}
@@ -274,7 +277,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
 <script src="julia.js?v=41"></script>
-<script src="julia-zeit.js?v=48"></script>
+<script src="julia-zeit.js?v=49"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1506,7 +1509,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
  fetch('buehne_bg_'+m[1]+'.svg?v=45').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=41"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
   var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=41'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
-  if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
+  if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); entdecken(); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
 
@@ -1722,8 +1725,49 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   window.__binderTip=function(){ if(!tipped) toggle(); };
   window.__binderToggle=toggle;
+  /* v49: Ordner kippelt kurz (macht neugierig, kippt aber nicht um) */
+  window.__binderKippel=function(){
+   if(tipped||busy) return;
+   var t0=performance.now(), ms=1000;
+   (function step(){
+    if(tipped||busy) return;
+    var u=Math.min(1,(performance.now()-t0)/ms);
+    if(u<1){ ord.setAttribute('transform','rotate('+(4.2*Math.abs(Math.sin(u*Math.PI*2.5))*Math.pow(1-u,1.6)).toFixed(2)+' 34.5 66)'); requestAnimationFrame(step); }
+    else ord.removeAttribute('transform');
+   })();
+  };
+  window.__binderTipped=function(){ return tipped; };
   var hit=document.getElementById('ordner-hit');
   if(hit) hit.addEventListener('click', function(ev){ ev.stopPropagation(); toggle(); });
+ }
+ /* v49: Easter Eggs entdecken, ohne etwas hinzuschreiben: selten eine kleine Bewegung, am Computer ein leichtes Aufleuchten */
+ function entdecken(){
+  var ord=document.getElementById('ordner-kipp'), oh=document.getElementById('ordner-hit'), terr=document.getElementById('terrarium'), rg=document.getElementById('rh-g');
+  if(!ord||!oh||!terr||!rg) return;
+  var ruhe=matchMedia('(prefers-reduced-motion: reduce)').matches, NS='http://www.w3.org/2000/svg';
+  /* Aufleuchten */
+  if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+   var df=document.createElementNS(NS,'defs'); df.innerHTML='<radialGradient id="eGlanz"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".62"/><stop offset=".55" stop-color="#FFD27A" stop-opacity=".28"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient><filter id="eWeich" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="1.5"/></filter>'; terr.parentNode.insertBefore(df,terr);
+   var mk=function(html,vor){ var e=document.createElementNS(NS,'g'); e.setAttribute('class','e-glanz'); e.innerHTML=html; vor.parentNode.insertBefore(e,vor); return e; };
+   var go=mk('<rect x="22.8" y="40.8" width="12.9" height="26" rx="1.6" fill="#FFD27A" filter="url(#eWeich)"/>',ord), gr=mk('<ellipse cx="336.4" cy="92" rx="25" ry="17" fill="url(#eGlanz)"/>',document.getElementById('rh-breath'));
+   [[oh,go],[terr,gr]].forEach(function(p){ p[0].addEventListener('mouseenter',function(){ p[1].classList.add('an'); }); p[0].addEventListener('mouseleave',function(){ p[1].classList.remove('an'); }); });
+   oh.addEventListener('click',function(){ go.classList.remove('an'); });
+  }
+  if(ruhe) return;
+  /* Kleine Bewegung: erst nach 25 s, dann alle 50 bis 80 s, nur wenn gerade niemand tippt; was schon entdeckt ist, lockt nicht mehr */
+  var gefunden={}, zuletzt=Date.now(), rest=25000, n=0, tick=Date.now();
+  oh.addEventListener('click',function(){ gefunden.ordner=1; }); terr.addEventListener('click',function(){ gefunden.nashorn=1; });
+  ['pointerdown','keydown','input'].forEach(function(ev){ document.addEventListener(ev,function(){ zuletzt=Date.now(); },true); });
+  document.getElementById('zeitTest').addEventListener('click',function(){ rest=12000; gefunden={}; });
+  setInterval(function(){
+   var now=Date.now(), dt=Math.min(1500,now-tick); tick=now;
+   if(window.__stagePaused||document.hidden) return;
+   rest-=dt; if(rest>0 || now-zuletzt<8000) return;
+   var w=[];
+   if(!gefunden.nashorn) w.push('nashorn'); if(!gefunden.ordner && !window.__binderTipped()) w.push('ordner');
+   rest=50000+Math.random()*30000; if(!w.length) return;
+   if(w[n++%w.length]==='nashorn') window.__rhinoOhr(); else window.__binderKippel();
+  },1000);
  }
  function rhinoWalk(){
   var img=document.getElementById('rh-img'), trn=document.getElementById('rh-turn'), lie=document.getElementById('rh-lie'), vp=document.getElementById('rh-vp'), schVp=document.getElementById('rh-sch-vp'), sch=document.getElementById('rh-sch'), stVp=document.getElementById('rh-st-vp'), stImg=document.getElementById('rh-st'), dust=document.getElementById('rh-sdust'), stDust=document.getElementById('rh-stdust'), stSnort=document.getElementById('rh-stsnort'), g=document.getElementById('rh-g'), br=document.getElementById('rh-breath'), sh=document.getElementById('rh-shadow');
@@ -1734,7 +1778,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    g.setAttribute('transform', !mirror ? ('translate('+(x-X0)+' 0)') : ('translate('+(x+FW/2)+' 0) scale(-1 1) translate('+(-(X0+FW/2))+' 0)'));
    shTick();
   }
-  function showMainVp(){ if(atem) atem.style.display='none'; if(vp) vp.style.display=''; if(schVp) schVp.style.display='none'; if(stVp) stVp.style.display='none'; }
+  function showMainVp(){ if(ohr){ ohr.style.display='none'; ohrT0=0; } if(atem) atem.style.display='none'; if(vp) vp.style.display=''; if(schVp) schVp.style.display='none'; if(stVp) stVp.style.display='none'; }
   function drawWalk(){
    showMainVp(); trn.style.display='none'; if(lie) lie.style.display='none'; img.style.display='';
    img.setAttribute('x', -120*f);
@@ -1834,7 +1878,32 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    sh.setAttribute('rx',(baseRx*(0.92+0.38*k)).toFixed(2));
    sh.setAttribute('opacity',(0.34-0.12*k).toFixed(3));
   }
-  var shRun=false; function loopSh(){ if(window.__stagePaused||document.hidden){ shRun=false; return; } shTick(); atemTick(); requestAnimationFrame(loopSh); }
+  var shRun=false; function loopSh(){ if(window.__stagePaused||document.hidden){ shRun=false; return; } shTick(); if(!ohrTick()) atemTick(); requestAnimationFrame(loopSh); }
+  /* v49: seltenes Ohrzucken, macht neugierig - tags im Stehen, nachts in der Atempause */
+  var ohr=null, ohrOk=false, ohrWill=false, ohrT0=0, standBis=0, OHR=[[0,0],[90,-24],[190,10],[290,-20],[400,6],[560,0]];
+  function ohrTick(){
+   var now=performance.now(), nacht=mode==='sleep';
+   if(!ohrT0){
+    if(!ohrWill || !ohrOk || !lie) return false;
+    if(nacht ? !(isNight() && atem && atem.style.display!=='none' && atemT%5600>4700 && atemT%5600<5000) : !(mode==='stand' && standBis-now>620 && f===0 && img.style.display!=='none' && vp.style.display!=='none')) return false;
+    ohrWill=false; ohrT0=now;
+   }
+   var t=now-ohrT0;
+   if(t>=560 || (mode!=='stand' && !nacht)){ ohrT0=0; ohr.style.display='none'; if(nacht) atem.style.display=''; else if(mode==='stand') img.style.display=''; return false; }
+   var i=0; while(t>=OHR[i+1][0]) i++;
+   var u=(t-OHR[i][0])/(OHR[i+1][0]-OHR[i][0]), a=OHR[i][1]+(OHR[i+1][1]-OHR[i][1])*u*u*(3-2*u);
+   ohr.setAttribute('x', -120*((nacht?10:0)+Math.max(0,Math.min(9,Math.round((a+24)/4)))));
+   ohr.style.display=''; img.style.display='none'; if(atem) atem.style.display='none'; lie.style.display='none';
+   return true;
+  }
+  window.__rhinoOhr=function(){
+   if(!ohr){
+    var pre=new Image();
+    ohr=document.createElementNS('http://www.w3.org/2000/svg','image'); ohr.setAttribute('id','rh-ohr'); ohr.setAttribute('width',2400); ohr.setAttribute('height',79); ohr.style.display='none'; lie.parentNode.appendChild(ohr);
+    pre.onload=function(){ ohr.setAttribute('href',pre.src); ohrOk=true; }; pre.src='nashorn_D_ohr.webp?v=49';
+   }
+   ohrWill=true;
+  };
   /* v48: Nachts atmet das schlafende Nashorn - Ruecken und Nuestern heben sich, jeder dritte Zug ist tief, danach ein Hauch an der Nase */
   var atem=null, atemOk=false, atemT=0, atemLast=0, hauch=null;
   function atemTick(){
@@ -1868,7 +1937,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 
   function doStand(ms, cb){
    var myGen=gen;
-   mode='stand'; f=0; drawWalk(); setBreath(true);
+   mode='stand'; standBis=performance.now()+ms; f=0; drawWalk(); setBreath(true);
    setTimeout(function(){ if(myGen===gen && cb) cb(); }, ms);
   }
   function doWalk(totalFrames, cb){
@@ -2018,10 +2087,10 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   /* v19f: Startet schlafend im dunklen Buero, wacht beim Terrarium-Spot-Flackern auf und steht sanft auf; Klick weckt auch aus Live-Nickerchen */
   var terrEl=document.getElementById('terrarium'), stompCool=0;
-  /* v48: nachts nur gucken - Kopf hoch, Augen fallen zu, noch einmal muede hoch, dann schlaeft es weiter */
+  /* v48: nachts nur gucken - Kopf einmal hoch, kurz schauen, Augen fallen zu, dann schlaeft es weiter */
   function kurzGucken(){
    gen++; clearTimeout(napTimer); mode='peek'; setBreath(false);
-   var S=[[37,27,420],[27,27,1100],[27,33,800],[33,33,350],[33,29,600],[29,29,650],[29,37,1300]], i=0;
+   var S=[[37,27,480],[27,27,1500],[27,37,1700]], i=0;
    (function weiter(){
     if(i>=S.length){ napping=true; mode='sleep'; drawLie(37); setBreath(true); return; }
     var s=S[i++]; anim(s[2], function(p){ drawLie(Math.round(s[0]+(s[1]-s[0])*ease(p))); }, weiter);
