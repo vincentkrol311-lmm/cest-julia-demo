@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 168" preserveAspectRatio="xMaxYMax slice">
   <rect width="390" height="168" fill="#E7EEF6"/>
   <rect y="0" width="390" height="10" fill="#EEF3F9"/>
+  <rect y="10" width="390" height="116" fill="url(#mWand)"/>
   <!-- Hamburg-/Elbe-Fenster (Aussicht weich geblurrt, auf Scheiben geclippt) -->
   <defs>
     <clipPath id="panes"><rect x="96" y="18" width="88" height="90" rx="1.5"/><rect x="188" y="18" width="86" height="90" rx="1.5"/></clipPath>
@@ -9,6 +10,17 @@
     <linearGradient id="elphiGlass" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#A7C2D8"/><stop offset=".55" stop-color="#8FAFCB"/><stop offset="1" stop-color="#7C9DBC"/></linearGradient>
     <filter id="elphiBlur" x="-8%" y="-8%" width="116%" height="116%"><feGaussianBlur stdDeviation="1.15"/></filter>
     <filter id="bkBlur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="0.55"/></filter><filter id="gullFar" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="0.45"/></filter><filter id="gullNear" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="0.2"/></filter><filter id="gullBig" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.7"/></filter><filter id="viewBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.0"/></filter>
+    <!-- v50: Materialien fuer das Buero: Eiche, Buchruecken, Schatten -->
+    <linearGradient id="mEiche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDBF97"/><stop offset=".3" stop-color="#CDA97B"/><stop offset="1" stop-color="#A98357"/></linearGradient>
+    <linearGradient id="mEicheS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D6B68C"/><stop offset="1" stop-color="#B08B5E"/></linearGradient>
+    <linearGradient id="mRuecken" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0F1C36" stop-opacity=".22"/><stop offset=".16" stop-color="#FFFFFF" stop-opacity=".26"/><stop offset=".42" stop-color="#FFFFFF" stop-opacity=".05"/><stop offset="1" stop-color="#0F1C36" stop-opacity=".34"/></linearGradient>
+    <linearGradient id="mFall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A" stop-opacity=".3"/><stop offset="1" stop-color="#1B2A4A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="mSeite" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1B2A4A" stop-opacity=".2"/><stop offset="1" stop-color="#1B2A4A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="mGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0D9A0"/><stop offset=".45" stop-color="#C9A25A"/><stop offset="1" stop-color="#8F6E35"/></linearGradient>
+    <linearGradient id="mFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFCFE"/><stop offset="1" stop-color="#E3E9F1"/></linearGradient>
+    <linearGradient id="mBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE9DE"/><stop offset="1" stop-color="#D5CBB9"/></linearGradient>
+    <radialGradient id="mWand" cx=".5" cy=".1" r=".8"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".5"/><stop offset="1" stop-color="#B9C8DA" stop-opacity=".28"/></radialGradient>
+    <filter id="mWeich" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4EEF8"/><stop offset="1" stop-color="#F4F1EC"/></linearGradient>
   </defs>
   <rect x="92" y="14" width="186" height="98" rx="3" fill="#F3F6FA"/>
@@ -101,10 +113,13 @@
     <line x1="186" y1="17" x2="186" y2="109" stroke-width="3"/>
     <line x1="95" y1="62" x2="275" y2="62" stroke-width="1.4"/>
   </g>
-  <rect x="90" y="110" width="190" height="3.4" rx="1.2" fill="#DCE4EE"/>
+  <g fill="none" stroke-width=".5"><rect x="92.9" y="14.9" width="184.2" height="96.2" rx="3" stroke="#FFFFFF" opacity=".8"/><rect x="95.4" y="17.4" width="179.2" height="91.2" rx="1.6" stroke="#8FA0B6" opacity=".75"/><path d="M184.6 18 V108 M94 111.3 H276" stroke="#FFFFFF" opacity=".7"/><path d="M187.4 18 V108 M96 62.8 H274" stroke="#8FA0B6" opacity=".6"/></g>
+  <rect x="93" y="113" width="184" height="5" fill="url(#mFall)" opacity=".7"/>
+  <rect x="90" y="110" width="190" height="3.6" rx="1" fill="url(#mFront)"/><rect x="90.6" y="110.1" width="188.8" height=".6" rx=".3" fill="#FFFFFF"/><rect x="90.4" y="113" width="189.2" height=".6" rx=".3" fill="#A9B7C8"/>
   <style>#elbe-ship,#elbe-ship2,#elbe-cs1,#elbe-bk{transform:translate(-200px,84px)}</style>
   <rect x="0" y="126" width="390" height="26" fill="#DCE5EF"/>
-  <rect x="0" y="125" width="390" height="1.5" fill="#CFDAE6"/>
+  <rect x="0" y="126" width="390" height="4" fill="url(#mFall)" opacity=".6"/><rect x="82" y="131" width="42" height="14" rx=".6" fill="#E6EDF5"/><path d="M82 145 V131 H124" fill="none" stroke="#AFBDCE" stroke-width=".7"/><path d="M124 131 V145 H82" fill="none" stroke="#FFFFFF" stroke-width=".8"/><rect x="130" y="131" width="42" height="14" rx=".6" fill="#E6EDF5"/><path d="M130 145 V131 H172" fill="none" stroke="#AFBDCE" stroke-width=".7"/><path d="M172 131 V145 H130" fill="none" stroke="#FFFFFF" stroke-width=".8"/><rect x="178" y="131" width="42" height="14" rx=".6" fill="#E6EDF5"/><path d="M178 145 V131 H220" fill="none" stroke="#AFBDCE" stroke-width=".7"/><path d="M220 131 V145 H178" fill="none" stroke="#FFFFFF" stroke-width=".8"/><rect x="226" y="131" width="42" height="14" rx=".6" fill="#E6EDF5"/><path d="M226 145 V131 H268" fill="none" stroke="#AFBDCE" stroke-width=".7"/><path d="M268 131 V145 H226" fill="none" stroke="#FFFFFF" stroke-width=".8"/>
+  <rect x="0" y="124" width="390" height="2.6" fill="url(#mFront)"/><rect x="0" y="126.3" width="390" height=".5" fill="#A9B7C8"/>
   <!-- Original CEST-Logo (C.E.S.T GROUP mit Rhino) als dezentes Wandschild -->
   <!-- Original CEST-Logo im duennen Bilderrahmen -->
   <g id="logo-rahmen">
@@ -116,34 +131,39 @@
   </g>
   <!-- Regal links -->
   <g id="regal">
-    <rect x="8" y="38" width="66" height="88" fill="#D3DEEA"/>
-    <rect x="8" y="66" width="66" height="2.6" fill="#C2D0DF"/><rect x="8" y="96" width="66" height="2.6" fill="#C2D0DF"/><rect x="8" y="124" width="66" height="2.4" fill="#C2D0DF"/>
+    <rect x="11" y="41" width="66" height="86" fill="#1B2A4A" opacity=".2" filter="url(#mWeich)"/>
+    <rect x="8" y="38" width="66" height="88" fill="#C3D0DF"/>
+    <g fill="url(#mFall)"><rect x="10" y="40.4" width="62" height="9"/><rect x="10" y="68.6" width="62" height="9"/><rect x="10" y="98.6" width="62" height="8"/></g><rect x="10" y="40" width="6" height="84" fill="url(#mSeite)"/><rect x="66" y="40" width="6" height="84" fill="url(#mSeite)" transform="matrix(-1 0 0 1 138 0)"/>
+    <rect x="8" y="38" width="2.2" height="88" fill="url(#mEicheS)"/><rect x="71.8" y="38" width="2.2" height="88" fill="url(#mEicheS)"/>
+    <g fill="url(#mEiche)"><rect x="7.4" y="37.6" width="67.2" height="2.8" rx=".5"/><rect x="10" y="66" width="62" height="2.8"/><rect x="10" y="96" width="62" height="2.8"/><rect x="8" y="123.8" width="66" height="2.8"/></g>
+    <g fill="#F3DDBB" opacity=".85"><rect x="7.6" y="37.6" width="66.8" height=".5"/><rect x="10" y="66" width="62" height=".5"/><rect x="10" y="96" width="62" height=".5"/><rect x="10" y="123.8" width="62" height=".5"/></g>
+    <g stroke="#8C6A41" stroke-width=".22" opacity=".45" fill="none"><path d="M12 67.5 Q26 66.9 40 67.6 T70 67.3"/><path d="M14 97.6 Q30 97 48 97.7 T71 97.3"/><path d="M12 39.2 Q30 38.7 44 39.3 T72 39"/></g>
     <!-- oben: Ordner FAQ / CEST + Kaktus -->
     <g id="regal-ordner-oben">
-      <rect x="12" y="42" width="10.5" height="24" rx="1" fill="#7F9BBC"/><rect x="13.6" y="43.5" width="7.3" height="12.5" rx=".7" fill="#FFFFFF"/><g stroke="#C9D2DE" stroke-width=".28" stroke-linecap="round"><line x1="14.60" y1="46.6" x2="19.90" y2="46.6"/><line x1="14.60" y1="49.9" x2="19.90" y2="49.9"/><line x1="14.60" y1="53.2" x2="19.90" y2="53.2"/></g><circle cx="17.25" cy="58" r=".9" fill="#5F7A9C"/>
+      <rect x="12.6" y="65.2" width="24" height="1" fill="#1B2A4A" opacity=".25"/><rect x="12" y="42" width="10.5" height="24" rx=".8" fill="#2F5190"/><rect x="12" y="42" width="10.5" height="24" rx=".8" fill="url(#mRuecken)"/><rect x="13.6" y="43.5" width="7.3" height="12.5" rx=".7" fill="#FFFFFF"/><g stroke="#C9D2DE" stroke-width=".28" stroke-linecap="round"><line x1="14.60" y1="46.6" x2="19.90" y2="46.6"/><line x1="14.60" y1="49.9" x2="19.90" y2="49.9"/><line x1="14.60" y1="53.2" x2="19.90" y2="53.2"/></g><circle cx="17.25" cy="60" r="1.75" fill="#DDE5EE"/><circle cx="17.25" cy="60" r="1.15" fill="#1B3360"/>
       <path id="hs-faq" transform="translate(18.85 54.8) rotate(-88)" d="M0.3 0 L0.6 -4 M0.6 -4 L2.6 -4.15 M0.45 -2 L2 -2.1 M3 0 L4.4 -4.1 L5.7 0 M3.6 -1.6 L5.2 -1.65 M8.2 -4 C6.6 -4 6.4 0 8 0 C9.6 0 9.8 -4 8.2 -4 Z M8.4 -0.9 L9.7 0.5" fill="none" stroke="#667A92" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round" opacity=".75" filter="url(#folieBlur)"/><rect x="13.6" y="43.5" width="7.3" height="12.5" rx=".7" fill="url(#folieGrad)" opacity=".24" stroke="#C3CFDC" stroke-width=".18" stroke-opacity=".9"/>
-      <g id="ordner-kipp"><rect x="24" y="42" width="10.5" height="24" rx="1" fill="#93ABC8"/><rect x="25.6" y="43.5" width="7.3" height="12.5" rx=".7" fill="#FFFFFF"/><g stroke="#C9D2DE" stroke-width=".28" stroke-linecap="round"><line x1="26.60" y1="46.6" x2="31.90" y2="46.6"/><line x1="26.60" y1="49.9" x2="31.90" y2="49.9"/><line x1="26.60" y1="53.2" x2="31.90" y2="53.2"/></g><circle cx="29.25" cy="58" r=".9" fill="#6E89AB"/>
+      <g id="ordner-kipp"><rect x="24" y="42" width="10.5" height="24" rx=".8" fill="#5F86B8"/><rect x="24" y="42" width="10.5" height="24" rx=".8" fill="url(#mRuecken)"/><rect x="25.6" y="43.5" width="7.3" height="12.5" rx=".7" fill="#FFFFFF"/><g stroke="#C9D2DE" stroke-width=".28" stroke-linecap="round"><line x1="26.60" y1="46.6" x2="31.90" y2="46.6"/><line x1="26.60" y1="49.9" x2="31.90" y2="49.9"/><line x1="26.60" y1="53.2" x2="31.90" y2="53.2"/></g><circle cx="29.25" cy="60" r="1.75" fill="#DDE5EE"/><circle cx="29.25" cy="60" r="1.15" fill="#35557F"/>
       <rect x="25.6" y="43.5" width="7.3" height="12.5" rx=".7" fill="url(#folieGrad)" opacity=".24" stroke="#C3CFDC" stroke-width=".18" stroke-opacity=".9"/></g>
     </g>
     <rect id="ordner-hit" x="22" y="39" width="26" height="28" fill="transparent" style="cursor:pointer;pointer-events:all"/><g id="regal-kaktus" transform="translate(55.5 66)">
-      <path d="M-7 0 L7 0 L5.6 -9 L-5.6 -9 Z" fill="#D9C2AC"/><rect x="-6.4" y="-10.6" width="12.8" height="2.2" rx=".8" fill="#E5D2BF"/>
-      <rect x="-3" y="-23" width="6" height="14" rx="3" fill="#8FB89A"/>
+      <path d="M-7 0 L7 0 L5.6 -9 L-5.6 -9 Z" fill="#CB8F68"/><path d="M-7 0 L7 0 L5.6 -9 L-5.6 -9 Z" fill="url(#mRuecken)"/><rect x="-6.4" y="-10.6" width="12.8" height="2.2" rx=".8" fill="#DDA57E"/><rect x="-5.7" y="-8.4" width="11.4" height="1" fill="#1B2A4A" opacity=".16"/>
+      <rect x="-3" y="-23" width="6" height="14" rx="3" fill="#6FA583"/><rect x="-3" y="-23" width="6" height="14" rx="3" fill="url(#mRuecken)"/>
       <path d="M-3 -14 L-6 -14 Q-7.5 -14 -7.5 -15.5 L-7.5 -19 Q-7.5 -20.4 -6.2 -20.4 Q-5 -20.4 -5 -19 L-5 -16.4 L-3 -16.4 Z" fill="#8FB89A"/>
       <path d="M3 -17 L5.6 -17 L5.6 -21 Q5.6 -22.4 6.8 -22.4 Q8 -22.4 8 -21 L8 -16.6 Q8 -15 6.4 -15 L3 -15 Z" fill="#9CC2A6"/>
       <circle cx="0" cy="-23.4" r="1.4" fill="#F2B8C6"/>
       <g stroke="#7AA286" stroke-width=".5"><line x1="-1" y1="-20" x2="-1" y2="-12"/><line x1="1.2" y1="-21" x2="1.2" y2="-12"/></g>
     </g>
     <!-- Mitte: Ordner + Briefablage -->
-    <rect x="12" y="72" width="9" height="24" rx="1" fill="#B3C6DA"/><rect x="22" y="72" width="9" height="24" rx="1" fill="#9FB6CF"/><rect x="32" y="72" width="9" height="24" rx="1" fill="#C0D0E1"/>
+    <g id="buecher"><g><rect x="11.4" y="73.5" width="6.2" height="22.5" rx=".6" fill="#24406F"/><rect x="11.4" y="73.5" width="6.2" height="22.5" rx=".6" fill="url(#mRuecken)"/><g fill="#D9B66C"><rect x="11.4" y="76.4" width="6.2" height=".55"/><rect x="11.4" y="77.8" width="6.2" height=".55"/><rect x="11.4" y="90.4" width="6.2" height=".55"/></g><rect x="13" y="80" width="3" height="7.6" rx=".3" fill="#D9B66C" opacity=".85"/></g><g><rect x="17.9" y="77" width="4.6" height="19" rx=".6" fill="#D9652B"/><rect x="17.9" y="77" width="4.6" height="19" rx=".6" fill="url(#mRuecken)"/><g fill="#FBE3CF"><rect x="17.9" y="79.4" width="4.6" height=".55"/><rect x="17.9" y="92.6" width="4.6" height=".55"/></g><rect x="19.6" y="81.6" width="1.2" height="8.6" rx=".3" fill="#FBE3CF"/></g><g><rect x="22.8" y="72" width="7" height="24" rx=".6" fill="#EFE8DA"/><rect x="22.8" y="72" width="7" height="24" rx=".6" fill="url(#mRuecken)"/><rect x="22.8" y="75" width="7" height="6.6" fill="#24406F"/><rect x="24.2" y="77" width="4.2" height=".7" fill="#F3EEE4"/><rect x="24.9" y="78.6" width="2.8" height=".6" fill="#F3EEE4"/><g fill="#24406F"><rect x="22.8" y="91.4" width="7" height=".55"/></g></g><g><rect x="30.1" y="78" width="4.4" height="18" rx=".6" fill="#4E7E8C"/><rect x="30.1" y="78" width="4.4" height="18" rx=".6" fill="url(#mRuecken)"/><g fill="#DCE9EC"><rect x="30.1" y="80.2" width="4.4" height=".55"/><rect x="30.1" y="81.4" width="4.4" height=".55"/><rect x="30.1" y="92.8" width="4.4" height=".55"/></g></g><g><rect x="34.8" y="75" width="4.9" height="21" rx=".6" fill="#7F93AE"/><rect x="34.8" y="75" width="4.9" height="21" rx=".6" fill="url(#mRuecken)"/><rect x="36" y="78.4" width="2.5" height="9.4" rx=".3" fill="#F2F5F9"/><g fill="#F2F5F9"><rect x="34.8" y="92" width="4.9" height=".55"/></g></g><g transform="rotate(-12 44.2 96)"><rect x="44.2" y="76" width="4.2" height="20" rx=".6" fill="#9C3F38"/><rect x="44.2" y="76" width="4.2" height="20" rx=".6" fill="url(#mRuecken)"/><g fill="#E9C9A0"><rect x="44.2" y="78.6" width="4.2" height=".55"/><rect x="44.2" y="79.8" width="4.2" height=".55"/><rect x="44.2" y="92.4" width="4.2" height=".55"/></g></g></g>
     <g id="katalog-stapel">
-      <rect x="49" y="91.4" width="19" height="4.6" rx=".6" fill="#8EA3BC"/><rect x="50.2" y="92.2" width="16.8" height="1.6" fill="#F7F9FB"/><rect x="49" y="91.4" width="1.6" height="4.6" rx=".5" fill="#7A90AB"/>
-      <rect x="50.6" y="87.4" width="16" height="4" rx=".6" fill="#A7B9CE"/><rect x="51.8" y="88.1" width="14" height="1.5" fill="#FFFFFF"/><rect x="50.6" y="87.4" width="1.5" height="4" rx=".5" fill="#95A9C1"/>
-      <rect x="51.4" y="84" width="13" height="3.4" rx=".6" fill="#C3D1E0"/><rect x="52.5" y="84.6" width="11.2" height="1.3" fill="#FFFFFF"/><rect x="51.4" y="84" width="1.4" height="3.4" rx=".5" fill="#B0C1D4"/>
+      <rect x="49" y="91.4" width="19" height="4.6" rx=".6" fill="#2F5190"/><rect x="50.2" y="92.2" width="16.8" height="1.6" fill="#F7F9FB"/><rect x="49" y="91.4" width="1.6" height="4.6" rx=".5" fill="#1F3A6B"/>
+      <rect x="50.6" y="87.4" width="16" height="4" rx=".6" fill="#C9803F"/><rect x="51.8" y="88.1" width="14" height="1.5" fill="#FFFFFF"/><rect x="50.6" y="87.4" width="1.5" height="4" rx=".5" fill="#A3622B"/>
+      <rect x="51.4" y="84" width="13" height="3.4" rx=".6" fill="#5F86B8"/><rect x="52.5" y="84.6" width="11.2" height="1.3" fill="#FFFFFF"/><rect x="51.4" y="84" width="1.4" height="3.4" rx=".5" fill="#45699A"/>
     </g>
     <!-- unten: Archivboxen -->
     <g id="archivboxen">
-      <rect x="12" y="102" width="27" height="22" rx="1.2" fill="#E6ECF2"/><rect x="21" y="106" width="9" height="2.6" rx="1.3" fill="#C4D0DD"/><rect x="17" y="112" width="17" height="6" rx=".8" fill="#FFFFFF"/>
-      <rect x="42" y="102" width="27" height="22" rx="1.2" fill="#DFE6EE"/><rect x="51" y="106" width="9" height="2.6" rx="1.3" fill="#C4D0DD"/><rect x="47" y="112" width="17" height="6" rx=".8" fill="#FFFFFF"/>
+      <rect x="12.2" y="102" width="27" height="22" rx=".8" fill="url(#mBox)"/><rect x="11.7" y="101.4" width="28" height="4" rx=".7" fill="#E9E1D3"/><rect x="11.7" y="101.4" width="28" height=".6" rx=".3" fill="#FFFFFF" opacity=".8"/><rect x="12.2" y="105.4" width="27" height="1.5" fill="url(#mFall)"/><rect x="19.7" y="110" width="12" height="7" rx=".5" fill="url(#mGold)"/><rect x="20.5" y="110.8" width="10.4" height="5.4" rx=".2" fill="#FFFDF8"/><rect x="22.2" y="112.4" width="7" height=".6" fill="#8A97AA"/><rect x="22.2" y="114" width="4.6" height=".6" fill="#B4BECC"/><path d="M24.0 119.2 H27.4" stroke="#B28C4A" stroke-width="1.3" stroke-linecap="round"/><rect x="37.599999999999994" y="105.4" width="1.6" height="18.4" fill="#1B2A4A" opacity=".08"/>
+      <rect x="42.3" y="102" width="27" height="22" rx=".8" fill="url(#mBox)"/><rect x="41.8" y="101.4" width="28" height="4" rx=".7" fill="#E9E1D3"/><rect x="41.8" y="101.4" width="28" height=".6" rx=".3" fill="#FFFFFF" opacity=".8"/><rect x="42.3" y="105.4" width="27" height="1.5" fill="url(#mFall)"/><rect x="49.8" y="110" width="12" height="7" rx=".5" fill="url(#mGold)"/><rect x="50.599999999999994" y="110.8" width="10.4" height="5.4" rx=".2" fill="#FFFDF8"/><rect x="52.3" y="112.4" width="7" height=".6" fill="#8A97AA"/><rect x="52.3" y="114" width="4.6" height=".6" fill="#B4BECC"/><path d="M54.099999999999994 119.2 H57.5" stroke="#B28C4A" stroke-width="1.3" stroke-linecap="round"/><rect x="67.69999999999999" y="105.4" width="1.6" height="18.4" fill="#1B2A4A" opacity=".08"/>
     </g>
   </g>
   <!-- Mitarbeiterin des Monats: kleine gerahmte Urkunde -->
@@ -153,7 +173,7 @@
     <rect x="317.4" y="10.4" width="37.2" height="37.2" fill="#FBFCFD"/>
     <rect x="319.6" y="12.6" width="32.8" height="32.8" fill="none" stroke="#E3D3A8" stroke-width=".8"/>
     <text x="336" y="16.3" font-family="Arial,Helvetica,sans-serif" font-size="3.3" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="29" lengthAdjust="spacingAndGlyphs">MITARBEITERIN</text><text x="336" y="20.3" font-family="Arial,Helvetica,sans-serif" font-size="3.3" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="21" lengthAdjust="spacingAndGlyphs">DES MONATS</text>
-    <circle cx="336" cy="27.6" r="4.6" fill="#E9EEF4"/>
+    <g id="urkunde-portrait" transform="translate(336 28.9) scale(1.36) translate(-336 -27.3)"><circle cx="336" cy="27.6" r="4.6" fill="#DCE5F0"/>
     <path d="M331.4 27.4 Q331.6 22 336 22 Q340.4 22 340.6 27.4 L340.6 31 Q338 29.6 336 29.6 Q334 29.6 331.4 31 Z" fill="#8A5A3C"/>
     <circle cx="336" cy="27" r="2.6" fill="#F0C9A8"/><g id="urkunde-gesicht">
       <path d="M334.4 26 Q334.95 25.6 335.5 25.95" fill="none" stroke="#6B4330" stroke-width=".22" stroke-linecap="round"/><path d="M336.5 25.95 Q337.05 25.6 337.6 26" fill="none" stroke="#6B4330" stroke-width=".22" stroke-linecap="round"/>
@@ -163,17 +183,19 @@
       <path d="M335.2 28.3 Q336 29 336.8 28.3" fill="none" stroke="#C0504A" stroke-width=".26" stroke-linecap="round"/>
       <circle cx="333.45" cy="27.9" r=".3" fill="#FFFFFF" stroke="#D5DCE4" stroke-width=".06"/><circle cx="338.55" cy="27.9" r=".3" fill="#FFFFFF" stroke="#D5DCE4" stroke-width=".06"/>
     </g>
-    <path d="M332.2 32 Q336 30.4 339.8 32 L339.8 32.4 L332.2 32.4 Z" fill="#2E4370"/>
-    <text x="331" y="40.6" font-family="Arial,Helvetica,sans-serif" font-size="5" font-weight="800" text-anchor="middle" fill="#1F2E45">JULIA</text>
+    <path d="M332.2 32 Q336 30.4 339.8 32 L339.8 32.4 L332.2 32.4 Z" fill="#2E4370"/></g>
+    <text x="331" y="42.2" font-family="Arial,Helvetica,sans-serif" font-size="5" font-weight="800" text-anchor="middle" fill="#1F2E45">JULIA</text>
     <circle cx="347" cy="39" r="3.6" fill="#E6B84C"/><circle cx="347" cy="39" r="2.2" fill="#F2CF73"/>
     <path d="M345.4 41.8 L344.6 45 L346.4 44 L347 45.6 L347.6 44 L349.4 45 L348.6 41.8" fill="#D9A43A"/>
   </g>
   <!-- Sideboard rechts -->
-  <rect x="272" y="114" width="118" height="38" fill="#F2F5F9"/>
-  <rect x="270" y="111" width="122" height="4" rx="1.5" fill="#E2E9F1"/>
-  <line x1="331" y1="118" x2="331" y2="152" stroke="#DDE5EE" stroke-width="1.2"/>
-  <rect x="318" y="128" width="9" height="2" rx="1" fill="#CBD6E3"/><rect x="335" y="128" width="9" height="2" rx="1" fill="#CBD6E3"/>
-  
+  <rect x="268.6" y="115" width="5" height="37" fill="url(#mSeite)" transform="matrix(-1 0 0 1 542.2 0)"/>
+  <rect x="272" y="114" width="118" height="38" fill="#DFE7F0"/>
+  <g id="schrank-tueren"><rect x="277" y="118.4" width="52" height="33" rx=".6" fill="url(#mFront)"/><rect x="277" y="118.4" width="52" height="33" rx=".6" fill="none" stroke="#B9C6D6" stroke-width=".5"/><rect x="281" y="122.4" width="44" height="28" fill="#EDF2F7"/><path d="M281 151 V122.4 H325" fill="none" stroke="#AFBDCE" stroke-width=".7"/><path d="M325 122.4 V151" fill="none" stroke="#FFFFFF" stroke-width=".8"/><rect x="331.6" y="118.4" width="52" height="33" rx=".6" fill="url(#mFront)"/><rect x="331.6" y="118.4" width="52" height="33" rx=".6" fill="none" stroke="#B9C6D6" stroke-width=".5"/><rect x="335.6" y="122.4" width="44" height="28" fill="#EDF2F7"/><path d="M335.6 151 V122.4 H379.6" fill="none" stroke="#AFBDCE" stroke-width=".7"/><path d="M379.6 122.4 V151" fill="none" stroke="#FFFFFF" stroke-width=".8"/>
+  <g fill="#1B2A4A" opacity=".2"><rect x="318.5" y="129" width="8.4" height="1.7" rx=".85"/><rect x="334" y="129" width="8.4" height="1.7" rx=".85"/></g><g fill="url(#mGold)"><rect x="318" y="127.8" width="8.4" height="1.8" rx=".9"/><rect x="333.6" y="127.8" width="8.4" height="1.8" rx=".9"/></g></g>
+  <rect x="272" y="115" width="118" height="5" fill="url(#mFall)"/>
+  <rect x="270" y="111.4" width="122" height="4" rx=".8" fill="url(#mEiche)"/><rect x="270.4" y="111.4" width="122" height=".6" fill="#F3DDBB"/><path d="M274 113.9 Q300 113.1 330 114 T390 113.6" fill="none" stroke="#8C6A41" stroke-width=".25" opacity=".5"/>
+
   <g id="terrarium" data-sand-y="102" data-x0="285" data-x1="381" style="cursor:pointer;pointer-events:all"><rect id="terr-hit" x="282" y="64" width="104" height="44" fill="transparent" style="cursor:pointer;pointer-events:all"/>
     <!-- Ebene 1: Innenraum + Sandboden -->
     <g id="terr-inner">

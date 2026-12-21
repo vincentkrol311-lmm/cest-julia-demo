@@ -209,20 +209,22 @@
     var r=svg.querySelector('#z-raum'), terr=svg.querySelector('#terrarium');
     if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,terr); }
     r.innerHTML=M?'<defs><clipPath id="zLampe"><rect x="90" y="-10" width="190" height="26"/></clipPath><radialGradient id="zRaum" cx="185" cy="8" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+M.room+'" stop-opacity="0"/><stop offset=".45" stop-color="'+M.room+'" stop-opacity="'+M.roomMid+'"/><stop offset="1" stop-color="'+M.room+'" stop-opacity="'+M.roomEnd+'"/></radialGradient></defs>'+
-      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z'+(mood==='nacht'?' M332 9 V49 H372 V9 Z':'')+'"/>'+(mood==='nacht'?nachtlicht():''):'';
+      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z'+(mood==='nacht'?' M332 9 V49 H372 V9 Z M6 8 V33 H80 V8 Z':'')+'"/>'+(mood==='nacht'?nachtlicht():''):'';
     bilder(mood==='nacht');
   }
 
   /* ----- Nachtlicht: links indirektes Licht hinter dem Logo, rechts eine Museumslampe ueber der Urkunde ----- */
+  var LED='M5.4 7.4 H81.2 M81.2 7.4 V34.4 M81.2 34.4 H5.4 M5.4 34.4 V7.4'; /* vier gerade LED-Streifen hinter dem Schild */
   function nachtlicht(){
-    return '<defs><filter id="zWeich" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="6"/></filter><filter id="zNah" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>'+
+    return '<defs><filter id="zLed1" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation=".35"/></filter><filter id="zLed2" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="zLed3" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation="3"/></filter><filter id="zNah" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>'+
       '<clipPath id="zHinten"><path clip-rule="evenodd" d="M-20 -20 H110 V70 H-20 Z M6 8 V33 H80 V8 Z M290 -20 H400 V62 H290 Z M332 9 V49 H372 V9 Z"/></clipPath>'+
       '<linearGradient id="zKegel" x1="0" y1="6" x2="0" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".75"/><stop offset=".5" stop-color="#FFD48A" stop-opacity=".34"/><stop offset="1" stop-color="#FFD48A" stop-opacity="0"/></linearGradient>'+
       '<linearGradient id="zBild" x1="0" y1="9" x2="0" y2="49" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE2A8" stop-opacity=".34"/><stop offset=".45" stop-color="#FFD998" stop-opacity=".16"/><stop offset="1" stop-color="#2A3764" stop-opacity=".2"/></linearGradient>'+
       '<radialGradient id="zSpot" cx="352" cy="9" r="13" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF6DC" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"/></radialGradient></defs>'+
-      '<g clip-path="url(#zHinten)"><rect filter="url(#zWeich)" x="4" y="7" width="78" height="29" rx="4" fill="#FFCB7E" opacity=".62"/><rect filter="url(#zNah)" x="6" y="8.4" width="74" height="26" rx="1.5" fill="#FFDFA8" opacity=".6"/>'+
+      '<g clip-path="url(#zHinten)"><rect filter="url(#zNah)" x="9" y="35" width="72" height="5.5" fill="#1B2A4A" opacity=".3"/>'+
+      '<g fill="none" stroke-linecap="round"><path filter="url(#zLed3)" d="'+LED+'" stroke="#FFC878" stroke-width="6" opacity=".42"/><path filter="url(#zLed2)" d="'+LED+'" stroke="#FFD898" stroke-width="2.4" opacity=".8"/><path filter="url(#zLed1)" d="'+LED+'" stroke="#FFF6DF" stroke-width="1.1"/></g>'+
       '<path filter="url(#zNah)" d="M344 5 H360 L379 56 H325 Z" fill="url(#zKegel)"/><rect filter="url(#zNah)" x="333" y="46" width="38" height="7" fill="#1B2A4A" opacity=".34"/></g>'+
-      '<rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
+      '<rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
   }
   /* Rahmen mit Tiefe: Licht von oben, Schatten unten und innen; dazu die Lampe ueber der Urkunde (tags aus) */
   function rahmen(x,y,w,h,b){
@@ -233,7 +235,7 @@
   function bilder(nacht){
     var g=svg.querySelector('#z-rahmen'); if(!g){ g=document.createElementNS(NS,'g'); g.setAttribute('id','z-rahmen'); g.setAttribute('pointer-events','none'); var t=svg.querySelector('#terrarium'); t.parentNode.insertBefore(g,t); }
     g.innerHTML='<defs><linearGradient id="zMessing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0D9A0"/><stop offset=".45" stop-color="#C9A25A"/><stop offset="1" stop-color="#8F6E35"/></linearGradient></defs>'+
-      rahmen(6,8,74,25,1.4)+rahmen(332,9,40,40,1.4)+
+      '<path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#8493A8"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#A3B0C2"/>'+rahmen(6,8,74,25,1.8)+rahmen(332,9,40,40,1.4)+
       '<path d="M352 9.6 V6.4" stroke="#A98444" stroke-width="1.1" stroke-linecap="round"/><rect x="349.6" y="8.7" width="4.8" height="1.3" rx=".5" fill="url(#zMessing)"/><rect x="341.5" y="3.6" width="21" height="3" rx="1.5" fill="url(#zMessing)"/>'+
       (nacht?'<rect x="343" y="6" width="18" height=".9" rx=".45" fill="#FFF7DF"/>':'<rect x="343" y="6" width="18" height=".7" rx=".35" fill="#7D6233" opacity=".6"/>');
   }
@@ -242,10 +244,11 @@
   function buildClock(){
     var g=document.createElementNS(NS,'g'); g.setAttribute('id','wanduhr'); g.setAttribute('transform','translate(308 25)');
     var t=''; for(var i=0;i<12;i++){ var q=i%3===0; t+='<line x1="0" y1="-9.6" x2="0" y2="'+(q?-7.4:-8.5)+'" stroke="#3B4E66" stroke-width="'+(q?1:.6)+'" transform="rotate('+i*30+')"/>'; }
-    g.innerHTML='<circle cx=".8" cy="1.4" r="12.6" fill="#9FB0C4" opacity=".4"/><circle r="12.6" fill="#1E3A6E"/><circle r="10.9" fill="#FDFEFF"/>'+t+
+    g.innerHTML='<defs><linearGradient id="uRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E8FCB"/><stop offset=".35" stop-color="#27488A"/><stop offset="1" stop-color="#0F1F42"/></linearGradient><linearGradient id="uInnen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0D1B3A"/><stop offset="1" stop-color="#5F80BD"/></linearGradient><radialGradient id="uBlatt" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#F5F7FA"/><stop offset="1" stop-color="#D3DBE6"/></radialGradient><linearGradient id="uGlas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><filter id="uSchatten" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>'+
+      '<circle cx="1.2" cy="2.8" r="12.4" fill="#1B2A4A" opacity=".38" filter="url(#uSchatten)"/><circle r="12.6" fill="url(#uRing)"/><circle r="11.3" fill="url(#uInnen)"/><circle r="10.5" fill="url(#uBlatt)"/><path d="M-10.2 -2.4 A10.5 10.5 0 0 1 10.2 -2.4 A11.6 11.6 0 0 0 -10.2 -2.4 Z" fill="#1B2A4A" opacity=".16"/>'+t+
       '<line id="uhr-h" x1="0" y1="1.4" x2="0" y2="-5.4" stroke="#1B2A4A" stroke-width="1.7" stroke-linecap="round"/>'+
-      '<line id="uhr-m" x1="0" y1="1.8" x2="0" y2="-8.2" stroke="#1B2A4A" stroke-width="1.1" stroke-linecap="round"/><circle r="1.3" fill="#E85D04"/>'+
-      '<rect x="-14" y="15.4" width="28" height="7" rx="1" fill="#FBFCFD" stroke="#C9D3DF" stroke-width=".7"/>'+
+      '<line id="uhr-m" x1="0" y1="1.8" x2="0" y2="-8.2" stroke="#1B2A4A" stroke-width="1.1" stroke-linecap="round"/><circle cy=".3" r="1.6" fill="#1B2A4A" opacity=".25"/><circle r="1.4" fill="#E85D04"/><circle cx="-.35" cy="-.4" r=".45" fill="#FFB98A"/><path d="M-8.9 -2.6 A9.3 9.3 0 0 1 3.4 -8.6 Q-3.6 -5.6 -5.6 1.6 Q-7.8 .6 -8.9 -2.6 Z" fill="url(#uGlas)"/>'+
+      '<rect x="-13.6" y="16.4" width="28" height="7" rx="1" fill="#1B2A4A" opacity=".2"/><rect x="-14" y="15.4" width="28" height="7" rx="1" fill="#FBFCFD" stroke="#B9C5D4" stroke-width=".6"/><path d="M-13 16 H13" stroke="#FFFFFF" stroke-width=".5"/>'+
       '<text x="0" y="20.5" font-family="Arial,Helvetica,sans-serif" font-size="4.4" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="23" lengthAdjust="spacingAndGlyphs">HAMBURG</text>';
     var u=svg.querySelector('#urkunde'); u.parentNode.insertBefore(g,u);
   }
