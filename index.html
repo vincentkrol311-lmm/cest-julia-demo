@@ -1142,6 +1142,16 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   function rhReady(cb){ var done=false; function go(){ if(!done){ done=true; cb(); } } setTimeout(go,1500);
     var u=['nashorn_D_lauf_16f.webp?v=41','nashorn_D_hinlegen.webp?v=41'], n=u.length;
     u.forEach(function(x){ var im=new Image(); im.src=x; (im.decode?im.decode():Promise.reject()).then(function(){ if(--n===0) go(); },function(){ if(--n===0) go(); }); }); }
+  /* v42: Begruessung beim ersten Oeffnen - fehlte bisher im normalen Ablauf mit Rollo und Licht */
+  var GREETING='Moin, ich bin Julia. Wobei kann ich helfen?';
+  function greet(){
+    if(greeted||!isOpen) return;
+    greeted=true;
+    if(msgs.querySelector('.m.me')) return; /* Kunde hat schon geschrieben: nicht dazwischenreden */
+    if(where==='stage'){ setPose('idle'); helloGesture(); }
+    botSay(GREETING,true);
+  }
+  function greetSoon(){ setTimeout(greet,1050); } /* erst wenn der Oeffnungs-Sprung (1000 ms) fertig ist */
   function open(){
     if(isOpen)return; isOpen=true; if(window.__lazyStage) window.__lazyStage(); window.__evtMark(4200); setTimeout(stagePauseSync,0);
     teaser.classList.remove('show'); $('badge').style.display='none';
@@ -1160,30 +1170,30 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
       if(window.__roomLightInstant) window.__roomLightInstant();
       if(/[?&]demo=coffee/.test(location.search)) setTimeout(function(){ if(window.__coffee) window.__coffee(); }, 800);
       if(where==='stage') setPose('idle');
-      if(!greeted){ greeted=true; botSay('Hallo! Ich bin Julia, die digitale Assistentin von CEST Group. Wobei kann ich dir helfen?',true); }
+      if(!greeted){ greeted=true; botSay(GREETING,true); }
     } else if(DEMO_V20){
       if(window.__roomLightInstant) window.__roomLightInstant();
       if(where==='stage') setPose('idle');
-      if(!greeted){ greeted=true; botSay('Hallo! Ich bin Julia, die digitale Assistentin von CEST Group. Wobei kann ich dir helfen?',true); }
+      if(!greeted){ greeted=true; botSay(GREETING,true); }
       setTimeout(function(){ if(window.__binderTip) window.__binderTip(); }, 1500);
       setTimeout(function(){ if(window.__demoDoze) window.__demoDoze(); }, 3200);
       setTimeout(function(){
         document.dispatchEvent(new KeyboardEvent('keydown',{key:'H',bubbles:true}));
       }, 4800);
     } else if(window.__roomLight && !reduce){
-      rhReady(function(){ setTimeout(function(){ if(isOpen) window.__roomLight(function(){ jump(); }); }, 90); });
+      rhReady(function(){ setTimeout(function(){ if(isOpen) window.__roomLight(function(){ jump(); greetSoon(); }); }, 90); });
     } else if(!reduce && !DEMO_V20 && !DEMO_V21 && stage.classList.contains('predark')){
-      window.__pendingRoomLight=function(){ if(isOpen){ window.__roomLightPrepare(); rhReady(function(){ setTimeout(function(){ if(isOpen) window.__roomLight(function(){ jump(); }); },90); }); } };
+      window.__pendingRoomLight=function(){ if(isOpen){ window.__roomLightPrepare(); rhReady(function(){ setTimeout(function(){ if(isOpen) window.__roomLight(function(){ jump(); greetSoon(); }); },90); }); } };
       setTimeout(function(){ if(stage.classList.contains('predark') && !window.__roomLight){ stage.classList.remove('predark'); jump(); } },4000);
       setTimeout(function(){
-        if(!greeted){ greeted=true; if(where==='stage'){ setPose('idle'); helloGesture(); } botSay('Hallo! Ich bin Julia, die digitale Assistentin von CEST Group. Wobei kann ich dir helfen?',true); }
+        if(!greeted) greet();
         else if(where==='stage') setPose('wave',1500);
         if(!isMobile()){ progFocus=true; input.focus({preventScroll:true}); progFocus=false; }
       },2980);
     } else {
       jump();
       setTimeout(function(){
-        if(!greeted){ greeted=true; if(where==='stage'){ setPose('idle'); helloGesture(); } botSay('Hallo! Ich bin Julia, die digitale Assistentin von CEST Group. Wobei kann ich dir helfen?',true); }
+        if(!greeted) greet();
         else if(where==='stage') setPose('wave',1500);
         if(!isMobile()){ progFocus=true; input.focus({preventScroll:true}); progFocus=false; }
       },1050);
