@@ -181,6 +181,8 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .stage-bg{pointer-events:none}
 /* v44: nachts fallen keine Sonnenstrahlen durch das Rollo */
 .stage[data-tageszeit="nacht"] .rl-rays,.stage[data-tageszeit="nacht"] .rl-edges,.stage[data-tageszeit="nacht"] #rollo-body>rect[fill="#FFFDF4"],.stage[data-tageszeit="nacht"] #rollo-body>rect[fill="#FFF9E8"]{display:none}
+/* v45: nachts keine Moewen und keine kleinen Hafenschiffe */
+.stage[data-tageszeit="nacht"] :is(#gull-f1,#gull-f2,#gull-n,#gull-s,#gull-big,#elbe-ship,#elbe-bk){display:none!important}
 .zeit-test{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:6px}
 .zeit-test button{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #d8c47a;background:#fff;color:#5b4a00;cursor:pointer}
 .zeit-test button[aria-pressed="true"]{background:#5b4a00;color:#fff}
@@ -197,8 +199,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 /* v7b: Buehnen-Julia nie ausblenden, sondern hinter die Buehnen-Unterkante abtauchen/auftauchen */
 .chat .stage .walker{transition:none}
 .chat .stage.away .walker{opacity:1}
-.chat .stage .walker:not(.jl-pre)>svg{opacity:1;transition:none}
-.chat .stage.away .walker:not(.jl-pre)>svg{transform:translateY(110%);transition:none}
+/* v45: Figur steckt seit v38b in .jpw - ohne das blieb sie beim Tippen oben stehen (doppelte Julia) */
+.chat .stage .walker:not(.jl-pre)>.jpw>svg{opacity:1;transition:none}
+.chat .stage.away .walker:not(.jl-pre)>.jpw>svg{transform:translateY(110%);transition:none}
 @media (prefers-reduced-motion: reduce){.chat .stage .walker>.jpw>svg{transition:none!important}}
 .walker>.jpw{position:absolute;inset:0;overflow:visible;transform-origin:50% 100%;z-index:1}
 .walker>.jpw[data-pop="hidden"]{transform:translate3d(0,130%,0)}
@@ -266,7 +269,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
 <script src="julia.js?v=41"></script>
-<script src="julia-zeit.js?v=44"></script>
+<script src="julia-zeit.js?v=45"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1495,7 +1498,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=41').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=41"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=45').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=41"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
   var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=41'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
@@ -2061,11 +2064,12 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   var demo=/[?&]demo_ship=1/.test(location.search), gap=demo?4500:12000, i=0, started=false, c1Anim=null;
   function run(el,x0,x1,ms,y,sc,startAt){ if(demo&&ms>20000) ms=17000; var t=' scale('+(sc||1)+')'; var a=el.animate([{transform:'translate('+x0+'px,'+y+'px)'+t},{transform:'translate('+x1+'px,'+y+'px)'+t}],{duration:ms,easing:'linear'}); if(startAt) a.currentTime=startAt; return a; }
   var Q=[function(sa){c1Anim=run(c1,-170,282,30000,84,1,sa)},function(){run(f,36,284,12000,96)},function(){run(bk,282,30,11000,99)},function(sa){run(c2,278,-160,30000,81,.86,sa)}];
-  function next(){ if(window.__stagePaused&&!demo){ setTimeout(next,1000); return; } Q[i%4](); i++; setTimeout(next,gap); }
+  function next(){ if(window.__stagePaused&&!demo){ setTimeout(next,1000); return; } if(!(isNight()&&(i%4===1||i%4===2))) Q[i%4](); i++; setTimeout(next,gap); } /* v45: nachts nur Containerschiffe */
   /* v19e: Beim ersten Chat-Oeffnen faehrt das grosse Containerschiff schon zu ~1/4-1/3 sichtbar durchs Fenster (Live & Demo) */
   window.__shipOpen=function(){ if(started) return; started=true; Q[3](4200); i=1; setTimeout(next,gap); };
   if(demo){ started=true; setTimeout(next,300); }
  }
+ function isNight(){ return document.getElementById('stage').getAttribute('data-tageszeit')==='nacht'; }
 /* v18n: Moewen mit echten Fluegelschlaegen (getrennte Fluegel, Rotation an der Schulter, nie scaleY), Parallaxe fern/nah, Fensterbank-Moewe (einmal pro Besuch nach 40-55 s); Demo ?demo_v18n=1 */
  function gulls(){
   var NS='http://www.w3.org/2000/svg', demo=/[?&]demo_v18[nop]=1/.test(location.search);
@@ -2145,11 +2149,11 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     (function f(now){ var u=(now-t0)/ms; if(u>=1){ place(o,-400,0,1,1); return; }
       var x=lerp(x0,x1,u), y=lerp(y0,y1,u)+Math.sin(u*Math.PI)*1.5, R=rhythm(o,now), fl=Math.sin(now/530+off)*R.k*0+(1-R.k)*1.5*Math.sin(now/700+off);
       place(o,x,y-1.2*Math.min(1,s)*R.k*Math.sin(R.phi),s,dir); var q=flapPose(R.phi,R.k); poseTh(o,q[0]+fl*2,q[1]+fl*3,q[2],0,Math.abs(Math.sin(R.phi))*R.k,Math.sin(R.phi)>0?1:-1); if(window.__stagePaused||document.hidden){ var pz=performance.now(); (window.__gateQ=window.__gateQ||[]).push(function(n){ t0+=Math.max(0,n-pz); f(n); }); return; } requestAnimationFrame(f); })(t0); }
-  function far(){ var r=Math.random()<.5, two=Math.random()<.45, D=demo?14000:32000;
+  function far(){ if(isNight()){ setTimeout(far,8000); return; } var r=Math.random()<.5, two=Math.random()<.45, D=demo?14000:32000;
     fly(f1,r?280:90,r?90:280,32,28,D,.42,900,1600);
     if(two&&f2) setTimeout(function(){ fly(f2,r?280:90,r?90:280,37,34,D*1.05,.36,820,1500); },1400);
-    if(!demo) setTimeout(far,18000+Math.random()*7000); }
-  function near(){ fly(n,85,285,46,40,demo?6500:8000,1.05,520,900); if(!demo) setTimeout(near,35000+Math.random()*10000); }
+    if(!demo) setTimeout(far,D*1.05+1400+2000+Math.random()*7000); } /* v45: erst wenn der letzte Flug fertig ist - sonst sprang die Moewe mitten im Bild weg */
+  function near(){ if(isNight()){ setTimeout(near,8000); return; } fly(n,85,285,46,40,demo?6500:8000,1.05,520,900); if(!demo) setTimeout(near,35000+Math.random()*10000); }
   /* Fensterbank-Moewe: Anflug 1.5 s -> Landung 0.5 s -> Reingucken 3.8 s -> Abflug 1.5 s */
   /* v18o: Fensterbank-Moewe mit Abfedern, Scheiben-Glotzer (grosser Kopf direkt an der Scheibe) und Ducken + Sprung-Abstoss */
   var big=document.getElementById('gull-big'), bigHd=null, bigEye=null, bigBeak=null;
@@ -2186,7 +2190,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var fhd=document.createElementNS(NS2,'filter'); fhd.setAttribute('id','gBigHdBlur'); fhd.setAttribute('x','-60%'); fhd.setAttribute('y','-40%'); fhd.setAttribute('width','220%'); fhd.setAttribute('height','180%');
     HBD=document.createElementNS(NS2,'feGaussianBlur'); HBD.setAttribute('stdDeviation','0 0'); fhd.appendChild(HBD); host.appendChild(fhd); })();
   /* v18p: 2x langes Reingucken (beide Richtungen), geschwindigkeitsabhaengiger Motion Blur auch beim Kopfdrehen & Erschrecken, Julias Blick nach hinten -> Erschrecken & Blitz-Flucht (mit Kunden-Prioritaet) */
-  function sill(){ if(!demo){ if(!window.__evtFree()||!document.body.classList.contains('chat-open')){ setTimeout(sill,8000); return; } window.__evtMark(9100); } if(window.__gullPrep) window.__gullPrep(); var o=sg, t0=performance.now(), S=1.6, FX=252, FY=103.6-3.7*S, A=[292,22], J0=null, BS=S*1.8, pX=null, pY=null, pBy=null, pHs=null, pT=0, jLook=0, jBack=0;
+  function sill(){ if(isNight()){ setTimeout(sill,8000); return; } if(!demo){ if(!window.__evtFree()||!document.body.classList.contains('chat-open')){ setTimeout(sill,8000); return; } window.__evtMark(9100); } if(window.__gullPrep) window.__gullPrep(); var o=sg, t0=performance.now(), S=1.6, FX=252, FY=103.6-3.7*S, A=[292,22], J0=null, BS=S*1.8, pX=null, pY=null, pBy=null, pHs=null, pT=0, jLook=0, jBack=0;
     o.legs.setAttribute('opacity','0');
     (function f(now){ var t=(now-t0)/1000, hop=0, flee=0, ph=null, fk=1, x=FX,y=FY,a=0,fold=0,rot=0,dir=1,legs=0,ht=0,blink=1,dip=0,lk=1,bg=false,front=0,tb=0;
       if(t<1.8){ var u=t/1.8, ex=1-(1-u)*(1-u); x=lerp(A[0],FX,ex); y=lerp(A[1],FY,1-Math.pow(1-u,2.2))-2.5*Math.sin(u*Math.PI);

@@ -147,7 +147,7 @@
     </g>
   </g>
   <!-- Mitarbeiterin des Monats: kleine gerahmte Urkunde -->
-  <g id="urkunde">
+  <g id="urkunde" transform="translate(16 0)">
     <rect x="316.6" y="9.6" width="40" height="40" rx="1" fill="#C3CCD8" opacity=".35" transform="translate(.8 1.2)"/>
     <rect x="316" y="9" width="40" height="40" rx="1" fill="#C9D3DF"/>
     <rect x="317.4" y="10.4" width="37.2" height="37.2" fill="#FBFCFD"/>
