@@ -90,8 +90,19 @@
      Links ueber der Elbphilharmonie der Grosse Wagen, rechts neben dem Mond Kassiopeia (das "W") */
   var BILDER=[[160.2,19.8,.72],[160.6,29.4,.66],[147.6,34.2,.66],[142.2,28.4,.48],[132.4,30.2,.72],[125,32.1,.7],[119,42,.72],
     [194.8,24.3,.5],[201.1,30.6,.62],[207.7,29.7,.7],[211.4,37.3,.7],[218.5,32.5,.68]];
+  /* dazu viele winzige Sterne: immer dieselben, unregelmaessig verteilt, nach unten weniger, nicht auf dem Mond */
+  function sternstaub(){
+    var s='', z=7, n=0;
+    function r(){ z=(z*16807)%2147483647; return z/2147483647; }
+    for(var i=0;i<400&&n<58;i++){
+      var x=97+r()*176, y=19+Math.pow(r(),1.5)*38, g=r(), o=r();
+      if(Math.pow(x-250,2)+Math.pow(y-35,2)<130||(x>183&&x<189)) continue;
+      n++; s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.12+g*.1).toFixed(2)+'" fill="#E4ECFF" opacity="'+(.3+o*.4).toFixed(2)+'"/>';
+    }
+    return s;
+  }
   function sternbilder(){
-    return BILDER.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*2).toFixed(2)+'" fill="#BFD2FF" opacity=".18"/><circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#FFFFFF"/>'; }).join('');
+    return BILDER.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*1.1).toFixed(2)+'" fill="#BFD2FF" opacity=".16"/><circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*.55).toFixed(2)+'" fill="#FFFFFF" opacity=".92"/>'; }).join('');
   }
   /* Lichter der Stadt: x, y, Farbe (w warm, k kuehl, r rot) */
   var CITY=[[102,73,'w'],[106,76,'w'],[111,72,'k'],[152,76,'w'],[157,77.4,'w'],[163,75.6,'k'],[169,77.2,'w'],[176,76,'w'],[182,77.4,'w'],[192,77,'w'],[199,76.4,'k'],
@@ -106,7 +117,10 @@
   function mirror(x,n,f,o,w,k){ for(var j=0;j<n;j++) dash(x,82.4+j*2.5,w*(1-.12*j)+(j%2?.6:0),.9,f,o*(1-j/(n+1)),j+k); }
   var GLANZ=[[101,86,9],[119,93,14],[143,88,8],[160,98,16],[176,91,7],[196,96,11],[214,87,9],[228,99,15],[246,92,8],[262,88,11],[268,97,9]];
   var CSSW='.z-welle{animation:zWelle 4.6s ease-in-out infinite alternate}.z-w1{animation-duration:5.4s;animation-delay:-2.1s}.z-w2{animation-duration:6.1s;animation-delay:-3.7s}.z-w3{animation-duration:5s;animation-delay:-1.2s}'+
-    '@keyframes zWelle{0%{transform:translate(-1.1px,0);opacity:.72}50%{opacity:1}100%{transform:translate(1.1px,.35px);opacity:.8}}@media (prefers-reduced-motion:reduce){.z-welle{animation:none}}';
+    '@keyframes zWelle{0%{transform:translate(-1.1px,0);opacity:.72}50%{opacity:1}100%{transform:translate(1.1px,.35px);opacity:.8}}'+
+    '.z-schimmer{animation:zAtmen 5.2s ease-in-out infinite alternate}@keyframes zAtmen{0%{opacity:.5}100%{opacity:1}}.z-turm{animation:zTurm 7s ease-in-out infinite alternate}@keyframes zTurm{0%{opacity:.8}100%{opacity:1}}'+
+    '.z-gluh{animation:zGluh 9s ease-in-out infinite}.z-g1{animation-duration:11s;animation-delay:-4s}.z-g2{animation-duration:10s;animation-delay:-7s}@keyframes zGluh{0%,100%{transform:translate(0,0);opacity:.15}20%{opacity:1}35%{transform:translate(5px,-4px);opacity:.3}55%{opacity:1}70%{transform:translate(-4px,-2px);opacity:.1}85%{opacity:.8}}'+
+    '@media (prefers-reduced-motion:reduce){.z-welle,.z-schimmer,.z-turm,.z-gluh{animation:none}}';
   function city(l,list){
     var s='';
     list.forEach(function(c,i){
@@ -157,7 +171,7 @@
     if(M&&M.sun) h='<defs><radialGradient id="zSun"><stop offset="0" stop-color="'+M.sun.h+'" stop-opacity=".9"/><stop offset="1" stop-color="'+M.sun.h+'" stop-opacity="0"/></radialGradient></defs>'+
       '<circle cx="'+M.sun.x+'" cy="'+sy+'" r="34" fill="url(#zSun)"/>'+(alt>-1.5?'<circle cx="'+M.sun.x+'" cy="'+sy+'" r="'+M.sun.r+'" fill="'+M.sun.c+'"/>':'');
     if(mood==='nacht') h='<defs><radialGradient id="zMoon"><stop offset="0" stop-color="#DCE6FF" stop-opacity=".5"/><stop offset="1" stop-color="#DCE6FF" stop-opacity="0"/></radialGradient></defs>'+
-      STARS.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#FFFFFF" opacity="'+s[3]+'"/>'; }).join('')+sternbilder()+moon(d);
+      STARS.map(function(s){ return '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(s[2]*.72).toFixed(2)+'" fill="#FFFFFF" opacity="'+s[3]+'"/>'; }).join('')+sternstaub()+sternbilder()+moon(d);
     var skyRect=skyG.firstElementChild, hz=svg.querySelector('#z-himmel');
     if(!hz){ hz=document.createElementNS(NS,'g'); hz.setAttribute('id','z-himmel'); hz.setAttribute('clip-path','url(#panes)'); elG.parentNode.insertBefore(hz,elG); }
     hz.innerHTML=h;
@@ -181,11 +195,30 @@
     var glow=svg.querySelector('#tube-glow');
     if(glow){ if(M) glow.setAttribute('clip-path','url(#zLampe)'); else glow.removeAttribute('clip-path'); }
 
+    /* Heller Spalt am Fensterrahmen: nachts in Rahmenfarbe, sonst blitzt er neben Eule und Flugzeug */
+    var spalt=svg.querySelector('rect[x="92"][y="14"]'); if(spalt) spalt.setAttribute('fill',mood==='nacht'?'#C3CDDB':'#F3F6FA');
+
+    /* Terrarium: nachts ist die Lampe aus, das schlafende Nashorn schimmert, drei Gluehwuermchen schweben */
+    var rh=svg.querySelector('#terr-rhino'), tz=svg.querySelector('#z-terrarium');
+    if(!tz){ tz=document.createElementNS(NS,'g'); tz.setAttribute('id','z-terrarium'); tz.setAttribute('clip-path','url(#terrClip)'); tz.setAttribute('pointer-events','none'); rh.parentNode.insertBefore(tz,rh); }
+    tz.innerHTML=mood!=='nacht'?'':'<defs><radialGradient id="zSchimmer"><stop offset="0" stop-color="#FFC27A" stop-opacity=".85"/><stop offset=".5" stop-color="#FFA95A" stop-opacity=".32"/><stop offset="1" stop-color="#FFA95A" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect x="281" y="60" width="104" height="51" fill="#1A2450" opacity=".62"/><ellipse class="z-schimmer" cx="316.5" cy="97" rx="27" ry="17" fill="url(#zSchimmer)"/>'+
+      [[352,78],[366,90],[296,80]].map(function(p,i){ return '<g transform="translate('+p[0]+' '+p[1]+')"><g class="z-gluh z-g'+i+'"><circle r="2.6" fill="#E9FF9A" opacity=".28"/><circle r=".7" fill="#F4FFC0"/></g></g>'; }).join('');
+
     /* Buero: nur ein leichter Schleier, unter der Deckenlampe bleibt es hell; das Terrarium leuchtet davor */
     var r=svg.querySelector('#z-raum'), terr=svg.querySelector('#terrarium');
     if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,terr); }
     r.innerHTML=M?'<defs><clipPath id="zLampe"><rect x="90" y="-10" width="190" height="26"/></clipPath><radialGradient id="zRaum" cx="185" cy="8" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+M.room+'" stop-opacity="0"/><stop offset=".45" stop-color="'+M.room+'" stop-opacity="'+M.roomMid+'"/><stop offset="1" stop-color="'+M.room+'" stop-opacity="'+M.roomEnd+'"/></radialGradient></defs>'+
-      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z"/>':'';
+      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z"/>'+(mood==='nacht'?leuchtturm():''):'';
+  }
+
+  /* ----- Nachtlicht: kleiner Leuchtturm auf der Fensterbank ----- */
+  function leuchtturm(){
+    return '<defs><radialGradient id="zTurm"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".75"/><stop offset=".35" stop-color="#FFD27A" stop-opacity=".28"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs>'+
+      '<g transform="translate(101.5 110.6)"><ellipse cx="0" cy=".2" rx="5.6" ry=".9" fill="#1B2A4A" opacity=".25"/>'+
+      '<path d="M-3.6 0 L-2.3 -14.6 H2.3 L3.6 0 Z" fill="#F6F2EA"/><path d="M-3.35 -2.8 L-3.02 -6.5 H3.02 L3.35 -2.8 Z M-2.7 -10.1 L-2.38 -13.7 H2.38 L2.7 -10.1 Z" fill="#C8453B"/><path d="M.9 -14.6 H2.3 L3.6 0 H1.5 Z" fill="#1B2A4A" opacity=".13"/>'+
+      '<rect x="-3.1" y="-15.6" width="6.2" height="1.1" rx=".4" fill="#33435F"/><rect x="-1.8" y="-19" width="3.6" height="3.4" rx=".3" fill="#FFF0BC"/><path d="M-2.5 -18.9 L0 -21.8 L2.5 -18.9 Z" fill="#C8453B"/><rect x="-4.4" y="-.9" width="8.8" height="1.1" rx=".4" fill="#33435F"/>'+
+      '<circle class="z-turm" cx="0" cy="-17.3" r="24" fill="url(#zTurm)"/></g>';
   }
 
   /* ----- Wanduhr: mit der Urkunde zusammen mittig ueber dem Terrarium ----- */
@@ -244,20 +277,20 @@
   function still(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function isNight(){ return document.getElementById('stage').getAttribute('data-tageszeit')==='nacht'; }
   /* fliegt einmal durchs Fenster und raeumt sich danach selbst weg */
-  function flyer(id,before,art,frames,ms,blur,pose){
+  function flyer(id,before,art,frames,ms,blur,pose,under){
     if(!svg||flying[id]||!isNight()) return;
     var host=group(id,before), g=document.createElementNS(NS,'g');
-    g.innerHTML='<style>'+CSS+'</style><filter id="'+id+'-f" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="'+blur+'"/></filter><g filter="url(#'+id+'-f)"><g class="z-koerper">'+art+'</g></g>'; host.appendChild(g);
+    g.innerHTML='<style>'+CSS+'</style><filter id="'+id+'-f" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="'+blur+'"/></filter>'+(under||'')+'<g filter="url(#'+id+'-f)"><g class="z-koerper">'+art+'</g></g>'; host.appendChild(g);
     var a=g.animate(frames,{duration:ms,easing:'linear',fill:'both'});
     if(pose) (function f(){ if(!g.parentNode&&flying[id]!==a) return; pose(g,+a.currentTime||0); requestAnimationFrame(f); })(); /* haengt an der Uhr der Animation, pausiert also mit ihr */
     flying[id]=a; a.onfinish=a.oncancel=function(){ g.remove(); delete flying[id]; };
   }
   function plane(){ /* weit weg, waagerecht nach links, am Mond vorbei */
-    flyer('z-flugzeug',svg.querySelector('#elphi').parentNode,PLANE,[{transform:'translate(280px,32.5px) scale(.62)'},{transform:'translate(90px,32.5px) scale(.62)'}],32000,.55);
+    flyer('z-flugzeug',svg.querySelector('#elphi').parentNode,PLANE,[{transform:'translate(280px,32.5px) scale(.62)'},{transform:'translate(90px,32.5px) scale(.62)'}],32000,.55,null,'<path d="M-5 0 Q-4.4 -.9 -3 -.9 L3.6 -.8 L5.4 -2.8 L6.2 -2.8 L5.4 0 Q4 .7 0 .7 L-3.6 .7 Q-4.8 .6 -5 0 Z" fill="#22315C"/>'); /* scharfer Rumpf darunter deckt die Sterne ab */
   }
-  function owl(){ /* weit hinten, hinter der Elbphilharmonie */
+  function owl(){ /* weit hinten, aber vor der Stadt, damit nichts durchscheint */
     var f=[]; for(var i=0;i<=24;i++){ var u=i/24; f.push({transform:'translate('+(286-206*u).toFixed(1)+'px,'+(44+2.5*Math.sin(u*8)-2*u).toFixed(1)+'px) scale(.72)'}); }
-    flyer('z-eule',svg.querySelector('#elphi').parentNode,OWL,f,21000,.42,owlPose);
+    flyer('z-eule',svg.querySelector('#z-lichter').nextElementSibling,OWL,f,21000,.42,owlPose);
   }
   function nightLife(){
     nightStop(); if(!svg||!isNight()||still()) return;

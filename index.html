@@ -183,6 +183,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .stage[data-tageszeit="nacht"] .rl-rays,.stage[data-tageszeit="nacht"] .rl-edges,.stage[data-tageszeit="nacht"] #rollo-body>rect[fill="#FFFDF4"],.stage[data-tageszeit="nacht"] #rollo-body>rect[fill="#FFF9E8"]{display:none}
 /* v45: nachts keine Moewen und keine kleinen Hafenschiffe */
 .stage[data-tageszeit="nacht"] :is(#gull-f1,#gull-f2,#gull-n,#gull-s,#gull-big,#elbe-ship,#elbe-bk){display:none!important}
+/* v47: Waermelampe nachts aus */
+.stage[data-tageszeit="nacht"] #terr-lamp path[fill="url(#cone)"]{display:none}
+.stage[data-tageszeit="nacht"] #terr-lamp circle{fill:#5E647A}
 .zeit-test{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:6px}
 .zeit-test button{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #d8c47a;background:#fff;color:#5b4a00;cursor:pointer}
 .zeit-test button[aria-pressed="true"]{background:#5b4a00;color:#fff}
@@ -269,7 +272,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
 <script src="julia.js?v=41"></script>
-<script src="julia-zeit.js?v=46"></script>
+<script src="julia-zeit.js?v=47"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1227,7 +1230,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   $('zeitTest').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     [].forEach.call(this.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed',x===b); });
-    window.JuliaZeit.test(b.dataset.z||null); open();
+    if(isOpen) close(); window.JuliaZeit.test(b.dataset.z||null); setTimeout(open,60);
   });
   ['keydown','input'].forEach(function(ev){ input.addEventListener(ev,helloStop); }); $('send').addEventListener('click',helloStop,true);
   $('teaserGo').addEventListener('click',open);
@@ -1833,7 +1836,13 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__shResume=function(){ if(!shRun){ shRun=true; requestAnimationFrame(loopSh); } }; shTick(); if(!window.__stagePaused) window.__shResume();
   function setBreath(on){ br.classList.toggle('breathing', !!on); }
   drawWalk(); setBreath(true);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   /* v47: ohne Bewegung - nachts liegt das Nashorn einfach da, sonst steht es wie bisher */
+   var stand0=g.getAttribute('transform'), st0=document.getElementById('stage');
+   var still=function(){ if(isNight()){ cx=316.5; drawLie(37); } else if(lie && lie.style.display!=='none'){ cx=328.0; drawWalk(); if(stand0===null) g.removeAttribute('transform'); else g.setAttribute('transform',stand0); shTick(); } };
+   new MutationObserver(still).observe(st0,{attributes:true,attributeFilter:['data-tageszeit']}); still();
+   return;
+  }
 
   function doStand(ms, cb){
    var myGen=gen;
@@ -1959,14 +1968,16 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    });
   }
   function maybeNap(nextFn){
-   if(dir>0 && Date.now()-awakeAt>=napAfter){
+   if(dir>0 && (isNight() || Date.now()-awakeAt>=napAfter)){
     doLieDown(function(){
+     if(isNight()){ loopActive=false; return; } /* v47: nachts schlaeft es weiter */
      napTimer=setTimeout(function(){ if(napping) doStandUp(function(){ doStand(700, nextFn); }); }, DEMO_NAP?2600:12000+Math.random()*3000);
     });
    } else nextFn();
   }
   function loop(){
    loopActive=true;
+   if(isNight() && dir>0){ doStand(5000, function(){ maybeNap(loop); }); return; } /* v47: nachts nur kurz wach, dann legt es sich wieder hin */
    doWalk(80, function(){
     doStand(1800, function(){
      doTurn(function(){
@@ -2011,15 +2022,17 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__rhinoStomp=triggerRhinoStomp;
   if(terrEl) terrEl.addEventListener('click', function(ev){ ev.stopPropagation(); triggerRhinoStomp(); });
   window.__rhinoSleep=function(){
-   if(loopActive) return;
+   if(loopActive && !isNight()) return;
+   if(loopActive){ gen++; clearTimeout(napTimer); loopActive=false; turnPhase=0; turnGo2=null; } /* v47: abends noch wach, jetzt Nacht */
    napping=true; mode='sleep'; dir=1; cx=316.5; drawLie(37); setBreath(true);
   };
   window.__rhinoWake=function(){
-   if(loopActive) return;
+   if(loopActive || isNight()) return; /* v47: nachts schlaeft das Nashorn, ein Tipp weckt es kurz */
    loopActive=true;
    doStandUp(function(){ doStand(650, loop); });
   };
   window.__rhinoStartStanding=function(){
+   if(isNight()){ window.__rhinoSleep(); return; }
    gen++; napping=false; loopActive=true; mode='stand'; dir=1; cx=316.5; f=0; drawWalk(); setBreath(true);
    doStand(900, loop);
   };
@@ -2030,6 +2043,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__rhinoStartle=function(){
    if(!sch || !schVp) return;
    if(mode==='startle') return;
+   if(isNight() && (napping || mode==='sleep')) return;
    if(mode==='turn' && turnPhase>0){ pendingStartle=true; return; } /* v41: nie mitten in der Drehung abbrechen */
    if(napping || mode==='sleep'){
     clearTimeout(napTimer); gen++; loopActive=true;
