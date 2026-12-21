@@ -47,10 +47,16 @@
 @keyframes jl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.07)}}
 
 /* Gehen (nur in Ruhe): Wippen + Armschwung */
-.jl[data-pose="idle"][data-walk="on"] .root{animation:jl-bob .52s ease-in-out infinite;transition:none}
-.jl[data-pose="idle"][data-walk="on"] .sw{animation:jl-armwalk .52s ease-in-out infinite alternate}
-@keyframes jl-bob{0%{transform:translateY(0) rotate(-1.4deg)}25%{transform:translateY(-6px)}50%{transform:translateY(0) rotate(1.4deg)}75%{transform:translateY(-6px)}100%{transform:translateY(0) rotate(-1.4deg)}}
+.jl[data-pose="idle"][data-walk="on"] .root{animation:jl-bob 1.36s ease-in-out infinite;transition:none}
+/* v39c: Takt 0,52 -> 0,96 s (ruhiger, ~2 Schritte/s), alles 1:1 mitskaliert. v39b: Front-Ansicht-Gehzyklus - Arme schwingen vor/zurueck (Tiefe) per Verkuerzung an der Schulter, links eine halbe Periode versetzt; kein Seitwaerts-Wischen */
+.jl[data-pose="idle"][data-walk="on"] .arm-r .sw{animation:jl-armdepth 1.36s ease-in-out infinite}
+.jl[data-pose="idle"][data-walk="on"] .arm-l .sw{animation:jl-armdepth 1.36s ease-in-out -.68s infinite}
+.jl[data-pose="idle"][data-walk="on"] .arm-r .fore{animation:jl-foredepth 1.36s ease-in-out -1.2s infinite}
+.jl[data-pose="idle"][data-walk="on"] .arm-l .fore{animation:jl-foredepth 1.36s ease-in-out -.52s infinite}
+@keyframes jl-bob{0%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-2px) rotate(0deg)}50%{transform:translateY(0) rotate(0deg)}75%{transform:translateY(-2px) rotate(0deg)}100%{transform:translateY(0) rotate(0deg)}} /* v39d: aufrecht, kein Seitkippen, Wippen 3,5px */ /* v39b: Seitenneigung 1,4 -> 0,5 Grad */
 @keyframes jl-armwalk{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
+@keyframes jl-armdepth{0%,100%{transform:translate(0px,.5px) rotate(.8deg) scale(1.03,.965)}25%,75%{transform:translate(0px,0px) rotate(0deg) scale(1,1.005)}50%{transform:translate(-.8px,0px) rotate(-.8deg) scale(.96,.91)}} /* v39e: keine Schulter-Hebung */
+@keyframes jl-foredepth{0%,100%{transform:scaleY(.955)}25%,75%{transform:scaleY(1)}50%{transform:scaleY(1)}}
 
 /* Winken */
 .jl[data-pose="wave"] .arm-r{transform:rotate(-128deg)}
@@ -246,3 +252,4 @@
 /* v34: Theken-Haende standardmaessig unsichtbar (vorher sass eine Hand bei 0/0 im Header, weil nur per translateY+clip versteckt) */
 #ledgeHands .lh{visibility:hidden;transition:visibility 0s linear .26s}
 #ledgeHands.on-l .lh.l,#ledgeHands.on-r .lh.r{visibility:visible;transition-delay:0s}
+.jl[data-open-pop] .root{animation:none!important}
