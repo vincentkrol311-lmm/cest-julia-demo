@@ -179,6 +179,11 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .chat .stage .walker{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;pointer-events:auto;z-index:2}
 .chat .stage .walker svg.jl .root{cursor:pointer}
 .stage-bg{pointer-events:none}
+/* v44: nachts fallen keine Sonnenstrahlen durch das Rollo */
+.stage[data-tageszeit="nacht"] .rl-rays,.stage[data-tageszeit="nacht"] .rl-edges,.stage[data-tageszeit="nacht"] #rollo-body>rect[fill="#FFFDF4"],.stage[data-tageszeit="nacht"] #rollo-body>rect[fill="#FFF9E8"]{display:none}
+.zeit-test{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:6px}
+.zeit-test button{font:600 13px/1 inherit;font-family:inherit;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #d8c47a;background:#fff;color:#5b4a00;cursor:pointer}
+.zeit-test button[aria-pressed="true"]{background:#5b4a00;color:#fff}
 .stage-bg #terrarium{pointer-events:all;cursor:pointer}
 .jl[data-wink="1"] .eye-r{display:none!important}
 .jl[data-wink="1"] .happy-eyes{display:inline!important}
@@ -201,7 +206,8 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-<div class="demo-note">Demo-Mockup – keine echte Website, alle Texte und Preise sind Platzhalter. Nichts wird gesendet.</div>
+<div class="demo-note">Demo-Mockup – keine echte Website, alle Texte und Preise sind Platzhalter. Nichts wird gesendet.
+  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button></div></div>
 <header class="site"><div class="bar">
   <div class="logo">CEST <i>GROUP</i></div>
   <nav class="main" aria-label="Hauptnavigation"><a href="#">Schutzwesten</a><a href="#">Helme</a><a href="#">Handschuhe</a><a href="#">Zubehör</a><a href="#">Behörden &amp; Firmen</a></nav>
@@ -260,6 +266,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
 <script src="julia.js?v=41"></script>
+<script src="julia-zeit.js?v=44"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1153,7 +1160,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   function greetSoon(){ setTimeout(greet,1050); } /* erst wenn der Oeffnungs-Sprung (1000 ms) fertig ist */
   function open(){
-    if(isOpen)return; isOpen=true; if(window.__lazyStage) window.__lazyStage(); window.__evtMark(4200); setTimeout(stagePauseSync,0);
+    if(isOpen)return; isOpen=true; if(window.JuliaZeit) window.JuliaZeit.open(); if(window.__lazyStage) window.__lazyStage(); window.__evtMark(4200); setTimeout(stagePauseSync,0);
     teaser.classList.remove('show'); $('badge').style.display='none';
     /* v24: auf Desktop & iPad (>=700px) direkt gross oeffnen (sofern nicht manuell verkleinert), Buehne sofort exakt skaliert */
     if(window.__roomLightPrepare && !reduce && !DEMO_V20 && !DEMO_V21) window.__roomLightPrepare();
@@ -1202,7 +1209,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     scheduleRhino(3800);
   }
   function close(){
-    if(!isOpen)return; isOpen=false; setTimeout(stagePauseSync,220);
+    if(!isOpen)return; isOpen=false; if(window.JuliaZeit) window.JuliaZeit.close(); setTimeout(stagePauseSync,220);
     chat.classList.remove('open'); document.body.classList.remove('chat-open');
     lockBody(false); input.blur(); clearVV();
     $('launcher').setAttribute('aria-expanded','false');
@@ -1213,6 +1220,12 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     $('launcher').focus({preventScroll:true});
   }
   $('launcher').addEventListener('click',open);
+  /* v44: Testleiste der Demo - Stimmung waehlen und Chat gleich oeffnen (gehoert nicht in den echten Shop) */
+  $('zeitTest').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    [].forEach.call(this.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed',x===b); });
+    window.JuliaZeit.test(b.dataset.z||null); open();
+  });
   ['keydown','input'].forEach(function(ev){ input.addEventListener(ev,helloStop); }); $('send').addEventListener('click',helloStop,true);
   $('teaserGo').addEventListener('click',open);
   $('teaserX').addEventListener('click',function(){teaser.classList.remove('show')});
@@ -1482,7 +1495,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=41').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=41"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t;
+ fetch('buehne_bg_'+m[1]+'.svg?v=41').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=41"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
   var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=41'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
