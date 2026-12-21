@@ -118,9 +118,9 @@
   var GLANZ=[[101,86,9],[119,93,14],[143,88,8],[160,98,16],[176,91,7],[196,96,11],[214,87,9],[228,99,15],[246,92,8],[262,88,11],[268,97,9]];
   var CSSW='.z-welle{animation:zWelle 4.6s ease-in-out infinite alternate}.z-w1{animation-duration:5.4s;animation-delay:-2.1s}.z-w2{animation-duration:6.1s;animation-delay:-3.7s}.z-w3{animation-duration:5s;animation-delay:-1.2s}'+
     '@keyframes zWelle{0%{transform:translate(-1.1px,0);opacity:.72}50%{opacity:1}100%{transform:translate(1.1px,.35px);opacity:.8}}'+
-    '.z-schimmer{animation:zAtmen 5.2s ease-in-out infinite alternate}@keyframes zAtmen{0%{opacity:.5}100%{opacity:1}}.z-turm{animation:zTurm 7s ease-in-out infinite alternate}@keyframes zTurm{0%{opacity:.8}100%{opacity:1}}'+
+    '.z-schimmer{animation:zAtmen 5.2s ease-in-out infinite alternate}@keyframes zAtmen{0%{opacity:.5}100%{opacity:1}}'+
     '.z-gluh{animation:zGluh 9s ease-in-out infinite}.z-g1{animation-duration:11s;animation-delay:-4s}.z-g2{animation-duration:10s;animation-delay:-7s}@keyframes zGluh{0%,100%{transform:translate(0,0);opacity:.15}20%{opacity:1}35%{transform:translate(5px,-4px);opacity:.3}55%{opacity:1}70%{transform:translate(-4px,-2px);opacity:.1}85%{opacity:.8}}'+
-    '@media (prefers-reduced-motion:reduce){.z-welle,.z-schimmer,.z-turm,.z-gluh{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.z-welle,.z-schimmer,.z-gluh{animation:none}}';
   function city(l,list){
     var s='';
     list.forEach(function(c,i){
@@ -209,16 +209,15 @@
     var r=svg.querySelector('#z-raum'), terr=svg.querySelector('#terrarium');
     if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,terr); }
     r.innerHTML=M?'<defs><clipPath id="zLampe"><rect x="90" y="-10" width="190" height="26"/></clipPath><radialGradient id="zRaum" cx="185" cy="8" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+M.room+'" stop-opacity="0"/><stop offset=".45" stop-color="'+M.room+'" stop-opacity="'+M.roomMid+'"/><stop offset="1" stop-color="'+M.room+'" stop-opacity="'+M.roomEnd+'"/></radialGradient></defs>'+
-      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z"/>'+(mood==='nacht'?leuchtturm():''):'';
+      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z"/>'+(mood==='nacht'?nachtlicht():''):'';
   }
 
-  /* ----- Nachtlicht: kleiner Leuchtturm auf der Fensterbank ----- */
-  function leuchtturm(){
-    return '<defs><radialGradient id="zTurm"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".75"/><stop offset=".35" stop-color="#FFD27A" stop-opacity=".28"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs>'+
-      '<g transform="translate(101.5 110.6)"><ellipse cx="0" cy=".2" rx="5.6" ry=".9" fill="#1B2A4A" opacity=".25"/>'+
-      '<path d="M-3.6 0 L-2.3 -14.6 H2.3 L3.6 0 Z" fill="#F6F2EA"/><path d="M-3.35 -2.8 L-3.02 -6.5 H3.02 L3.35 -2.8 Z M-2.7 -10.1 L-2.38 -13.7 H2.38 L2.7 -10.1 Z" fill="#C8453B"/><path d="M.9 -14.6 H2.3 L3.6 0 H1.5 Z" fill="#1B2A4A" opacity=".13"/>'+
-      '<rect x="-3.1" y="-15.6" width="6.2" height="1.1" rx=".4" fill="#33435F"/><rect x="-1.8" y="-19" width="3.6" height="3.4" rx=".3" fill="#FFF0BC"/><path d="M-2.5 -18.9 L0 -21.8 L2.5 -18.9 Z" fill="#C8453B"/><rect x="-4.4" y="-.9" width="8.8" height="1.1" rx=".4" fill="#33435F"/>'+
-      '<circle class="z-turm" cx="0" cy="-17.3" r="24" fill="url(#zTurm)"/></g>';
+  /* ----- Nachtlicht: warmes Licht hinter dem Logo links und hinter der Wanduhr rechts ----- */
+  function nachtlicht(){
+    return '<defs><filter id="zWeich" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="4.2"/></filter><filter id="zNah" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="1.3"/></filter>'+
+      '<clipPath id="zHinten"><path clip-rule="evenodd" d="M-20 -20 H92 V60 H-20 Z M6 8 V33 H80 V8 Z M280 -20 H400 V60 H280 Z M295.4 25 A12.6 12.6 0 0 0 320.6 25 A12.6 12.6 0 0 0 295.4 25 Z M294 40.4 V47.4 H322 V40.4 Z M332 9 V49 H372 V9 Z"/></clipPath></defs>'+
+      '<g clip-path="url(#zHinten)"><g class="z-licht"><g filter="url(#zWeich)" fill="#FFC56B" opacity=".85"><rect x="3" y="5" width="80" height="31" rx="3"/><circle cx="308" cy="25" r="17"/></g><g filter="url(#zNah)" fill="#FFE2A6" opacity=".85"><rect x="5" y="7" width="76" height="27" rx="1.5"/><circle cx="308" cy="25" r="13.8"/></g></g></g>'+
+      '<rect x="7.4" y="9.4" width="71.2" height="22.2" fill="#FFE9BF" opacity=".13"/><circle cx="308" cy="25" r="10.9" fill="#FFE9BF" opacity=".13"/>';
   }
 
   /* ----- Wanduhr: mit der Urkunde zusammen mittig ueber dem Terrarium ----- */
