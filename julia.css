@@ -224,19 +224,11 @@
 /* v18p2: Fix Gesicht-Verziehen beim Zurueckdrehen: Drehpunkt von Brauen/Mund bleibt in ALLEN Zustaenden am Element selbst (vorher fiel er beim Entfernen von data-look-gull mitten in der Transition auf den SVG-Ursprung 0/0 zurueck) */
 .jl .brow,.jl .m-smile{transform-box:fill-box;transform-origin:center}
 
-/* v54: Julia dreht sich halb zum Fenster und folgt dem Schlepper. --s = -1 (links) bis 1 (rechts), --f = Freude (0/1) */
-.jl[data-schau] .hd,.jl[data-schau] .pupils,.jl[data-schau] .pupils>*,.jl[data-schau] .brow,.jl[data-schau] .nose,.jl[data-schau] .m-smile,.jl[data-schau] .core{transition:transform .42s cubic-bezier(.35,0,.25,1)!important}
-.jl[data-schau="1"] .core{transform:rotate(calc(var(--s)*2.4deg))}
-.jl[data-schau="1"] .hd{transform:translate(calc(var(--s)*4.5px),-1.4px) rotate(calc(var(--s)*7.5deg))!important}
-.jl[data-schau] .eye-l .pupils{clip-path:ellipse(8.6px 9.2px at 102px 110px) view-box}
-.jl[data-schau] .eye-r .pupils{clip-path:ellipse(8.6px 9.2px at 138px 110px) view-box}
-.jl[data-schau="1"] .pupils{transform:none!important}
-.jl[data-schau="1"] .pupils>*{transform:translate(calc(var(--s)*5.8px),calc(-.8px - var(--f)*1px))}
-.jl[data-schau="1"] .brow-l,.jl[data-schau="1"] .brow-r{transform:translate(calc(var(--s)*2.2px),calc(-1.6px - var(--f)*2.4px))}
-.jl[data-schau="1"] .nose{transform:translateX(calc(var(--s)*3.2px))}
-.jl[data-schau="1"] .m-smile{transform:translate(calc(var(--s)*2.8px),-.6px) scale(calc(1.02 + var(--f)*.1),calc(1 + var(--f)*.18))}
-.jl[data-schau="1"][data-blink="1"] .eye{transform:none!important;visibility:visible!important}
-.jl[data-schau="1"][data-blink="1"] .lids{display:none!important}
+/* v56: Rueckansicht am Fenster. --s = -1 (links) bis 1 (rechts) folgt dem Schiff */
+.jl .rk-koerper{transform-origin:120px 330px;animation:jl-breathe 3.5s ease-in-out infinite}
+.jl .rk-kopf{transform-origin:120px 170px;transform:translateX(calc(var(--s,0)*3px)) rotate(calc(var(--s,0)*4deg));transition:transform .5s cubic-bezier(.35,0,.25,1)}
+.jl .rueck.freut .rk-koerper{animation:jl-zehen .62s cubic-bezier(.4,0,.4,1) 5}
+@keyframes jl-zehen{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
 
 /* v19b: Header-Avatar bleibt beim Start-Sprung sauber ohne hochgerissene Aermel im Kreis */
 .jl.jl-mirror[data-pose="jump"] .arm{display:none!important}

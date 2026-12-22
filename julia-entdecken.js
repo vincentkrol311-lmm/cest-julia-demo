@@ -83,9 +83,9 @@
     if(schlepper){ if(schlepper.x<262) tuten(); return; }
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=el('g',{id:'e-schiff','clip-path':'url(#panes)'}); vor.parentNode.insertBefore(host,vor);
     host.innerHTML='<g class="w"></g><g class="k"><ellipse cx="20" cy="6.6" rx="24" ry="1.1" fill="#FFFFFF" opacity=".45"/><g class="f">'+MATROSE+SCHLEPPER+'</g><g class="b" fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity="0"><path d="M21.4 -14.6 Q19.9 -12.6 21.4 -10.6 M30 -14.6 Q31.5 -12.6 30 -10.6 M32 -16 Q34.4 -12.6 32 -9.2"/></g></g><g class="d"></g>';
-    var s=schlepper={x:277,y:92.6,ruck:0,tutet:false,wasser:host.querySelector('.w'),dampf:host.querySelector('.d'),schall:host.querySelector('.b')}, k=host.querySelector('.k'), arm=host.querySelector('.arm'), ziel=203; /* Julia geht nach links, das Schiff haelt rechts neben ihr */
+    var s=schlepper={x:277,y:92.6,ruck:0,tutet:false,wasser:host.querySelector('.w'),dampf:host.querySelector('.d'),schall:host.querySelector('.b')}, k=host.querySelector('.k'), arm=host.querySelector('.arm'), ziel=211; /* Julia geht nach links, das Schiff haelt rechts neben ihr */
     if(window.JuliaZeit) window.JuliaZeit.faerben(host.querySelector('.f'));
-    var AN=2600+(277-ziel)*11, HALT=8200, AB=1800+(ziel-20)*22, hup=false, spritz=false;
+    var AN=2600+(277-ziel)*11, HALT=8200, AB=1800+(ziel-20)*22, hup=false, spritz=false, zurueck=false;
     if(window.__evtMark) window.__evtMark(AN+HALT+AB);
     lauf(AN+HALT+AB,function(t){
       if(t<AN) s.x=277-(277-ziel)*(1-Math.pow(1-t/AN,2)); else if(t<AN+HALT) s.x=ziel; else s.x=ziel-(ziel-20)*Math.pow((t-AN-HALT)/AB,1.7);
@@ -94,8 +94,19 @@
       arm.setAttribute('transform','rotate('+(t>AN-1400?12+26*Math.sin(t/135):150).toFixed(1)+' 1.1 -5)');
       if(!hup&&t>AN-900){ hup=true; tuten(); }
       if(!spritz&&t>AN+1900){ spritz=true; fontaene(s); }
-      if(window.__schau) window.__schau((s.x+28)*(stage.clientWidth/390),t>AN+1900&&t<AN+7100);
-    },function(){ host.remove(); if(schlepper===s) schlepper=null; if(window.__schauEnde) window.__schauEnde(); });
+      if(t>AN+HALT+500){ if(!zurueck){ zurueck=true; if(window.__schauEnde) window.__schauEnde(); } }
+      else if(window.__schau) window.__schau((s.x+28)*(stage.clientWidth/390),t>AN+1900&&t<AN+7100);
+    },function(){ host.remove(); if(schlepper===s) schlepper=null; });
+  }
+  /* Handabdruecke auf der Scheibe, wenn Julia weggeht. Sie verblassen nach ein paar Sekunden */
+  function abdruck(haende){
+    try{
+      var m=svg.getScreenCTM().inverse(), vor=svg.querySelector('#gull-f1').parentNode.parentNode, g=el('g',{'clip-path':'url(#panes)',fill:'#FFFFFF'}), h='';
+      haende.forEach(function(e,i){ var b=e.getBoundingClientRect(), p=new DOMPoint(b.left+b.width/2,b.top+b.height/2).matrixTransform(m), k=i?1:-1;
+        h+='<g transform="translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') scale('+k+' 1)"><ellipse cx="1" cy="4.4" rx="4.8" ry="5"/><rect x="-4.6" y="-9" width="2.3" height="9" rx="1.1" transform="rotate(-9 -3.4 0)"/><rect x="-1.6" y="-11" width="2.4" height="10.6" rx="1.2"/><rect x="1.4" y="-10.4" width="2.3" height="10" rx="1.1" transform="rotate(5 2.5 0)"/><rect x="4" y="-8" width="2" height="8.6" rx="1" transform="rotate(13 5 0)"/><rect x="-7.4" y="-1" width="2.3" height="7" rx="1.1" transform="rotate(-42 -6 6)"/></g>'; });
+      g.innerHTML=h; vor.parentNode.insertBefore(g,vor);
+      lauf(5200,function(t){ g.setAttribute('opacity',(.5*(1-weich((t-1600)/3500))).toFixed(3)); },function(){ g.remove(); });
+    }catch(e){}
   }
   function fenster(ev){
     var x=230; try{ var p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); if(isFinite(p.x)) x=p.x; }catch(e){}
@@ -204,7 +215,7 @@
   }
 
   function flaeche(id,x,y,w,h,vor){ var r=el('rect',{id:id,x:x,y:y,width:w,height:h,fill:'transparent',style:'cursor:pointer;pointer-events:all'}); if(vor) vor.parentNode.insertBefore(r,vor); else svg.appendChild(r); return r; }
-  window.JuliaEntdecken={
+  window.JuliaEntdecken={abdruck:abdruck,
     entdeckt:entdeckt,
     init:function(s){
       svg=s; stage=$('stage'); if(!svg||!stage||!$('schrank-tuer')||matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -87,7 +87,7 @@
     var vb = o.viewBox || '0 -45 240 375';
     var title = o.title ? '<title>'+o.title+'</title>' : '';
     return '<svg class="jl" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" data-pose="idle" role="img" aria-label="Julia, deine digitale Assistentin (Illustration)" focusable="false">'+title+
-    '<g class="root"><g class="core">'+
+    '<g class="root"><g class="vorn"><g class="core">'+
       /* Oberkörper */
       '<g class="torso">'+
         '<path class="blouse" d="M64,190 C78,182 100,180 104,182 L136,182 C140,180 162,182 176,190 C190,196 192,214 192,240 L192,520 L48,520 L48,240 C48,214 50,196 64,190 Z"/>'+
@@ -172,12 +172,52 @@
 
       '<g class="thought" shape-rendering="geometricPrecision"><circle class="bub" cx="170" cy="56" r="3.2"/><circle class="bub" cx="178" cy="44" r="4.4"/><rect class="bub" x="181" y="10" width="44" height="26" rx="13"/><circle class="bdot" cx="193" cy="23" r="3.2"/><circle class="bdot" cx="203" cy="23" r="3.2"/><circle class="bdot" cx="213" cy="23" r="3.2"/></g>'+
       '<path class="spark" d="M26,40 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3 Z"/><path class="spark" d="M214,18 l2.6,7 7,2.6 -7,2.6 -2.6,7 -2.6,-7 -7,-2.6 7,-2.6 Z"/><path class="spark" d="M40,-6 l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2 Z"/>'+
-    '</g></g></svg>';
+    '</g></g></g></svg>';
+  }
+  /* v56: Rueckansicht - Julia hat sich umgedreht und schaut aus dem Fenster. Nur fuer die grosse Julia auf der Buehne. */
+  function rueck(){
+    var z=29; function r(){ z=(z*16807)%2147483647; return z/2147483647; }
+    function f(n){ return n.toFixed(1); }
+    /* Eine Haarlinie vom Wirbel nach unten: q=-1 links aussen, 0 Mitte, 1 rechts aussen */
+    function linie(q,ende,dreh){ var a=Math.abs(q), g=q<0?-1:1;
+      return [[121+q*20,38.5+a*a*5],[120+g*49.5*Math.pow(a,.8),57+a*14],[120+q*61.5,108],[120+q*64,146],[120+q*65.5,176],[120+q*61+dreh,ende]]; }
+    function glatt(p){ var d='M'+f(p[0][0])+' '+f(p[0][1]); for(var i=0;i<p.length-1;i++){ var a=p[Math.max(0,i-1)], b=p[i], c=p[i+1], e=p[Math.min(p.length-1,i+2)]; d+=' C'+f(b[0]+(c[0]-a[0])/6)+' '+f(b[1]+(c[1]-a[1])/6)+' '+f(c[0]-(e[0]-b[0])/6)+' '+f(c[1]-(e[1]-b[1])/6)+' '+f(c[0])+' '+f(c[1]); } return d; }
+    function saum(q){ return 217-13*Math.pow(Math.abs(q),2.2); }
+    var T=['#6E4127','#7B4A2D','#64381F','#885333','#744529','#80502F','#69391F'], haar='', i, n=25;
+    var folge=[]; for(i=0;i<n;i++) folge.push(i); folge.sort(function(a,b){ return (a*7%n)-(b*7%n); });
+    folge.forEach(function(k){ var q=-1+2*k/(n-1), m=linie(q*.97,saum(q)-r()*7,(r()-.5)*5), w=[1.6,3.8,4.6,5,4.6,.9], A=[], B=[];
+      m.forEach(function(c,h){ A.push([c[0]-w[h],c[1]]); B.unshift([c[0]+w[h],c[1]]); });
+      haar+='<path d="'+glatt(A)+' L'+glatt(B).slice(1)+' Z" fill="'+T[(k*3+(k>12?1:0))%T.length]+'"/>'; });
+    var L=['','',''], glanz='';
+    for(i=0;i<66;i++){ var q=-1+2*(i+r()*.8)/66, m=linie(q*.98,saum(q)-6-r()*12,(r()-.5)*5); L[i%3]+=glatt(m); }
+    for(i=0;i<34;i++){ var g=-.86+1.72*(i+r()*.7)/34, h=linie(g,200,0), y=(r()-.5)*9-5*Math.abs(g), p1=h[1], p2=h[2]; glanz+='M'+f(p1[0]+(p2[0]-p1[0])*.12)+' '+f(p1[1]+12+y)+' Q'+f(p1[0]+(p2[0]-p1[0])*.62)+' '+f(p1[1]+20+y)+' '+f(p2[0]-(p2[0]-120)*.015)+' '+f(p1[1]+32+y); }
+    var form='M120,36 C78,36 58,70 58,108 C58,134 52,152 54,176 C55,190 58,198 64,203 C80,206 102,209 120,209 C138,209 160,206 176,203 C182,198 185,190 186,176 C188,152 182,134 182,108 C182,70 162,36 120,36 Z';
+    function arm(links){ /* Oberarm zur Seite, Unterarm hoch, Hand flach an der Scheibe */
+      var a='<g class="rk-arm"><path d="M174,214 L204,254 L198,196" fill="none" stroke="#263C70" stroke-width="25" stroke-linejoin="round" stroke-linecap="round"/>'+
+        '<path d="M181,214 L210,253 L205,196" fill="none" stroke="#0E1834" stroke-width="7" stroke-linejoin="round" opacity=".3"/><path d="M168,218 L196,256 L192,198" fill="none" stroke="#5E7DC4" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".26"/>'+
+        '<path d="M191,240 Q199,243 206,239 M192,233 Q199,236 208,231" fill="none" stroke="#121D40" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>'+
+        '<g class="rk-hand"><g fill="#F2C9A8" stroke="#C98B64" stroke-width=".8"><rect x="188.6" y="143" width="5.4" height="22" rx="2.7" transform="rotate(-9 191 164)"/><rect x="194" y="139.4" width="5.6" height="25" rx="2.8" transform="rotate(-2 197 164)"/><rect x="199.6" y="141" width="5.4" height="24" rx="2.7" transform="rotate(5 202 164)"/><rect x="204.6" y="146" width="4.8" height="20" rx="2.4" transform="rotate(13 206 165)"/><rect x="182.6" y="160" width="5.6" height="17" rx="2.8" transform="rotate(-42 186 175)"/></g>'+
+        '<path d="M187,165 C187,160 208,160 209.4,166 C210.4,174 207,184 205,188 L191,188 C189,182 186.6,174 187,165 Z" fill="#F2C9A8"/><path d="M192,167 L193.4,174 M198.4,166 L198.6,173.6 M204.4,167 L203.4,174" stroke="#D9A07A" stroke-width=".9" stroke-linecap="round" opacity=".7"/></g>'+
+        '<rect x="185.6" y="184" width="24.6" height="7" rx="2.6" fill="#33508F"/><path d="M187.4,185.6 H208.4" stroke="#7C9ADA" stroke-width=".8" stroke-linecap="round" opacity=".8"/></g>';
+      return links?'<g transform="translate(240 0) scale(-1 1)">'+a+'</g>':a;
+    }
+    var bluse='M64,190 C78,182 100,180 104,182 L136,182 C140,180 162,182 176,190 C190,196 192,214 192,240 L192,520 L48,520 L48,240 C48,214 50,196 64,190 Z';
+    return '<g class="rueck" style="display:none"><g class="rk-koerper">'+arm(true)+arm(false)+
+      '<path class="blouse" d="'+bluse+'"/><path fill="url(#jgBluse)" d="'+bluse+'"/><path fill="url(#jgBluseU)" d="'+bluse+'"/>'+
+      /* Passe und Kellerfalte im Ruecken */
+      '<path d="M50,226 Q120,243 190,226" fill="none" stroke="#0C1531" stroke-width="1.6" opacity=".55"/><path d="M50,228.4 Q120,245.4 190,228.4" fill="none" stroke="#6F8CCB" stroke-width=".7" stroke-dasharray="2 1.6" opacity=".55"/>'+
+      '<path d="M114,241 V520 M126,241 V520" stroke="#0C1531" stroke-width="1.3" opacity=".5"/><path d="M115.6,242 V520 M127.6,242 V520" stroke="#5874B4" stroke-width=".7" opacity=".4"/>'+
+      '<path d="M70,262 Q78,286 74,318 M170,258 Q161,284 166,320" fill="none" stroke="#0C1531" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>'+
+      '<path d="M58,206 C74,236 166,236 182,206 L184,226 C160,250 80,250 56,226 Z" fill="#080F24" opacity=".26"/>'+
+      '<g transform="translate(0 '+HD+')"><g class="rk-kopf"><path fill="#6A3D22" d="'+form+'"/>'+haar+
+        '<g fill="none" stroke-linecap="round"><path d="'+L[0]+'" stroke="#40210F" stroke-width=".8" opacity=".36"/><path d="'+L[1]+'" stroke="#C08A5C" stroke-width=".8" opacity=".36"/><path d="'+L[2]+'" stroke="#A06A42" stroke-width=".7" opacity=".42"/><path d="'+glanz+'" stroke="#EBC092" stroke-width="1.5" opacity=".24"/></g>'+
+        '<path fill="url(#jgHaar)" opacity=".6" d="'+form+'"/>'+
+      '</g></g></g></g>';
   }
   var RHINO = 'm135.26,82.24l1.12,1.34c.22.26.29.66-.05.66h-14.55c-.31,0-.19-.33-.04-.6l.99-1.73-.59-2.2,2.92-5.22-2.88-5.03s3.7-2.87,4.36-6.2l6.58,8.59,2.14,10.4Zm-61.27-8.73c-3.82,1.87-9.05.5-9.05.5,2,2.39,1.67,7.29.68,9.26h13.39c.33,0,.27-.39.04-.62l-1.21-1.21c1.57-3.34-3.86-7.93-3.86-7.93Zm53.88-22.77c-.33-3.67-4-10.01-5.67-12.34-1.67-2.34-10.87-1.33-16.21,1.33-5.34,2.67-6.34,15.35-6.34,15.35-1.62-7.41,2.9-14.45,2.9-14.45-10.01,2-29.75-17.93-29.75-17.93,9.67,17.01,3.83,28.38,3.83,28.38,5.67-18.68-12.01-40.7-20.68-37.7-8.67,3-25.16,13.36-25.57,16.61-.96,7.57,3.24,18.77,3.24,18.77-5.29-7.68-4.68-18.15-4.68-18.15,0,0-1.25.94-1.72,1.19-.15-1.63-.39-2.97-.78-2.54-.29.33-2.08,3.01-2.77,4.57-.18.4-.21.81-.16,1.18-.09.12-.18.25-.26.38-1.33,2-2.09,5.18-3.46,8.59-1.37,3.41-5.63,7.51-5.63,7.51-2.56-.51-5.29-5.12-5.29-3.24s1.02,4.27,1.02,4.27C3.76,51.32-.21,39.3,0,45.18c0,0,.57,11.9,11.05,19.56l.98,2.26s.43-.63,1.03-1.53c.68.59,2,.88,2.95.04,1.54-1.37,7.54.66,9.08-3.26l14.68-4.04c0-2-3.17-6.47-3.17-6.47,0,0,6.71,5.09,5.91,15.09-.58,7.29,8.34,11.76,10.59,12.77.24.11.29.42.09.6l-3.37,3.04-1.28,1.43c-.26.3-.54.76-.14.76h17.47c.23,0,.29-.13.12-.3l-1.57-1.57c-.08-.08-.11-.2-.08-.31.32-1.09,1.88-6.89-1.05-8.89-3.34-2.28-6.67-4.61-18.01-7.95,0,0,5.93.26,18.01,5.61,10.68,4.73,16.35-4.75,20.68-4.95,4.34-.2,19.9,4.46,19.9,4.46-3-4.67-3.47-9.43-3.47-9.43,2.67,8.67,8.26,12.97,8.26,12.97l-3.67,7.67-1.98,1.76c-.36.32-.13.91.35.91h15.58c.14,0,.21-.11.16-.24l-.53-1.31c-.03-.07-.02-.16.01-.23l4.8-8.96c.09-.17.09-.37,0-.53l-2.85-5.07c5.67-2.67,7.34-14.68,7.34-14.68,4,6.67,9.34,6.01,9.34,6.01-6.67-2.67-9.34-9.67-9.34-9.67Zm-102.34.72c-.03.61-.42,1.22-1.3,1.6-.4.17-.77.11-1.33.25-.34.09-1.38.73-1.38.73,0,0,.53-2.62,1.9-3.87s3.19-1.08,3.19-1.08c0,0-1.17.73-1.46.98.26.51.41,1.04.39,1.39Z';
   function rhinoPin(title){
     return '<svg xmlns="http://www.w3.org/2000/svg" class="rhino-pin" viewBox="0 13.25 127.75 72" focusable="false" aria-hidden="true">'+(title||'')+'<path fill="#E85D04" d="'+RHINO+'"/></svg>';
   }
-  window.Julia = { markup: markup, rhinoPin: rhinoPin, rhinoPath: RHINO, headBox: '42 54 156 156', stageBox: '0 -45 240 375' };
+  window.Julia = { markup: markup, rueck: rueck, rhinoPin: rhinoPin, rhinoPath: RHINO, headBox: '42 54 156 156', stageBox: '0 -45 240 375' };
 
 })();
