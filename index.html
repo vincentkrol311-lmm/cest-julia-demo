@@ -240,7 +240,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </head>
 <body>
 <div class="demo-note">Demo-Mockup – keine echte Website, alle Texte und Preise sind Platzhalter. Nichts wird gesendet.
-  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="weihnachtTest" aria-pressed="false">Weihnachten</button><button type="button" id="silvesterTest" aria-pressed="false">Silvester</button><button type="button" id="partyTest" aria-pressed="false">11. März</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
+  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="regenTest" aria-pressed="false">Regen</button><button type="button" id="weihnachtTest" aria-pressed="false">Weihnachten</button><button type="button" id="silvesterTest" aria-pressed="false">Silvester</button><button type="button" id="partyTest" aria-pressed="false">11. März</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
 <header class="site"><div class="bar">
   <div class="logo">CEST <i>GROUP</i></div>
   <nav class="main" aria-label="Hauptnavigation"><a href="#">Schutzwesten</a><a href="#">Helme</a><a href="#">Handschuhe</a><a href="#">Zubehör</a><a href="#">Behörden &amp; Firmen</a></nav>
@@ -302,6 +302,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <script src="julia-zeit.js?v=66"></script>
 <script src="julia-weihnacht.js?v=66"></script>
 <script src="julia-feste.js?v=69"></script>
+<script src="julia-regen.js?v=71"></script>
 <script src="julia-entdecken.js?v=66"></script>
 <script>
 (function(){
@@ -1291,6 +1292,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   /* Testknopf: Silvesternacht kurz vor Mitternacht, noch einmal tippen beendet sie */
   $('silvesterTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; $('zeitTest').querySelector(ein?'[data-z="nacht"]':'[data-z=""]').click(); this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.test(ein); });
   $('partyTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testParty(ein); if(!isOpen) open(); });
+  (function(){ var k=$('regenTest'); function stand(){ k.setAttribute('aria-pressed',String(stage.classList.contains('regen'))); }
+    new MutationObserver(stand).observe(stage,{attributes:true,attributeFilter:['class']}); stand();
+    k.addEventListener('click',function(e){ e.stopPropagation(); window.JuliaRegen.test(!window.JuliaRegen.an()); if(!isOpen) open(); }); })();
   $('teaserGo').addEventListener('click',open);
   $('teaserX').addEventListener('click',function(){teaser.classList.remove('show')});
   $('close').addEventListener('click',close);
@@ -1672,7 +1676,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=66').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=66"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaWeihnacht) window.JuliaWeihnacht.init(document.querySelector('#stageBg svg')); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg')); if(window.JuliaFeste) window.JuliaFeste.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=66').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=66"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaWeihnacht) window.JuliaWeihnacht.init(document.querySelector('#stageBg svg')); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg')); if(window.JuliaFeste) window.JuliaFeste.init(document.querySelector('#stageBg svg')); if(window.JuliaRegen) window.JuliaRegen.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
   var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ window.__bildAn(e,u+'?v=66'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
