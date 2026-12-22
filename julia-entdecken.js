@@ -9,6 +9,9 @@
   function nacht(){ return stage.getAttribute('data-tageszeit')==='nacht'; }
   function weich(u){ return u<=0?0:u>=1?1:u*u*(3-2*u); }
   /* Ablauf ueber die Zeit; fn bekommt die vergangenen Millisekunden */
+  /* Bewegungsunschaerfe aus der Geschwindigkeit: tempo() merkt sich den letzten Wert und liefert Einheiten je Millisekunde */
+  function tempo(){ var a=null,t0=0; return function(wert,t){ var v=a===null||t<=t0?0:Math.abs(wert-a)/(t-t0); a=wert; t0=t; return v; }; }
+  function wisch(e,x,y,feld){ if(window.__wisch) window.__wisch(e,x,y,feld); }
   function lauf(ms,fn,ende){ var t0=performance.now(); (function f(){ var t=performance.now()-t0; if(t>=ms){ fn(ms); if(ende) ende(); return; } fn(t); requestAnimationFrame(f); })(); }
 
   /* ----- Zaehler ----- */
@@ -128,14 +131,15 @@
   }
   function schrank(){
     if(schrankAn) return false; schrankAn=true;
-    var innen=$('schrank-innen'), kar=$('e-karton'), we=$('e-weste'), l=$('e-klappe-l'), r=$('e-klappe-r'); innen.style.display='';
+    var innen=$('schrank-innen'), kar=$('e-karton'), we=$('e-weste'), l=$('e-klappe-l'), r=$('e-klappe-r'); innen.style.display=''; var vT=tempo(), vW=tempo();
     lauf(6000,function(t){
-      var auf=weich(t/900), zu=weich((t-4850)/1100); tuer(112*(auf-zu));
+      var auf=weich(t/900), zu=weich((t-4850)/1100); tuer(112*(auf-zu)); wisch($('schrank-3d'),Math.min(1.1,vT(112*(auf-zu),t)*5),0,[255,100,95,70]);
       var h=t>620&&t<980?Math.sin((t-620)/360*Math.PI)*2.2:0; kar.setAttribute('transform','translate(0 '+(-h).toFixed(2)+')');
       var k=weich((t-1000)/320)-weich((t-4300)/350); l.setAttribute('transform','rotate('+(-118*k).toFixed(1)+' 290 133)'); r.setAttribute('transform','rotate('+(118*k).toFixed(1)+' 316 133)');
       var u=(t-1250)/520, w=u<=0?0:u>=1?1:1+2.4*Math.pow(u-1,3)+1.4*Math.pow(u-1,2); w-=weich((t-3900)/420); /* leicht ueberschwingen */
+      wisch(we,0,Math.min(.8,vW(13.5*(1-w),t)*14),[280,100,46,60]);
       we.setAttribute('transform','translate(0 '+(13.5*(1-w)).toFixed(2)+') rotate('+(t>1700&&t<3900?Math.sin((t-1700)/170)*3*Math.exp(-(t-1700)/700):0).toFixed(2)+' 303 134)');
-    },function(){ innen.style.display='none'; tuer(0); schrankAn=false; });
+    },function(){ innen.style.display='none'; tuer(0); wisch($('schrank-3d'),0,0); wisch(we,0,0); schrankAn=false; });
     return true;
   }
 
@@ -144,10 +148,11 @@
   function uhr(){
     if(uhrAn) return false; uhrAn=true;
     var h=$('uhr-h'), m=$('uhr-m'), w=function(e){ return parseFloat((/rotate\(([-\d.]+)/.exec(e.getAttribute('transform'))||[0,0])[1]); }, h0=w(h), m0=w(m);
-    lauf(2500,function(t){
+    var vM=tempo(); lauf(2500,function(t){
       var u=t/2500, e=u<.82?weich(u/.82):1, n=u>.82?Math.sin((u-.82)/.18*Math.PI*2.5)*7*(1-(u-.82)/.18):0;
       m.setAttribute('transform','rotate('+(m0+360*6*e+n).toFixed(2)+')'); h.setAttribute('transform','rotate('+(h0+360*e+n*.35).toFixed(2)+')');
-    },function(){ uhrAn=false; if(window.JuliaZeit) window.JuliaZeit.zeiger(); });
+      var b=Math.min(.55,vM(m0+360*6*e+n,t)*.35); wisch(m,b,b,[-16,-16,32,32]);
+    },function(){ uhrAn=false; wisch(m,0,0); if(window.JuliaZeit) window.JuliaZeit.zeiger(); });
     return true;
   }
 

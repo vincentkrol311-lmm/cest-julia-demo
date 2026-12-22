@@ -281,9 +281,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=54"></script>
-<script src="julia-zeit.js?v=54"></script>
-<script src="julia-entdecken.js?v=54"></script>
+<script src="julia.js?v=55"></script>
+<script src="julia-zeit.js?v=55"></script>
+<script src="julia-entdecken.js?v=55"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -558,6 +558,26 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
       py=y; pt=now;
       if(now-t0<ms+80) requestAnimationFrame(tk); else off();
     })(t0);
+  }
+  /* v55: Bewegungsunschaerfe fuer Drehungen und schnelle Teile. wisch() setzt den Wert, bei fast 0 ist der Filter ganz weg (scharf, keine Rechenlast) */
+  function wisch(el,x,y,feld){
+    if(!el||reduce) return;
+    if(x<.08&&y<.08){ if(el.__wOn){ el.style.filter=''; el.__wOn=false; } return; }
+    if(!el.__wG){
+      var NS='http://www.w3.org/2000/svg', f=document.createElementNS(NS,'filter'), g=document.createElementNS(NS,'feGaussianBlur'), d=document.createElementNS(NS,'defs'), b=feld||['-12%','-6%','124%','112%'];
+      f.id='wisch'+(++VBID); if(feld) f.setAttribute('filterUnits','userSpaceOnUse');
+      ['x','y','width','height'].forEach(function(k,i){ f.setAttribute(k,b[i]); }); f.setAttribute('color-interpolation-filters','sRGB');
+      f.appendChild(g); d.appendChild(f); el.ownerSVGElement.appendChild(d); el.__wG=g; el.__wId=f.id;
+    }
+    el.__wG.setAttribute('stdDeviation',x.toFixed(2)+' '+y.toFixed(2));
+    if(!el.__wOn){ el.style.filter='url(#'+el.__wId+')'; el.__wOn=true; }
+  }
+  window.__wisch=wisch;
+  var drehTok=0;
+  function drehWisch(ms,staerke){ /* Kopf dreht sich: in der Mitte der Drehung am staerksten */
+    if(reduce) return; var tok=++drehTok, t0=performance.now(), hd=[].slice.call(sSvg.querySelectorAll('.hd'));
+    (function f(){ if(tok!==drehTok) return; var u=(performance.now()-t0)/ms, v=u<1?staerke*Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,u))),1.5):0;
+      hd.forEach(function(h){ wisch(h,v,0); }); if(u<1) requestAnimationFrame(f); })();
   }
   function stageAway(on, cb){
     var was=stage.classList.contains('away');
@@ -1442,7 +1462,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   function schauWeg(){
     if(sSvg.dataset.schau!=='1') return;
-    sSvg.dataset.schau='out'; clearTimeout(schauOutT);
+    sSvg.dataset.schau='out'; drehWisch(400,2.2); clearTimeout(schauOutT);
     schauOutT=setTimeout(function(){ if(sSvg.dataset.schau==='out') delete sSvg.dataset.schau; },480);
   }
   window.__schau=function(sx,freude){
@@ -1453,7 +1473,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var x=new DOMMatrix(getComputedStyle(walker).transform).e;
     if(anim||x>SCHAU_X+4){ schauWeg(); schauGehe(Math.min(x,SCHAU_X)); return; }
     var s=Math.max(-1,Math.min(1,(sx-(x+walker.clientWidth/2))/70));
-    clearTimeout(schauOutT); sSvg.dataset.schau='1';
+    clearTimeout(schauOutT); if(sSvg.dataset.schau!=='1') drehWisch(400,2.2); sSvg.dataset.schau='1';
     sSvg.style.setProperty('--s',s.toFixed(2)); sSvg.style.setProperty('--f',freude?'1':'0');
   };
   window.__schauEnde=function(){
@@ -1470,13 +1490,13 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     if(gullLookBusy()) return false;
     clearTimeout(gullLookOutT);
     delete sSvg.dataset.glance;
-    sSvg.dataset.lookGull='1';
+    sSvg.dataset.lookGull='1'; drehWisch(250,2);
     return true;
   }
   function stopGullLook(fast){
     if(sSvg.dataset.lookGull!=='1') return;
     clearTimeout(gullLookOutT);
-    sSvg.dataset.lookGull = fast ? 'fast-out' : 'out';
+    sSvg.dataset.lookGull = fast ? 'fast-out' : 'out'; drehWisch(280,2);
     gullLookOutT = setTimeout(function(){ if(sSvg.dataset.lookGull==='out'||sSvg.dataset.lookGull==='fast-out') delete sSvg.dataset.lookGull; }, fast?260:320);
   }
   input.addEventListener('focus',function(){ if(!progFocus){ userFocusIn=true; stopGullLook(true); } });
@@ -1551,9 +1571,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=54').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=54"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=55').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=55"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=54'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=55'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
