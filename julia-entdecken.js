@@ -112,7 +112,7 @@
   function fenster(ev){
     if(uhrAn) return false;
     var x=230; try{ var p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); if(isFinite(p.x)) x=p.x; }catch(e){}
-    if(nacht()) sternschnuppe(x); else schiff();
+    if(nacht()){ if(!window.JuliaFeste||!window.JuliaFeste.fenster()) sternschnuppe(x); } else schiff();
     return true;
   }
 

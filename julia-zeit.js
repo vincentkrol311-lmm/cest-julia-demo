@@ -216,7 +216,7 @@
   var neon=null;
   function neonRein(e){
     var p=e.querySelector('.z-neon'); if(!p) return;
-    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=63'); }
+    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=66'); }
     p.appendChild(neon);
   }
 
@@ -318,7 +318,7 @@
   function plane(){ /* weit weg, waagerecht nach links, am Mond vorbei */
     flyer('z-flugzeug',svg.querySelector('#elphi').parentNode,PLANE,[{transform:'translate(280px,32.5px) scale(.62)'},{transform:'translate(90px,32.5px) scale(.62)'}],32000,.55,null,'<path d="M-5 0 Q-4.4 -.9 -3 -.9 L3.6 -.8 L5.4 -2.8 L6.2 -2.8 L5.4 0 Q4 .7 0 .7 L-3.6 .7 Q-4.8 .6 -5 0 Z" fill="#22315C"/>'); /* scharfer Rumpf darunter deckt die Sterne ab */
   }
-  function owl(){ /* weit hinten, aber vor der Stadt, damit nichts durchscheint */
+  function owl(){ if(document.getElementById('stage').classList.contains('silvester')) return; /* bei Feuerwerk bleibt sie weg */ /* weit hinten, aber vor der Stadt, damit nichts durchscheint */
     var f=[]; for(var i=0;i<=24;i++){ var u=i/24; f.push({transform:'translate('+(286-206*u).toFixed(1)+'px,'+(44+2.5*Math.sin(u*8)-2*u).toFixed(1)+'px) scale(.72)'}); }
     flyer('z-eule',svg.querySelector('#z-lichter').nextElementSibling,OWL,f,21000,.42,owlPose);
   }
@@ -443,7 +443,7 @@
         F.forEach(function(f){ var v=misch(f[2],W); if(v!==f[3]){ f[3]=v; f[0].setAttribute(f[1],v); } });
         if(spalt) spalt.setAttribute('fill',misch([[243,246,250],[243,246,250],[243,246,250],[195,205,219]],W));
       }
-      var min=min0+sim*1440; hU.setAttribute('transform','rotate('+(min/2%360).toFixed(2)+')'); mU.setAttribute('transform','rotate('+(min*6%360).toFixed(2)+')');
+      var min=min0+sim*1440; if(window.JuliaFeste&&letzte<1425&&min>=1425&&u<.95) window.JuliaFeste.raffer(); hU.setAttribute('transform','rotate('+(min/2%360).toFixed(2)+')'); mU.setAttribute('transform','rotate('+(min*6%360).toFixed(2)+')');
       if(window.__wisch){ var b=Math.min(.6,Math.abs(min-letzte)*.02); window.__wisch(mU,b,b,[-16,-16,32,32]); } letzte=min;
     }
     /* Sterne in eine eigene Gruppe, damit der Mond schon aufgehen kann, bevor es ganz dunkel ist */
@@ -464,7 +464,8 @@
     return true;
   }
 
-  function now(){ return forced?sample(forced):new Date(); }
+  var gestellt=null; /* nur zum Testen: eine andere Uhrzeit */
+  function now(){ return gestellt?gestellt():forced?sample(forced):new Date(); }
   function refresh(){ if(!svg) return; if(raffer){ raffer.ende(); return; } var d=now(); paint(d); hands(d); }
 
   window.JuliaZeit={
@@ -474,7 +475,8 @@
     open:function(){ refresh(); nightLife(); clearInterval(tickT); tickT=setInterval(function(){ if(svg&&!raffer&&!document.hidden) hands(now()); },5000); },
     close:function(){ if(raffer) raffer.ende(); clearInterval(tickT); nightStop(); },
     /* nur zum Testen: 'nacht' | 'morgen' | 'tag' | 'abend' | null (Echtzeit) */
-    test:function(m){ forced=MOODS[m]||m==='tag'?m:null; refresh(); },
+    test:function(m){ gestellt=null; forced=MOODS[m]||m==='tag'?m:null; refresh(); },
+    stelle:function(f){ gestellt=f; refresh(); },
     faerben:function(e){ tint(e,MOODS[moodAt(now())]||null,true); }, zeiger:function(){ hands(now()); }, zeitraffer:zeitraffer, stopp:function(){ if(raffer) raffer.ende(); }, laeuft:function(){ return !!raffer; }, basis:function(){ return basis; },
     moodAt:moodAt, clock:clock, sun:sun, moonPhase:moonPhase
   };
