@@ -28,9 +28,17 @@
         var b=a+(m%2?1:-1)*(.5+zufall()*.95), l=(2.1+zufall()*1.7)*duenn, x=p[0]+(zufall()-.5)*1.8, y=p[1]+(zufall()-.5)*1.5, z='M'+x.toFixed(1)+' '+y.toFixed(1)+'l'+(Math.cos(b)*l).toFixed(1)+' '+(Math.sin(b)*l).toFixed(1);
         if(m<3) dunkel+=z; else if(m<7) mittel+=z; else hell+=z;
       }
-      if(k%4===2){ var c=n%3, lx=(p[0]+(n%2?.9:-.9)).toFixed(1), ly=(p[1]+(n%2?1.1:-.5)).toFixed(1); kerne[c]+='<circle cx="'+lx+'" cy="'+ly+'" r="1"/>'; hof[c]+='<circle cx="'+lx+'" cy="'+ly+'" r="5.6"/>'; n++; }
-      if(k%13===8) kugeln+='<g transform="translate('+p[0].toFixed(1)+' '+(p[1]+2.6).toFixed(1)+')"><circle r="1.7" fill="'+(k%2?'#C8322F':'#D9A441')+'"/><circle cx="-.55" cy="-.6" r=".5" fill="#FFFFFF" opacity=".75"/><rect x="-.4" y="-2.2" width=".8" height=".7" fill="#E7C878"/></g>';
     });
+    /* Schmuck wie von Hand gehaengt: feste Abstaende entlang der Girlande, links und rechts gespiegelt, um jede Schleife bleibt Platz */
+    var weg=[0]; for(i=1;i<P.length;i++) weg.push(weg[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+    function bei(s){ for(var j=1;j<weg.length-1&&weg[j]<s;j++); var t=(s-weg[j-1])/(weg[j]-weg[j-1]); return [P[j-1][0]+(P[j][0]-P[j-1][0])*t,P[j-1][1]+(P[j][1]-P[j-1][1])*t]; }
+    var ecke=weg[14], ganz=weg[weg.length-1], mitte=ganz/2, schmuck=[[ecke-9.6,'l'],[ecke-14.2,'k'],[ecke-22.6,'l']], von=ecke+10, bis=mitte-10;
+    for(i=0;i<11;i++) schmuck.push([von+(bis-von)*i/10,i%4===1?'k':'l']);
+    schmuck.forEach(function(q,k){ [q[0],ganz-q[0]].forEach(function(s,m){
+      var p=bei(s), x=p[0].toFixed(1), y=p[1];
+      if(q[1]==='l'){ var c=n++%3; kerne[c]+='<circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="1"/>'; hof[c]+='<circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="5.2"/>'; }
+      else kugeln+='<g transform="translate('+x+' '+(y+2.8).toFixed(1)+')"><circle r="1.75" fill="'+(k===8?'#D9A441':'#C8322F')+'"/><circle cx="-.55" cy="-.6" r=".5" fill="#FFFFFF" opacity=".75"/><rect x="-.4" y="-2.3" width=".8" height=".7" fill="#E7C878"/></g>';
+    }); });
     function schleife(x,y){ return '<g transform="translate('+x+' '+y+')"><path d="M-.4 .6 L-2.6 6 L-1.2 5.4 L-.6 6.6 L.4 1 Z M.4 .6 L2.6 6 L1.2 5.4 L.6 6.6 L-.4 1 Z" fill="#A82724"/><path d="M0 0 C-2 -2.8 -5 -2.6 -4.8 -.2 C-4.7 1.9 -2 1.8 0 0 Z M0 0 C2 -2.8 5 -2.6 4.8 -.2 C4.7 1.9 2 1.8 0 0 Z" fill="#D03A36"/><path d="M-1 -.2 C-2.2 -1.2 -3.6 -1.4 -4 -.4 M1 -.2 C2.2 -1.2 3.6 -1.4 4 -.4" fill="none" stroke="#F0827C" stroke-width=".35"/><circle r="1" fill="#B92D2A"/></g>'; }
     return '<path d="'+dunkel+'" stroke="#1B4A33" stroke-width="1.15" stroke-linecap="round" fill="none"/><path d="'+mittel+'" stroke="#2F6E4B" stroke-width=".8" stroke-linecap="round" fill="none"/><path d="'+hell+'" stroke="#5E9C72" stroke-width=".5" stroke-linecap="round" fill="none"/>'+
       kugeln+schleife(91.5,15.6)+schleife(185,15.4)+schleife(278.5,15.6)+
@@ -67,7 +75,7 @@
       svg=s; stage=document.getElementById('stage'); if(!svg||!stage||!svg.querySelector('#logo-rahmen')) return;
       var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
       var vor=svg.querySelector('#logo-rahmen'), n=zeige()||4;
-      el('<defs><radialGradient id="wnHof"><stop offset="0" stop-color="#FFD98A" stop-opacity=".75"/><stop offset=".4" stop-color="#FFC766" stop-opacity=".26"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient><radialGradient id="wnStern"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient></defs>'+stern(116,37)+girlande(),vor);
+      el('<defs><radialGradient id="wnHof"><stop offset="0" stop-color="#FFD98A" stop-opacity=".75"/><stop offset=".4" stop-color="#FFC766" stop-opacity=".26"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient><radialGradient id="wnStern"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient></defs>'+stern(119.8,37)+girlande(),vor);
       /* Deko auf der Fensterbank steht vor dem Raumschatten, sonst laeuft nachts eine harte Kante quer durch die Kerzen */
       var terr=svg.querySelector('#terrarium'), bank=document.createElementNS(NS,'g'); bank.setAttribute('id','bank-deko'); bank.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(bank,terr); el(kranz(n),null,bank);
       var k=svg.querySelector('#regal-kaktus'), f=svg.querySelector('#elbe-ship'); if(k) el(MUETZE,null,k); if(f) el(BAUM,null,f);
