@@ -25,6 +25,47 @@
     (document.body||document.documentElement).appendChild(d);
   }
   if(typeof document!=='undefined') verlaeufe();
+
+  /* v53: Haare aus vielen einzelnen Straehnen in mehreren Ebenen. Einmal berechnet, immer gleich, als wenige Pfade zusammengefasst. */
+  var HAAR=(function(){
+    var z=11; function r(){ z=(z*16807)%2147483647; return z/2147483647; }
+    function f(n){ return n.toFixed(1); }
+    function sx(x,links){ return links?x:240-x; }
+    /* Mittellinie einer Straehne: q=0 aussen, q=1 am Gesicht */
+    function linie(q,ende,dreh){ return [[66+10*q,70],[61.5+17*q,104],[60+24*q,138],[57.5+32*q,170],[60+29*q+dreh*.3,(170+ende)/2+3],[63+25*q+dreh,ende]]; }
+    function glatt(p){ var d='M'+f(p[0][0])+' '+f(p[0][1]); for(var i=0;i<p.length-1;i++){ var a=p[Math.max(0,i-1)], b=p[i], c=p[i+1], e=p[Math.min(p.length-1,i+2)]; d+=' C'+f(b[0]+(c[0]-a[0])/6)+' '+f(b[1]+(c[1]-a[1])/6)+' '+f(c[0]-(e[0]-b[0])/6)+' '+f(c[1]-(e[1]-b[1])/6)+' '+f(c[0])+' '+f(c[1]); } return d; }
+    function spiegeln(p,links){ return p.map(function(k){ return [sx(k[0],links),k[1]]; }); }
+    var hinten='', form='', T=['#64381F','#7B4A2D','#6E4127','#885333','#744529','#8F5A38','#69391F','#80502F','#74442A'];
+    [true,false].forEach(function(links){
+      /* breite Straehnen, unten spitz und verschieden lang */
+      [.02,.9,.3,.62,.14,.78,.46,1,.22,.54,.7,.38].forEach(function(q,i){
+        var ende=(links?214:216)-15*Math.pow(Math.abs(q-.4),1.4)-r()*5, m=linie(q,ende,2+(r()-.5)*5), w=[.6,3,4.6,5.4,4.4,.9], A=[], B=[];
+        m.forEach(function(k,j){ A.push([k[0]-w[j],k[1]]); B.unshift([k[0]+w[j],k[1]]); });
+        hinten+='<path d="'+glatt(spiegeln(A,links))+' L'+glatt(spiegeln(B,links)).slice(1)+' Z" fill="'+T[i%T.length]+'"/>'; form+=glatt(spiegeln(A,links))+' L'+glatt(spiegeln(B,links)).slice(1)+' Z';
+      });
+      /* feine Haare darueber */
+      var hell='', dunkel='', fein='';
+      for(var i=0;i<24;i++){ var q=Math.min(1,(i+r()*.8)/23), p=spiegeln(linie(q,188+r()*17,2+(r()-.5)*5),links), d=glatt(p); if(i%3===0) hell+=d; else if(i%3===1) dunkel+=d; else fein+=d; }
+      hinten+='<g fill="none" stroke-linecap="round"><path d="'+dunkel+'" stroke="#40210F" stroke-width=".8" opacity=".34"/><path d="'+hell+'" stroke="#C08A5C" stroke-width=".8" opacity=".38"/><path d="'+fein+'" stroke="#A06A42" stroke-width=".7" opacity=".45"/></g>';
+    });
+    hinten+='<path d="'+form+'" fill="url(#jgHaar)" opacity=".7"/>';
+    /* Oberkopf: Haare fallen vom Scheitel nach beiden Seiten */
+    function bogen(k,links,a,b){ /* k=0 am Gesicht, k=1 aussen; Teilstueck a..b der Kurve */
+      var P=links?[[127-4*k,63-25*k],[92-31*k,69-31*k],[77-18.5*k,113]]:[[129-5*k,64-26*k],[159+19*k,73-35*k],[163.6+17.6*k,113]];
+      function at(t){ var u=1-t; return [u*u*P[0][0]+2*u*t*P[1][0]+t*t*P[2][0],u*u*P[0][1]+2*u*t*P[1][1]+t*t*P[2][1]]; }
+      var A=at(a), E=at(b), g=[2*(1-a)*(P[1][0]-P[0][0])+2*a*(P[2][0]-P[1][0]),2*(1-a)*(P[1][1]-P[0][1])+2*a*(P[2][1]-P[1][1])], h=(b-a)/2;
+      return 'M'+f(A[0])+' '+f(A[1])+'Q'+f(A[0]+g[0]*h)+' '+f(A[1]+g[1]*h)+' '+f(E[0])+' '+f(E[1]);
+    }
+    var L=['','','',''];
+    [true,false].forEach(function(links){
+      var n=links?23:19; for(var i=0;i<n;i++){ var k=Math.min(1,(i+r()*.7)/n), e=.86+r()*.14, s=r()*.06; L[i%3]+=bogen(k,links,s,e); if(k>.1){ var m=(links?.38:.33)+(r()-.5)*.05, h=(.05+.11*r())*(1-Math.abs(k-.55)*.7); L[3]+=bogen(k,links,m-h,m+h); } }
+    });
+    var vorn='<g fill="none" stroke-linecap="round"><path d="'+L[0]+'" stroke="#40210F" stroke-width=".85" opacity=".34"/><path d="'+L[1]+'" stroke="#BC8455" stroke-width=".9" opacity=".36"/><path d="'+L[2]+'" stroke="#935E39" stroke-width="1.1" opacity=".5"/><path d="'+L[3]+'" stroke="#EBC092" stroke-width="1.5" opacity=".26"/>'+
+      '<path d="M128,64 Q125.6,51 123.6,38.6" stroke="#4A2614" stroke-width="1.1" opacity=".45"/>'+
+      /* ein paar feine Haare ueber der Stirnkante, damit sie nicht wie ausgeschnitten wirkt */
+      '<path d="M112,70.5 Q92,83 80.5,105 M104,76 Q89,88 81.4,108 M144,72.5 Q156,83 160.6,103 M150,79 Q157.6,89 160.4,106" stroke="#7B4A2D" stroke-width=".9" opacity=".85"/></g>';
+    return {hinten:hinten,vorn:vorn};
+  })();
   /* v18j3: Kopf-Tiefe (kuerzerer Hals). Standard 25; zum Vergleich per ?hd=15|25|35 umschaltbar */
   var HD=(function(){ var m=/[?&]hd=(\d+)/.exec((typeof location!=='undefined'&&location.search)||''); return m? +m[1] : 25; })();
   function arm(cls, mirror){
@@ -67,10 +108,9 @@
       arm('arm-l', true) + arm('arm-r', false) +
       /* Haar hinten + Kopfrückseite */
       '<g transform="translate(0 '+HD+')"><g class="hd"><g class="hdsw">'+
-        '<path class="hair" d="M120,36 C78,36 58,70 58,108 C58,134 52,152 54,172 C55,186 48,196 56,208 C64,220 82,214 88,204 C89,'+(201-HD)+' 96,'+(189-HD)+' 100,'+(181-HD)+' L140,'+(181-HD)+' C144,'+(189-HD)+' 151,'+(201-HD)+' 152,'+(213-HD)+' C158,214 176,220 184,208 C192,196 185,186 186,172 C188,152 182,134 182,108 C182,70 162,36 120,36 Z"/>'+
-        '<path fill="url(#jgHaar)" d="M120,36 C78,36 58,70 58,108 C58,134 52,152 54,172 C55,186 48,196 56,208 C64,220 82,214 88,204 C89,'+(201-HD)+' 96,'+(189-HD)+' 100,'+(181-HD)+' L140,'+(181-HD)+' C144,'+(189-HD)+' 151,'+(201-HD)+' 152,'+(213-HD)+' C158,214 176,220 184,208 C192,196 185,186 186,172 C188,152 182,134 182,108 C182,70 162,36 120,36 Z"/>'+
-        '<path class="hair-d" d="M60,150 C62,170 58,190 66,206 C58,196 52,184 54,170 Z M180,150 C178,170 182,190 174,206 C182,196 188,184 186,170 Z"/>'+
-        '<g fill="none" stroke-linecap="round"><path d="M66,104 C64,136 62,162 66,196 M74,122 C71,150 72,176 76,204 M174,104 C176,136 178,162 174,196 M166,122 C169,150 168,176 164,204" stroke="#4E2A17" stroke-width="1.3" opacity=".6"/><path d="M62,118 C60,144 58,164 61,186 M70,114 C67,146 67,172 71,202 M178,118 C180,144 182,164 179,186 M170,114 C173,146 173,172 169,202" stroke="#B57A4C" stroke-width="1.1" opacity=".55"/></g>'+
+        '<path class="hair" d="M120,36 C78,36 58,70 58,108 C58,134 52,152 54,172 C55,182 53,188 59,194 C66,200 82,198 88,192 C89,'+(201-HD)+' 96,'+(189-HD)+' 100,'+(181-HD)+' L140,'+(181-HD)+' C144,'+(189-HD)+' 151,'+(201-HD)+' 152,'+(213-HD)+' C158,200 174,202 181,194 C187,188 185,182 186,172 C188,152 182,134 182,108 C182,70 162,36 120,36 Z"/>'+
+        '<path fill="url(#jgHaar)" d="M120,36 C78,36 58,70 58,108 C58,134 52,152 54,172 C55,182 53,188 59,194 C66,200 82,198 88,192 C89,'+(201-HD)+' 96,'+(189-HD)+' 100,'+(181-HD)+' L140,'+(181-HD)+' C144,'+(189-HD)+' 151,'+(201-HD)+' 152,'+(213-HD)+' C158,200 174,202 181,194 C187,188 185,182 186,172 C188,152 182,134 182,108 C182,70 162,36 120,36 Z"/>'+
+        HAAR.hinten+
       '</g></g></g>'+
       /* Hals, Ausschnitt, Kragen */
       '<path class="skin-d" d="M104,140 L104,186 Q120,200 136,186 L136,140 Z"/>'+
@@ -114,8 +154,7 @@
         '<path class="m-peek" d="M111,140 Q120,148 129,141" fill="none" stroke="#B5524D" stroke-width="2.8" stroke-linecap="round"/>'+
         /* Haar vorn: Seitenscheitel */
         '<path class="hair" d="M76,114 C70,66 92,38 122,38 C152,38 170,66 164,114 C162,88 150,72 128,64 C112,70 92,84 76,114 Z"/><path fill="url(#jgHaarV)" d="M76,114 C70,66 92,38 122,38 C152,38 170,66 164,114 C162,88 150,72 128,64 C112,70 92,84 76,114 Z"/>'+
-        '<g fill="none" stroke-linecap="round"><path d="M126,62 C106,66 88,80 78,104 M125,57 C104,60 84,74 76,98 M124,51 C106,52 86,62 78,82 M131,62 C146,68 158,80 162,100 M132,56 C148,60 160,74 163,92" stroke="#4E2A17" stroke-width="1.1" opacity=".5"/><path d="M125.6,59.6 C106,63 87,76 77.4,101 M124.6,54 C104,56 84,68 77,90 M131.6,59 C147,64 159,77 162.8,96" stroke="#C98E5E" stroke-width=".9" opacity=".6"/></g>'+
-        '<g fill="none" stroke="url(#jgGlanz)" stroke-linecap="round"><path d="M94,55 C108,45.6 134,45.4 150,55.4" stroke-width="2.6" opacity=".62"/><path d="M99,50.6 C112,43.6 132,43.4 145,50" stroke-width="1.3" opacity=".6"/><path d="M90,61.6 C104,51.6 122,50.4 126,50.6" stroke-width="1.2" opacity=".55"/></g>'+
+        HAAR.vorn+
       '</g></g></g>'+
       /* Denkpose: Hand leicht an die Wange/Kinn, nicht der erhobene Finger */
       '<g class="think-arm">'+

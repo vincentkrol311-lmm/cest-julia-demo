@@ -235,7 +235,7 @@
   function bilder(nacht){
     var g=svg.querySelector('#z-rahmen'); if(!g){ g=document.createElementNS(NS,'g'); g.setAttribute('id','z-rahmen'); g.setAttribute('pointer-events','none'); var t=svg.querySelector('#terrarium'); t.parentNode.insertBefore(g,t); }
     g.innerHTML='<defs><linearGradient id="zMessing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0D9A0"/><stop offset=".45" stop-color="#C9A25A"/><stop offset="1" stop-color="#8F6E35"/></linearGradient></defs>'+
-      '<path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#8493A8"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#A3B0C2"/>'+rahmen(6,8,74,25,1.8)+'<g id="z-rahmen-u">'+rahmen(332,9,40,40,1.4)+'</g>'+
+      '<path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#8493A8"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#A3B0C2"/>'+(nacht?'<path fill-rule="evenodd" d="M6 8 H80 V33 H6 Z M7.8 9.8 V31.2 H78.2 V9.8 Z" fill="#141C33"/><path d="M6 33 H80 L80.9 34 H6.9 Z M80 8 L80.9 9 V34 L80 33 Z" fill="#0B1122"/><path d="M6 8 H80 L78.2 9.8 H7.8 Z" fill="#7F93C4" opacity=".5"/><path d="M6 8 L7.8 9.8 V31.2 L6 33 Z" fill="#7F93C4" opacity=".24"/><path d="M6 33 L7.8 31.2 H78.2 L80 33 Z" fill="#000000" opacity=".35"/><rect x="7.8" y="9.8" width="70.4" height=".8" fill="#000000" opacity=".4"/>':rahmen(6,8,74,25,1.8))+'<g id="z-rahmen-u">'+rahmen(332,9,40,40,1.4)+'</g>'+
       '<path d="M352 9.6 V6.4" stroke="#A98444" stroke-width="1.1" stroke-linecap="round"/><rect x="349.6" y="8.7" width="4.8" height="1.3" rx=".5" fill="url(#zMessing)"/><rect x="341.5" y="3.6" width="21" height="3" rx="1.5" fill="url(#zMessing)"/>'+
       (nacht?'<rect x="343" y="6" width="18" height=".9" rx=".45" fill="#FFF7DF"/>':'<rect x="343" y="6" width="18" height=".7" rx=".35" fill="#7D6233" opacity=".6"/>');
   }
