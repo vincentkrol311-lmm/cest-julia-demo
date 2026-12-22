@@ -148,7 +148,7 @@
       var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
       himmel=el('<defs>'+FARBEN.map(function(c,i){ return '<radialGradient id="fwHof'+i+'"><stop offset="0" stop-color="'+c[1]+'" stop-opacity=".8"/><stop offset=".3" stop-color="'+c[0]+'" stop-opacity=".34"/><stop offset="1" stop-color="'+c[0]+'" stop-opacity="0"/></radialGradient>'; }).join('')+'<radialGradient id="fwHof"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".75"/><stop offset=".45" stop-color="#FFD08A" stop-opacity=".22"/><stop offset="1" stop-color="#FFD08A" stop-opacity="0"/></radialGradient></defs>',svg.querySelector('#elphi').parentNode); himmel.setAttribute('id','fs-feuerwerk'); himmel.setAttribute('clip-path','url(#panes)');
       schrift=el('',svg.querySelector('#gull-f1').parentNode.parentNode); schrift.setAttribute('clip-path','url(#panes)');
-      el(klee()+glas(261.4,-.7)+glas(267,0),svg.querySelector('#logo-rahmen')).setAttribute('class','fs-silv');
+      el(klee()+glas(261.4,-.7)+glas(267,0),null,svg.querySelector('#bank-deko')).setAttribute('class','fs-silv');
       el(LATERNEN,svg.querySelector('#logo-rahmen')).setAttribute('class','fs-later');
       var st2=svg.querySelector('#rh-g'); if(st2) el(KUCHEN,st2).setAttribute('class','fs-party');
       [].forEach.call(document.querySelectorAll('#walker svg.jl,.peeker svg.jl'),function(j){ var k=j.querySelectorAll('.hdsw'); hut(k[k.length-1]); });

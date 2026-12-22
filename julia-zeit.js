@@ -207,7 +207,7 @@
 
     /* Buero: nur ein leichter Schleier, unter der Deckenlampe bleibt es hell; das Terrarium leuchtet davor */
     var r=svg.querySelector('#z-raum'), terr=svg.querySelector('#terrarium');
-    if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,terr); }
+    if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,svg.querySelector('#bank-deko')||terr); }
     r.innerHTML=M?'<defs><clipPath id="zLampe"><rect x="90" y="-10" width="190" height="26"/></clipPath><radialGradient id="zRaum" cx="185" cy="8" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+M.room+'" stop-opacity="0"/><stop offset=".45" stop-color="'+M.room+'" stop-opacity="'+M.roomMid+'"/><stop offset="1" stop-color="'+M.room+'" stop-opacity="'+M.roomEnd+'"/></radialGradient></defs>'+
       '<path fill-rule="evenodd" fill="url(#zRaum)" class="z-loch" d="'+RAUM+(mood==='nacht'?loch(0,0):'')+'"/>'+(mood==='nacht'?nachtlicht():''):'';
     bilder(mood==='nacht'); neonRein(r);
