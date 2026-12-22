@@ -176,7 +176,12 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .moin svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 1.5px 2px rgba(30,58,110,.18))}
 .moin span{position:absolute;left:0;top:2px;width:76px;height:34px;display:flex;align-items:center;justify-content:center;color:#1E3A6E;font:700 14px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;white-space:nowrap}
 /* v21: Klick-/Tap-Easter-Eggs (Julia Zwinkern+Winken & Terrarium-Klick) */
-.chat .stage .walker{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;pointer-events:auto;z-index:2}
+.chat .stage .walker{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;pointer-events:none;z-index:2}
+/* v51: nur Julia selbst ist antippbar, nicht der leere Platz um sie herum */
+.chat .stage .walker svg.jl{pointer-events:none}.chat .stage .walker svg.jl .root *{pointer-events:visiblePainted}
+/* v51: Zaehler fuer die Easter Eggs */
+.ei-pille{position:absolute;left:8px;top:128px;z-index:3;display:flex;align-items:center;gap:5px;height:21px;padding:0 10px 0 8px;border-radius:11px;background:rgba(18,32,68,.92);color:#fff;font:600 11px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(14,24,48,.28);opacity:0;transform:translateY(5px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.ei-pille i{font-style:normal;color:#F2CF73;font-size:12px}.ei-pille.da{opacity:1;transform:none}.ei-pille.voll{background:linear-gradient(180deg,#F6DC97,#D9A94A);color:#2B2006}.ei-pille.voll i{color:#8A5B0B}
 .chat .stage .walker svg.jl .root{cursor:pointer}
 .stage-bg{pointer-events:none}
 /* v44: nachts fallen keine Sonnenstrahlen durch das Rollo */
@@ -276,8 +281,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=41"></script>
-<script src="julia-zeit.js?v=50"></script>
+<script src="julia.js?v=52"></script>
+<script src="julia-zeit.js?v=52"></script>
+<script src="julia-entdecken.js?v=52"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1024,7 +1030,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   var lastJuliaTap=0;
   function onJuliaTap(ev){
     var now=Date.now(); if(now-lastJuliaTap<320) return; lastJuliaTap=now;
-    ev.stopPropagation(); triggerJuliaWinkWave();
+    ev.stopPropagation(); if(triggerJuliaWinkWave() && window.JuliaEntdecken) window.JuliaEntdecken.entdeckt('julia');
   }
   walker.addEventListener('click', onJuliaTap);
   walker.addEventListener('touchend', onJuliaTap, {passive:true});
@@ -1506,10 +1512,10 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=50').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=41"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=52').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=52"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=41'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
-  if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); entdecken(); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=52'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
 
@@ -1738,36 +1744,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   };
   window.__binderTipped=function(){ return tipped; };
   var hit=document.getElementById('ordner-hit');
-  if(hit) hit.addEventListener('click', function(ev){ ev.stopPropagation(); toggle(); });
- }
- /* v49: Easter Eggs entdecken, ohne etwas hinzuschreiben: selten eine kleine Bewegung, am Computer ein leichtes Aufleuchten */
- function entdecken(){
-  var ord=document.getElementById('ordner-kipp'), oh=document.getElementById('ordner-hit'), terr=document.getElementById('terrarium'), rg=document.getElementById('rh-g');
-  if(!ord||!oh||!terr||!rg) return;
-  var ruhe=matchMedia('(prefers-reduced-motion: reduce)').matches, NS='http://www.w3.org/2000/svg';
-  /* Aufleuchten */
-  if(matchMedia('(hover: hover) and (pointer: fine)').matches){
-   var df=document.createElementNS(NS,'defs'); df.innerHTML='<radialGradient id="eGlanz"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".62"/><stop offset=".55" stop-color="#FFD27A" stop-opacity=".28"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient><filter id="eWeich" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="1.5"/></filter>'; terr.parentNode.insertBefore(df,terr);
-   var mk=function(html,vor){ var e=document.createElementNS(NS,'g'); e.setAttribute('class','e-glanz'); e.innerHTML=html; vor.parentNode.insertBefore(e,vor); return e; };
-   var go=mk('<rect x="22.8" y="40.8" width="12.9" height="26" rx="1.6" fill="#FFD27A" filter="url(#eWeich)"/>',ord), gr=mk('<ellipse cx="336.4" cy="92" rx="25" ry="17" fill="url(#eGlanz)"/>',document.getElementById('rh-breath'));
-   [[oh,go],[terr,gr]].forEach(function(p){ p[0].addEventListener('mouseenter',function(){ p[1].classList.add('an'); }); p[0].addEventListener('mouseleave',function(){ p[1].classList.remove('an'); }); });
-   oh.addEventListener('click',function(){ go.classList.remove('an'); });
-  }
-  if(ruhe) return;
-  /* Kleine Bewegung: erst nach 25 s, dann alle 50 bis 80 s, nur wenn gerade niemand tippt; was schon entdeckt ist, lockt nicht mehr */
-  var gefunden={}, zuletzt=Date.now(), rest=25000, n=0, tick=Date.now();
-  oh.addEventListener('click',function(){ gefunden.ordner=1; }); terr.addEventListener('click',function(){ gefunden.nashorn=1; });
-  ['pointerdown','keydown','input'].forEach(function(ev){ document.addEventListener(ev,function(){ zuletzt=Date.now(); },true); });
-  document.getElementById('zeitTest').addEventListener('click',function(){ rest=12000; gefunden={}; });
-  setInterval(function(){
-   var now=Date.now(), dt=Math.min(1500,now-tick); tick=now;
-   if(window.__stagePaused||document.hidden) return;
-   rest-=dt; if(rest>0 || now-zuletzt<8000) return;
-   var w=[];
-   if(!gefunden.nashorn) w.push('nashorn'); if(!gefunden.ordner && !window.__binderTipped()) w.push('ordner');
-   rest=50000+Math.random()*30000; if(!w.length) return;
-   if(w[n++%w.length]==='nashorn') window.__rhinoOhr(); else window.__binderKippel();
-  },1000);
+  if(hit) hit.addEventListener('click', function(ev){ ev.stopPropagation(); toggle(); if(window.JuliaEntdecken) window.JuliaEntdecken.entdeckt('ordner'); });
  }
  function rhinoWalk(){
   var img=document.getElementById('rh-img'), trn=document.getElementById('rh-turn'), lie=document.getElementById('rh-lie'), vp=document.getElementById('rh-vp'), schVp=document.getElementById('rh-sch-vp'), sch=document.getElementById('rh-sch'), stVp=document.getElementById('rh-st-vp'), stImg=document.getElementById('rh-st'), dust=document.getElementById('rh-sdust'), stDust=document.getElementById('rh-stdust'), stSnort=document.getElementById('rh-stsnort'), g=document.getElementById('rh-g'), br=document.getElementById('rh-breath'), sh=document.getElementById('rh-shadow');
@@ -2122,7 +2099,10 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    return true;
   }
   window.__rhinoStomp=triggerRhinoStomp;
-  if(terrEl) terrEl.addEventListener('click', function(ev){ ev.stopPropagation(); triggerRhinoStomp(); });
+  /* v52: dreht oder legt es sich gerade, reagiert es kurz danach */
+  function tippNashorn(n){ if(triggerRhinoStomp()){ if(window.JuliaEntdecken) window.JuliaEntdecken.entdeckt('nashorn'); } else if(n>0 && mode!=='stomp' && mode!=='peek'){ clearTimeout(tippT); tippT=setTimeout(function(){ tippNashorn(n-1); },450); } }
+  var tippT=null;
+  if(terrEl) terrEl.addEventListener('click', function(ev){ ev.stopPropagation(); tippNashorn(8); });
   window.__rhinoSleep=function(){
    if(loopActive && !isNight()) return;
    if(loopActive){ gen++; clearTimeout(napTimer); loopActive=false; turnPhase=0; turnGo2=null; } /* v47: abends noch wach, jetzt Nacht */

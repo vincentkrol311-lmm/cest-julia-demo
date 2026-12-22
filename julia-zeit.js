@@ -217,14 +217,14 @@
   var LED='M5.4 7.4 H81.2 M81.2 7.4 V34.4 M81.2 34.4 H5.4 M5.4 34.4 V7.4'; /* vier gerade LED-Streifen hinter dem Schild */
   function nachtlicht(){
     return '<defs><filter id="zLed1" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation=".35"/></filter><filter id="zLed2" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="zLed3" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation="3"/></filter><filter id="zNah" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>'+
-      '<clipPath id="zHinten"><path clip-rule="evenodd" d="M-20 -20 H110 V70 H-20 Z M6 8 V33 H80 V8 Z M290 -20 H400 V62 H290 Z M332 9 V49 H372 V9 Z"/></clipPath>'+
+      '<linearGradient id="zTafel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141C33"/><stop offset="1" stop-color="#1E2947"/></linearGradient><clipPath id="zHinten"><path clip-rule="evenodd" d="M-20 -20 H110 V70 H-20 Z M6 8 V33 H80 V8 Z M290 -20 H400 V62 H290 Z M332 9 V49 H372 V9 Z"/></clipPath>'+
       '<linearGradient id="zKegel" x1="0" y1="6" x2="0" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".75"/><stop offset=".5" stop-color="#FFD48A" stop-opacity=".34"/><stop offset="1" stop-color="#FFD48A" stop-opacity="0"/></linearGradient>'+
       '<linearGradient id="zBild" x1="0" y1="9" x2="0" y2="49" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE2A8" stop-opacity=".34"/><stop offset=".45" stop-color="#FFD998" stop-opacity=".16"/><stop offset="1" stop-color="#2A3764" stop-opacity=".2"/></linearGradient>'+
       '<radialGradient id="zSpot" cx="352" cy="9" r="13" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF6DC" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"/></radialGradient></defs>'+
       '<g clip-path="url(#zHinten)"><rect filter="url(#zNah)" x="9" y="35" width="72" height="5.5" fill="#1B2A4A" opacity=".3"/>'+
       '<g fill="none" stroke-linecap="round"><path filter="url(#zLed3)" d="'+LED+'" stroke="#FFC878" stroke-width="6" opacity=".42"/><path filter="url(#zLed2)" d="'+LED+'" stroke="#FFD898" stroke-width="2.4" opacity=".8"/><path filter="url(#zLed1)" d="'+LED+'" stroke="#FFF6DF" stroke-width="1.1"/></g>'+
       '<path filter="url(#zNah)" d="M344 5 H360 L379 56 H325 Z" fill="url(#zKegel)"/><rect filter="url(#zNah)" x="333" y="46" width="38" height="7" fill="#1B2A4A" opacity=".34"/></g>'+
-      '<rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
+      '<rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="7.8" y="9.8" width="70.4" height="21.4" fill="url(#zTafel)"/><image href="cest_logo_neon.webp?v=52" x="7.95" y="10.49" width="70.1" height="20.42"/><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
   }
   /* Rahmen mit Tiefe: Licht von oben, Schatten unten und innen; dazu die Lampe ueber der Urkunde (tags aus) */
   function rahmen(x,y,w,h,b){
@@ -235,7 +235,7 @@
   function bilder(nacht){
     var g=svg.querySelector('#z-rahmen'); if(!g){ g=document.createElementNS(NS,'g'); g.setAttribute('id','z-rahmen'); g.setAttribute('pointer-events','none'); var t=svg.querySelector('#terrarium'); t.parentNode.insertBefore(g,t); }
     g.innerHTML='<defs><linearGradient id="zMessing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0D9A0"/><stop offset=".45" stop-color="#C9A25A"/><stop offset="1" stop-color="#8F6E35"/></linearGradient></defs>'+
-      '<path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#8493A8"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#A3B0C2"/>'+rahmen(6,8,74,25,1.8)+rahmen(332,9,40,40,1.4)+
+      '<path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#8493A8"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#A3B0C2"/>'+rahmen(6,8,74,25,1.8)+'<g id="z-rahmen-u">'+rahmen(332,9,40,40,1.4)+'</g>'+
       '<path d="M352 9.6 V6.4" stroke="#A98444" stroke-width="1.1" stroke-linecap="round"/><rect x="349.6" y="8.7" width="4.8" height="1.3" rx=".5" fill="url(#zMessing)"/><rect x="341.5" y="3.6" width="21" height="3" rx="1.5" fill="url(#zMessing)"/>'+
       (nacht?'<rect x="343" y="6" width="18" height=".9" rx=".45" fill="#FFF7DF"/>':'<rect x="343" y="6" width="18" height=".7" rx=".35" fill="#7D6233" opacity=".6"/>');
   }
@@ -331,6 +331,7 @@
     close:function(){ clearInterval(tickT); nightStop(); },
     /* nur zum Testen: 'nacht' | 'morgen' | 'tag' | 'abend' | null (Echtzeit) */
     test:function(m){ forced=MOODS[m]||m==='tag'?m:null; refresh(); },
+    faerben:function(e){ tint(e,MOODS[moodAt(now())]||null,true); }, zeiger:function(){ hands(now()); },
     moodAt:moodAt, clock:clock, sun:sun, moonPhase:moonPhase
   };
 })();

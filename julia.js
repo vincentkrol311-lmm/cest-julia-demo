@@ -1,15 +1,41 @@
 /* Julia – Figur als SVG-Markup mit getrennten Teilen (ohne IDs, beliebig oft klonbar). */
 (function(){
+  /* v52: Licht und Schatten fuer mehr Tiefe. Die Verlaeufe liegen einmal im Dokument und werden von allen Julias genutzt, keine Bilder, keine Filter. */
+  function lin(id,x1,y1,x2,y2,st){ return '<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'+stops(st)+'</linearGradient>'; }
+  function rad(id,cx,cy,r,st){ return '<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="'+cx+'" cy="'+cy+'" r="'+r+'">'+stops(st)+'</radialGradient>'; }
+  function stops(st){ return st.map(function(q){ return '<stop offset="'+q[0]+'" stop-color="'+q[1]+'" stop-opacity="'+q[2]+'"/>'; }).join(''); }
+  function verlaeufe(){
+    if(document.getElementById('jl-verlaeufe')) return;
+    var d=document.createElement('div'); d.id='jl-verlaeufe'; d.setAttribute('aria-hidden','true'); d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML='<svg width="0" height="0"><defs>'+
+      lin('jgHaar',90,40,150,215,[[0,'#B9794A',.42],[.3,'#8A5433',.12],[.62,'#4A2716',.16],[1,'#36190C',.5]])+
+      lin('jgHaarV',84,60,166,96,[[0,'#B9794A',.3],[.5,'#93592F',.1],[1,'#4A2716',.06]])+
+      lin('jgGlanz',92,0,154,0,[[0,'#E2AE7C',0],[.35,'#E8B989',.6],[.7,'#E2AE7C',.42],[1,'#E2AE7C',0]])+
+      rad('jgGesicht',112,102,58,[[0,'#FFE6CF',.6],[.5,'#FBDCC0',.12],[.8,'#D8976E',.12],[1,'#C17C55',.42]])+
+      lin('jgHals',0,166,0,204,[[0,'#A9623E',.62],[.5,'#C07C55',.26],[1,'#C98B64',0]])+
+      rad('jgWange1',95.5,129,10,[[0,'#EC7F70',.62],[.55,'#EE9080',.3],[1,'#EE9C8A',0]])+
+      rad('jgWange2',144.5,129,10,[[0,'#EC7F70',.62],[.55,'#EE9080',.3],[1,'#EE9C8A',0]])+
+      lin('jgIris',0,104,0,117,[[0,'#3C210C',.62],[.5,'#8A5A22',0],[1,'#EDB95F',.75]])+
+      lin('jgBluse',48,0,192,0,[[0,'#0B1430',.5],[.2,'#4A66A8',.2],[.42,'#3C5590',.16],[.62,'#101B3C',.06],[1,'#0A122B',.5]])+
+      lin('jgBluseU',0,185,0,330,[[0,'#5C78BA',.24],[.4,'#22335F',0],[1,'#080F24',.42]])+
+      lin('jgAermel',165,0,191,0,[[0,'#0E1834',.42],[.35,'#5E7DC4',.3],[.65,'#3C5796',.06],[1,'#0A122B',.46]])+
+      lin('jgKragen',90,180,120,234,[[0,'#6F8DCF',.42],[1,'#16224A',.3]])+
+      rad('jgHand',175,308,15,[[0,'#FFE3CA',.6],[.6,'#F2C9A8',0],[1,'#BE7A54',.42]])+
+      '</defs></svg>';
+    (document.body||document.documentElement).appendChild(d);
+  }
+  if(typeof document!=='undefined') verlaeufe();
   /* v18j3: Kopf-Tiefe (kuerzerer Hals). Standard 25; zum Vergleich per ?hd=15|25|35 umschaltbar */
   var HD=(function(){ var m=/[?&]hd=(\d+)/.exec((typeof location!=='undefined'&&location.search)||''); return m? +m[1] : 25; })();
   function arm(cls, mirror){
     var a = '<g class="arm '+cls+'"><g class="sw">'+
-      '<path class="sleeve" d="M164,202 C164,190 192,190 192,202 L190,256 L166,256 Z"/>'+
-      '<circle class="sleeve elbow" cx="178" cy="253" r="12"/>'+ /* v15b: runde Ellenbogen-Kappe, kein Knick beim Beugen */
+      '<path class="sleeve" d="M164,202 C164,190 192,190 192,202 L190,256 L166,256 Z"/><path fill="url(#jgAermel)" d="M164,202 C164,190 192,190 192,202 L190,256 L166,256 Z"/>'+
+      '<circle class="sleeve elbow" cx="178" cy="253" r="12"/><circle fill="url(#jgAermel)" cx="178" cy="253" r="12"/>'+ /* v15b: runde Ellenbogen-Kappe, kein Knick beim Beugen */
       '<g class="fore">'+
-        '<path class="sleeve" d="M166,250 L190,250 L188,302 L168,302 Z"/>'+
-        '<rect x="167" y="296" width="22" height="6" rx="2.5" fill="#33508F"/>'+
-        '<g class="hand"><ellipse class="skin" cx="178" cy="313" rx="10.5" ry="12.5"/>'+
+        '<path class="sleeve" d="M166,250 L190,250 L188,302 L168,302 Z"/><path fill="url(#jgAermel)" d="M166,250 L190,250 L188,302 L168,302 Z"/>'+
+        '<path d="M168,258 Q176,263 185,258.5 M169.5,265 Q175,268 181,266" fill="none" stroke="#121D40" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>'+
+        '<rect x="167" y="296" width="22" height="6" rx="2.5" fill="#33508F"/><path d="M168.6,297.4 H187.4" stroke="#7C9ADA" stroke-width=".8" stroke-linecap="round" opacity=".8"/><rect x="167.6" y="302" width="20.8" height="1.8" rx=".9" fill="#7A4A30" opacity=".28"/>'+
+        '<g class="hand"><ellipse class="skin" cx="178" cy="313" rx="10.5" ry="12.5"/><ellipse fill="url(#jgHand)" cx="178" cy="313" rx="10.5" ry="12.5"/><path d="M176.4,316 L175.8,323.6 M180.6,316.4 L180.8,324 M184.4,315.6 L185,321.4" stroke="#C98B64" stroke-width=".9" stroke-linecap="round" opacity=".7"/>'+
         '<ellipse class="skin thumb" cx="167.8" cy="309" rx="3.6" ry="7" transform="rotate(12 167.8 309)"/>'+
         '<ellipse class="skin finger" cx="178.5" cy="329" rx="2.9" ry="11"/></g>'+
       '</g></g></g>';
@@ -25,10 +51,12 @@
       '<g class="torso">'+
         '<path class="blouse" d="M64,190 C78,182 100,180 104,182 L136,182 C140,180 162,182 176,190 C190,196 192,214 192,240 L192,520 L48,520 L48,240 C48,214 50,196 64,190 Z"/>'+
         '<path class="blouse-s" d="M168,190 C188,198 192,216 192,240 L192,520 L166,520 Z"/>'+
+        [['jgBluse'],['jgBluseU']].map(function(q){ return '<path fill="url(#'+q[0]+')" d="M64,190 C78,182 100,180 104,182 L136,182 C140,180 162,182 176,190 C190,196 192,214 192,240 L192,520 L48,520 L48,240 C48,214 50,196 64,190 Z"/>'; }).join('')+
+        '<path d="M88,226 Q94,262 90,300 M100,246 Q104,268 102,288 M153,276 Q149,296 151,318" fill="none" stroke="#0C1531" stroke-width="1.5" stroke-linecap="round" opacity=".42"/><path d="M91,228 Q97,262 93,298" fill="none" stroke="#5874B4" stroke-width=".9" stroke-linecap="round" opacity=".32"/>'+
       '</g>'+
       /* Namensschild auf der Weste (hinter den Armen) */
       '<g class="nbadge" data-x="123.9" data-y="254" data-s="0.6" transform="translate(123.9 254) scale(0.6)">'+
-        '<g class="nbadge-read">'+
+        '<rect x="1" y="2.2" width="64.3" height="28" rx="3.2" fill="#060C1E" opacity=".45"/><g class="nbadge-read">'+
         '<rect class="nb-plate" x="0" y="0" width="64.3" height="28" rx="3.2"/>'+
         '<g transform="translate(3.2 6.2) scale(0.1806) translate(0 -13.25)"><path class="nb-rhino" d="m135.26,82.24l1.12,1.34c.22.26.29.66-.05.66h-14.55c-.31,0-.19-.33-.04-.6l.99-1.73-.59-2.2,2.92-5.22-2.88-5.03s3.7-2.87,4.36-6.2l6.58,8.59,2.14,10.4Zm-61.27-8.73c-3.82,1.87-9.05.5-9.05.5,2,2.39,1.67,7.29.68,9.26h13.39c.33,0,.27-.39.04-.62l-1.21-1.21c1.57-3.34-3.86-7.93-3.86-7.93Zm53.88-22.77c-.33-3.67-4-10.01-5.67-12.34-1.67-2.34-10.87-1.33-16.21,1.33-5.34,2.67-6.34,15.35-6.34,15.35-1.62-7.41,2.9-14.45,2.9-14.45-10.01,2-29.75-17.93-29.75-17.93,9.67,17.01,3.83,28.38,3.83,28.38,5.67-18.68-12.01-40.7-20.68-37.7-8.67,3-25.16,13.36-25.57,16.61-.96,7.57,3.24,18.77,3.24,18.77-5.29-7.68-4.68-18.15-4.68-18.15,0,0-1.25.94-1.72,1.19-.15-1.63-.39-2.97-.78-2.54-.29.33-2.08,3.01-2.77,4.57-.18.4-.21.81-.16,1.18-.09.12-.18.25-.26.38-1.33,2-2.09,5.18-3.46,8.59-1.37,3.41-5.63,7.51-5.63,7.51-2.56-.51-5.29-5.12-5.29-3.24s1.02,4.27,1.02,4.27C3.76,51.32-.21,39.3,0,45.18c0,0,.57,11.9,11.05,19.56l.98,2.26s.43-.63,1.03-1.53c.68.59,2,.88,2.95.04,1.54-1.37,7.54.66,9.08-3.26l14.68-4.04c0-2-3.17-6.47-3.17-6.47,0,0,6.71,5.09,5.91,15.09-.58,7.29,8.34,11.76,10.59,12.77.24.11.29.42.09.6l-3.37,3.04-1.28,1.43c-.26.3-.54.76-.14.76h17.47c.23,0,.29-.13.12-.3l-1.57-1.57c-.08-.08-.11-.2-.08-.31.32-1.09,1.88-6.89-1.05-8.89-3.34-2.28-6.67-4.61-18.01-7.95,0,0,5.93.26,18.01,5.61,10.68,4.73,16.35-4.75,20.68-4.95,4.34-.2,19.9,4.46,19.9,4.46-3-4.67-3.47-9.43-3.47-9.43,2.67,8.67,8.26,12.97,8.26,12.97l-3.67,7.67-1.98,1.76c-.36.32-.13.91.35.91h15.58c.14,0,.21-.11.16-.24l-.53-1.31c-.03-.07-.02-.16.01-.23l4.8-8.96c.09-.17.09-.37,0-.53l-2.85-5.07c5.67-2.67,7.34-14.68,7.34-14.68,4,6.67,9.34,6.01,9.34,6.01-6.67-2.67-9.34-9.67-9.34-9.67Zm-102.34.72c-.03.61-.42,1.22-1.3,1.6-.4.17-.77.11-1.33.25-.34.09-1.38.73-1.38.73,0,0,.53-2.62,1.9-3.87s3.19-1.08,3.19-1.08c0,0-1.17.73-1.46.98.26.51.41,1.04.39,1.39Z"/></g>'+
         '<path class="nb-name" shape-rendering="geometricPrecision" d="M32.988 13.721Q31.497 13.721 30.663 12.973Q29.829 12.224 29.829 10.837V10.292H31.965V10.873Q31.965 11.448 32.236 11.741Q32.508 12.034 32.988 12.034Q33.467 12.034 33.734 11.741Q34.002 11.448 34.002 10.864V4.579H36.109V10.827Q36.109 12.22 35.288 12.97Q34.467 13.721 32.988 13.721ZM40.381 13.685Q39.674 13.685 39.144 13.369Q38.615 13.053 38.325 12.479Q38.035 11.905 38.035 11.139V6.831H40.147V10.731Q40.147 11.3 40.439 11.625Q40.731 11.949 41.251 11.949Q41.597 11.949 41.855 11.799Q42.113 11.65 42.259 11.368Q42.404 11.085 42.404 10.694V6.831H44.517V13.6H42.53L42.493 11.89H42.583Q42.333 12.703 41.8 13.194Q41.268 13.685 40.381 13.685ZM48.546 4.579V13.6H46.435V4.579ZM50.469 13.6V6.831H52.58V13.6ZM51.522 6.04Q51.07 6.04 50.749 5.741Q50.429 5.441 50.429 5.022Q50.429 4.594 50.749 4.297Q51.07 4.001 51.522 4.001Q51.973 4.001 52.294 4.297Q52.616 4.593 52.616 5.022Q52.616 5.442 52.294 5.741Q51.973 6.04 51.522 6.04ZM56.394 13.721Q55.747 13.721 55.242 13.499Q54.737 13.278 54.451 12.834Q54.165 12.391 54.165 11.721Q54.165 11.158 54.363 10.771Q54.561 10.385 54.911 10.144Q55.261 9.903 55.715 9.775Q56.17 9.647 56.684 9.604Q57.262 9.553 57.613 9.497Q57.965 9.441 58.126 9.326Q58.288 9.212 58.288 9.005V8.978Q58.288 8.743 58.179 8.58Q58.07 8.418 57.865 8.332Q57.661 8.246 57.368 8.246Q57.077 8.246 56.852 8.333Q56.626 8.42 56.48 8.575Q56.334 8.731 56.276 8.944L54.359 8.696Q54.495 8.115 54.886 7.677Q55.278 7.239 55.909 6.993Q56.541 6.746 57.388 6.746Q58.017 6.746 58.565 6.895Q59.113 7.043 59.525 7.331Q59.937 7.619 60.168 8.039Q60.399 8.46 60.399 9.004V13.6H58.412V12.652H58.358Q58.174 12.999 57.894 13.236Q57.614 13.474 57.241 13.597Q56.868 13.721 56.394 13.721ZM57.037 12.321Q57.394 12.321 57.68 12.177Q57.967 12.033 58.137 11.778Q58.306 11.524 58.306 11.191V10.542Q58.217 10.589 58.08 10.632Q57.944 10.674 57.78 10.709Q57.617 10.744 57.453 10.77Q57.29 10.796 57.141 10.819Q56.831 10.863 56.613 10.967Q56.395 11.072 56.281 11.234Q56.167 11.397 56.167 11.623Q56.167 11.85 56.28 12.006Q56.393 12.161 56.588 12.241Q56.783 12.321 57.037 12.321Z"/><line class="nb-rule" x1="35.82" y1="16.55" x2="54.78" y2="16.55"/>'+
@@ -40,50 +68,60 @@
       /* Haar hinten + Kopfrückseite */
       '<g transform="translate(0 '+HD+')"><g class="hd"><g class="hdsw">'+
         '<path class="hair" d="M120,36 C78,36 58,70 58,108 C58,134 52,152 54,172 C55,186 48,196 56,208 C64,220 82,214 88,204 C89,'+(201-HD)+' 96,'+(189-HD)+' 100,'+(181-HD)+' L140,'+(181-HD)+' C144,'+(189-HD)+' 151,'+(201-HD)+' 152,'+(213-HD)+' C158,214 176,220 184,208 C192,196 185,186 186,172 C188,152 182,134 182,108 C182,70 162,36 120,36 Z"/>'+
+        '<path fill="url(#jgHaar)" d="M120,36 C78,36 58,70 58,108 C58,134 52,152 54,172 C55,186 48,196 56,208 C64,220 82,214 88,204 C89,'+(201-HD)+' 96,'+(189-HD)+' 100,'+(181-HD)+' L140,'+(181-HD)+' C144,'+(189-HD)+' 151,'+(201-HD)+' 152,'+(213-HD)+' C158,214 176,220 184,208 C192,196 185,186 186,172 C188,152 182,134 182,108 C182,70 162,36 120,36 Z"/>'+
         '<path class="hair-d" d="M60,150 C62,170 58,190 66,206 C58,196 52,184 54,170 Z M180,150 C178,170 182,190 174,206 C182,196 188,184 186,170 Z"/>'+
+        '<g fill="none" stroke-linecap="round"><path d="M66,104 C64,136 62,162 66,196 M74,122 C71,150 72,176 76,204 M174,104 C176,136 178,162 174,196 M166,122 C169,150 168,176 164,204" stroke="#4E2A17" stroke-width="1.3" opacity=".6"/><path d="M62,118 C60,144 58,164 61,186 M70,114 C67,146 67,172 71,202 M178,118 C180,144 182,164 179,186 M170,114 C173,146 173,172 169,202" stroke="#B57A4C" stroke-width="1.1" opacity=".55"/></g>'+
       '</g></g></g>'+
       /* Hals, Ausschnitt, Kragen */
       '<path class="skin-d" d="M104,140 L104,186 Q120,200 136,186 L136,140 Z"/>'+
       '<path class="skin-d" d="M104,182 L120,226 L136,182 Z"/>'+
-      '<path class="collar" d="M102,178 L90,201 L120,234 L120,214 Z"/>'+
-      '<path class="collar" d="M138,178 L150,201 L120,234 L120,214 Z"/>'+
+      '<path fill="url(#jgHals)" d="M104,150 L104,186 L120,226 L136,186 L136,150 Z"/><path d="M110,198 Q115,200.5 118,203 M130,198 Q125,200.5 122,203" fill="none" stroke="#BB7B56" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>'+
+      '<path d="M105.4,184 Q111,196 120,199.4 Q129,196 134.6,184" fill="none" stroke="#D9AE57" stroke-width=".9"/><circle cx="120" cy="201.6" r="2.1" fill="#E8C16C" stroke="#B0853A" stroke-width=".5"/><circle cx="119.4" cy="201" r=".6" fill="#FFF6DC"/>'+
+      '<path d="M90,202 L120,236.5 L150,202 L146,212 L120,241 L94,212 Z" fill="#080F24" opacity=".32"/>'+
+      '<path class="collar" d="M102,178 L90,201 L120,234 L120,214 Z"/><g >'+'<path fill="url(#jgKragen)" d="M102,178 L90,201 L120,234 L120,214 Z"/><path d="M93.4,200.6 L118,227.6" stroke="#8FA9E0" stroke-width=".7" stroke-dasharray="2 1.5" opacity=".7"/></g>'+
+      '<path class="collar" d="M138,178 L150,201 L120,234 L120,214 Z"/><g transform="translate(240 0) scale(-1 1)" >'+'<path fill="url(#jgKragen)" d="M102,178 L90,201 L120,234 L120,214 Z"/><path d="M93.4,200.6 L118,227.6" stroke="#8FA9E0" stroke-width=".7" stroke-dasharray="2 1.5" opacity=".7"/></g>'+
       '<path class="line" d="M120,234 L120,520"/>'+
-      '<circle class="btn" cx="120" cy="266" r="2.6"/><circle class="btn" cx="120" cy="296" r="2.6"/>'+
+      '<path d="M123.4,238 V520" stroke="#6F8CCB" stroke-width=".6" stroke-dasharray="2 1.6" opacity=".5" fill="none"/>'+
+      [266,296].map(function(y){ return '<circle cx="120.5" cy="'+(y+.9)+'" r="2.8" fill="#060C1E" opacity=".45"/><circle class="btn" cx="120" cy="'+y+'" r="2.6"/><circle cx="119.3" cy="'+(y-.8)+'" r="1" fill="#D9E3FA" opacity=".85"/><circle cx="120" cy="'+(y+.3)+'" r=".45" fill="#2B3B66"/>'; }).join('')+
       /* v15c: Namensschild sitzt jetzt vor den Armen im Markup (=hinter dem Arm) */
       /* Kopf vorn */
 
       '<g transform="translate(0 '+HD+')"><g class="hd"><g class="hdsw">'+
         '<ellipse class="skin" cx="79" cy="114" rx="5.5" ry="8.5"/><ellipse class="skin" cx="161" cy="114" rx="5.5" ry="8.5"/>'+
-        '<circle class="pearl" cx="79" cy="125" r="3"/><circle class="pearl" cx="161" cy="125" r="3"/>'+
-        '<path class="skin" d="M80,98 C80,64 100,52 120,52 C140,52 160,64 160,98 C160,128 148,152 120,155 C92,152 80,128 80,98 Z"/>'+
-        '<circle class="blush" cx="95.5" cy="129" r="6.6"/><circle class="blush" cx="144.5" cy="129" r="6.6"/>'+
+        '<path d="M76.6,110 Q74.6,114.4 77.4,118.6 M163.4,110 Q165.4,114.4 162.6,118.6" fill="none" stroke="#C98B64" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>'+
+        '<circle class="pearl" cx="79" cy="125" r="3"/><circle class="pearl" cx="161" cy="125" r="3"/><circle cx="78" cy="124" r="1" fill="#fff"/><circle cx="160" cy="124" r="1" fill="#fff"/>'+
+        '<path class="skin" d="M80,98 C80,64 100,52 120,52 C140,52 160,64 160,98 C160,128 148,152 120,155 C92,152 80,128 80,98 Z"/><path fill="url(#jgGesicht)" d="M80,98 C80,64 100,52 120,52 C140,52 160,64 160,98 C160,128 148,152 120,155 C92,152 80,128 80,98 Z"/>'+
+        '<path d="M80,104 C93,86 113,73 129,67.6 C147,75 156.6,88 159.6,112 C160.6,104 160,92 157,82 C150,66 136,54 120,52 C100,52 80,64 80,98 Z" fill="#A9623E" opacity=".26"/>'+
+        '<circle class="blush" style="fill:url(#jgWange1);opacity:.8" cx="95.5" cy="129" r="10"/><circle class="blush" style="fill:url(#jgWange2);opacity:.8" cx="144.5" cy="129" r="10"/>'+
         /* Brauen */
         '<path class="brow brow-l" d="M91,97 Q102,90 113,95"/><path class="brow brow-r" d="M127,95 Q138,90 149,97"/>'+
         /* Augen */
         '<g class="eyes">'+
-          '<g class="eye eye-l"><ellipse class="white" cx="102" cy="110" rx="8.6" ry="9.2"/>'+
-          '<g class="pupils"><circle class="iris" cx="102" cy="110.5" r="6.4"/><circle class="iris-r" cx="102" cy="110.5" r="6.4"/><circle class="pupil" cx="102" cy="110.5" r="3.1"/><circle class="white" cx="99.9" cy="108" r="1.9"/><circle class="white" cx="104.6" cy="113" r="1"/></g>'+
-          '<path class="lash" d="M92.5,107 Q102,98.5 111.5,107 M92.5,107 l-3,-2.4"/></g>'+
-          '<g class="eye eye-r"><ellipse class="white" cx="138" cy="110" rx="8.6" ry="9.2"/>'+
-          '<g class="pupils"><circle class="iris" cx="138" cy="110.5" r="6.4"/><circle class="iris-r" cx="138" cy="110.5" r="6.4"/><circle class="pupil" cx="138" cy="110.5" r="3.1"/><circle class="white" cx="135.9" cy="108" r="1.9"/><circle class="white" cx="140.6" cy="113" r="1"/></g>'+
-          '<path class="lash" d="M128.5,107 Q138,98.5 147.5,107 M147.5,107 l3,-2.4"/></g>'+
+          '<g class="eye eye-l"><ellipse class="white" cx="102" cy="110" rx="8.6" ry="9.2"/><path d="M94.8,115.4 Q102,122 109.2,115.4" fill="none" stroke="#C48A66" stroke-width=".9" stroke-linecap="round" opacity=".55"/>'+
+          '<g class="pupils"><circle class="iris" cx="102" cy="110.5" r="6.4"/><circle fill="url(#jgIris)" cx="102" cy="110.5" r="6.4"/><circle class="iris-r" cx="102" cy="110.5" r="6.4"/><circle class="pupil" cx="102" cy="110.5" r="3.1"/><circle class="white" cx="99.9" cy="108" r="1.9"/><circle class="white" cx="104.6" cy="113" r="1"/></g>'+
+          '<path class="lash" d="M92.5,107 Q102,98.5 111.5,107 M92.5,107 l-3,-2.4"/><path d="M94.0,106.2 Q102,100.6 110.0,106.2 Q102,105.4 94.0,106.2 Z" fill="#3A2C2A" opacity=".2"/><path d="M94,101 Q102,95.6 110,101" fill="none" stroke="#B9774F" stroke-width="1" stroke-linecap="round" opacity=".6"/></g>'+
+          '<g class="eye eye-r"><ellipse class="white" cx="138" cy="110" rx="8.6" ry="9.2"/><path d="M130.8,115.4 Q138,122 145.2,115.4" fill="none" stroke="#C48A66" stroke-width=".9" stroke-linecap="round" opacity=".55"/>'+
+          '<g class="pupils"><circle class="iris" cx="138" cy="110.5" r="6.4"/><circle fill="url(#jgIris)" cx="138" cy="110.5" r="6.4"/><circle class="iris-r" cx="138" cy="110.5" r="6.4"/><circle class="pupil" cx="138" cy="110.5" r="3.1"/><circle class="white" cx="135.9" cy="108" r="1.9"/><circle class="white" cx="140.6" cy="113" r="1"/></g>'+
+          '<path class="lash" d="M128.5,107 Q138,98.5 147.5,107 M147.5,107 l3,-2.4"/><path d="M130.0,106.2 Q138,100.6 146.0,106.2 Q138,105.4 130.0,106.2 Z" fill="#3A2C2A" opacity=".2"/><path d="M130,101 Q138,95.6 146,101" fill="none" stroke="#B9774F" stroke-width="1" stroke-linecap="round" opacity=".6"/></g>'+
         '</g>'+
         '<g class="happy-eyes"><path class="happy" d="M93,114 Q102,102 111,114"/><path class="happy" d="M129,114 Q138,102 147,114"/></g>'+
         '<g class="lids" aria-hidden="true"><path class="lid" d="M93,111 Q102,120 111,111"/><path class="lid" d="M129,111 Q138,120 147,111"/></g>'+
-        '<path class="nose" d="M120,118 Q124,128 118,132"/>'+
+        '<path d="M121.6,112 Q127.4,126 122.6,132.6 Q119.6,134.6 117,132.8 Q123.4,128 121.6,112 Z" fill="#B9724B" opacity=".24"/><path class="nose" d="M120,118 Q124,128 118,132"/><path d="M117.6,115 Q118.8,122 117.6,126.6" fill="none" stroke="#FFF1E2" stroke-width="1.8" stroke-linecap="round" opacity=".42"/>'+
         /* Mundvarianten */
-        '<path class="m-smile" d="M109,140 Q120,149 131,140"/>'+
+        '<path class="m-smile" style="fill:#DA877E;stroke:none" d="M111,141.6 Q120,144.8 129,141.6 Q126,149.8 120,149.8 Q114,149.8 111,141.6 Z"/><path class="m-smile" d="M109,140 Q120,149 131,140"/><path class="m-smile" style="stroke:#F7C1B8;stroke-width:1.1;opacity:.85" d="M117,147.9 Q120,148.7 123,147.9"/>'+
         '<g class="m-open"><path d="M107,137 Q120,140 133,137 Q132,155 120,155 Q108,155 107,137 Z" fill="#8E2F3A"/><path d="M109,138 Q120,141 131,138 L130.5,142 Q120,145 109.5,142 Z" fill="#fff"/><ellipse cx="120" cy="150" rx="6.5" ry="3.6" fill="#E8837E"/></g>'+
         '<ellipse class="m-think" cx="124" cy="143" rx="4" ry="3.3" fill="#B5524D"/>'+
         '<path class="m-peek" d="M111,140 Q120,148 129,141" fill="none" stroke="#B5524D" stroke-width="2.8" stroke-linecap="round"/>'+
         /* Haar vorn: Seitenscheitel */
-        '<path class="hair" d="M76,114 C70,66 92,38 122,38 C152,38 170,66 164,114 C162,88 150,72 128,64 C112,70 92,84 76,114 Z"/>'+
-        '<path class="hair-l" d="M94,52 C110,43 132,43 148,53"/>'+
+        '<path class="hair" d="M76,114 C70,66 92,38 122,38 C152,38 170,66 164,114 C162,88 150,72 128,64 C112,70 92,84 76,114 Z"/><path fill="url(#jgHaarV)" d="M76,114 C70,66 92,38 122,38 C152,38 170,66 164,114 C162,88 150,72 128,64 C112,70 92,84 76,114 Z"/>'+
+        '<g fill="none" stroke-linecap="round"><path d="M126,62 C106,66 88,80 78,104 M125,57 C104,60 84,74 76,98 M124,51 C106,52 86,62 78,82 M131,62 C146,68 158,80 162,100 M132,56 C148,60 160,74 163,92" stroke="#4E2A17" stroke-width="1.1" opacity=".5"/><path d="M125.6,59.6 C106,63 87,76 77.4,101 M124.6,54 C104,56 84,68 77,90 M131.6,59 C147,64 159,77 162.8,96" stroke="#C98E5E" stroke-width=".9" opacity=".6"/></g>'+
+        '<g fill="none" stroke="url(#jgGlanz)" stroke-linecap="round"><path d="M94,55 C108,45.6 134,45.4 150,55.4" stroke-width="2.6" opacity=".62"/><path d="M99,50.6 C112,43.6 132,43.4 145,50" stroke-width="1.3" opacity=".6"/><path d="M90,61.6 C104,51.6 122,50.4 126,50.6" stroke-width="1.2" opacity=".55"/></g>'+
       '</g></g></g>'+
       /* Denkpose: Hand leicht an die Wange/Kinn, nicht der erhobene Finger */
       '<g class="think-arm">'+
         '<path class="sleeve" d="M72,198 C54,204 40,220 36,240 C34,252 48,258 58,248 L80,214 C82,204 82,198 72,198 Z"/>'+
         '<path class="sleeve" d="M40,236 C32,252 46,266 64,252 L106,182 C114,172 108,164 96,172 L48,238 Z"/>'+
+        '<g fill="none" stroke-linecap="round"><path d="M50,238 L98,180" stroke="#6F8DCF" stroke-width="5" opacity=".26"/><path d="M50,254 Q60,254 68,244 L104,192" stroke="#0E1834" stroke-width="3" opacity=".4"/><path d="M50,226 Q58,232 60,242 M56,220 Q64,226 67,234" stroke="#121D40" stroke-width="1.2" opacity=".5"/></g>'+
         '<path fill="#33508F" d="M92,178 C86,186 96,196 106,188 C112,182 108,174 98,176 Z"/>'+
         '<g transform="translate(0 '+HD+')">'+
         '<ellipse class="skin" cx="114" cy="162" rx="11" ry="9.5" transform="rotate(-32 114 162)"/>'+
