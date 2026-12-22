@@ -82,7 +82,7 @@
   var offenSeit=0, gezeigt=false;
   function takt(){
     if(!an()||!offen()){ offenSeit=0; gezeigt=false; return; }
-    var t=Date.now(); if(!offenSeit||rafft()) offenSeit=t;
+    var t=Date.now(); if(!offenSeit||rafft()) offenSeit=t; if(tanzt) gezeigt=true; /* schon per Tipp gesehen */
     if(!gezeigt&&!tanzt&&t-offenSeit>7000&&window.JuliaFeste.frei()&&tanz()) gezeigt=true;
   }
   window.JuliaNeujahr={

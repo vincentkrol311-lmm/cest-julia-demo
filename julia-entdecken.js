@@ -112,7 +112,7 @@
   function fenster(ev){
     if(uhrAn) return false;
     var x=230; try{ var p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); if(isFinite(p.x)) x=p.x; }catch(e){}
-    if(window.JuliaNeujahr&&window.JuliaNeujahr.fenster()) return true;
+    if(window.JuliaNeujahr&&window.JuliaNeujahr.fenster()||window.JuliaHafen&&window.JuliaHafen.fenster()) return true;
     if(nacht()){ if(!window.JuliaFeste||!window.JuliaFeste.fenster()) sternschnuppe(x); } else schiff();
     return true;
   }
@@ -224,7 +224,7 @@
     },8000+Math.random()*5000);
   }
   function flaeche(id,x,y,w,h,vor){ var r=el('rect',{id:id,x:x,y:y,width:w,height:h,fill:'transparent',style:'cursor:pointer;pointer-events:all'}); if(vor) vor.parentNode.insertBefore(r,vor); else svg.appendChild(r); return r; }
-  window.JuliaEntdecken={abdruck:abdruck,
+  window.JuliaEntdecken={ schlepper:SCHLEPPER,abdruck:abdruck,
     entdeckt:entdeckt,
     init:function(s){
       svg=s; stage=$('stage'); if(!svg||!stage||!$('schrank-tuer')||matchMedia('(prefers-reduced-motion: reduce)').matches) return;

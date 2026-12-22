@@ -170,7 +170,7 @@
     fenster:function(){ return !!(svg&&an()&&nacht()&&!reduce.matches&&(show||vorstellung(0))); },
     /* der Zeitraffer laeuft durch Mitternacht */
     raffer:function(){ if(!an()) return; [[150,42,23],[214,46,22],[250,40,24],[128,44,20],[232,50,25]].forEach(function(r,i){ setTimeout(function(){ if(rafft()) rakete(r[0],r[1],r[2]); },i*190); }); },
-    hut:hut, silvester:silvester, wechsel:wechsel, party:party, ostern:ostern, ostersonntag:ostersonntag, osternAn:osternAn,
+    hut:hut, silvester:silvester, wechsel:wechsel, party:party, rakete:irgendwo, ostern:ostern, ostersonntag:ostersonntag, osternAn:osternAn,
     testOstern:function(ein){ probeOstern=ein; zeige(); },
     neujahr:neujahr, neujahrJahr:neujahrJahr, frei:frei,
     testLaternen:function(ein){ probeLaternen=ein; zeige(); },
