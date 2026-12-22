@@ -156,7 +156,7 @@
   }
 
   /* ----- Wanduhr: ein ganzer Tag laeuft im Zeitraffer durch, danach steht alles wieder richtig ----- */
-  var uhrAn=false, TAG_MS=17000;
+  var uhrAn=false, TAG_MS=6400;
   function uhr(){
     if(uhrAn||!window.JuliaZeit) return false;
     if(!window.JuliaZeit.zeitraffer(TAG_MS,function(){ uhrAn=false; })) return false;

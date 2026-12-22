@@ -199,9 +199,10 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .stage.raffer #terr-lamp path[fill="url(#cone)"]{display:inline;transition:opacity .7s}
 .stage.raffer[data-tageszeit="nacht"] #terr-lamp path[fill="url(#cone)"]{display:inline;opacity:0!important}
 .stage.raffer #terr-lamp circle,.stage.raffer #rh-grass{transition:fill .7s,stroke .7s}
+#uhr-schein{opacity:0;transition:opacity .5s}.stage[data-tageszeit="nacht"] #uhr-schein{opacity:.55}.stage.raffer{pointer-events:none}.stage.raffer #uhr-schein{transition:none}
 /* v59: weisse Leuchtroehren ueber und unter dem Logo, das Licht atmet leicht (nachts liegt das Neon davor) */
 #logo-licht{animation:logoLicht 5.5s ease-in-out infinite}
-@keyframes logoLicht{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes logoLicht{0%,100%{opacity:.82}50%{opacity:1}}
 .stage[data-tageszeit="nacht"]:not(.raffer) #logo-licht{animation:none;display:none}
 @media (prefers-reduced-motion:reduce){#logo-licht{animation:none;opacity:.85}}
 /* v49: am Computer leuchtet Antippbares leicht auf */
@@ -292,9 +293,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=59"></script>
-<script src="julia-zeit.js?v=59"></script>
-<script src="julia-entdecken.js?v=59"></script>
+<script src="julia.js?v=60"></script>
+<script src="julia-zeit.js?v=60"></script>
+<script src="julia-entdecken.js?v=60"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -591,7 +592,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
       hd.forEach(function(h){ wisch(h,v,0); }); if(u<1) requestAnimationFrame(f); })();
   }
   function stageAway(on, cb){
-    vornSofort();
+    vornSofort(); if(on&&window.JuliaZeit) window.JuliaZeit.stopp();
     var was=stage.classList.contains('away');
     stAnims.forEach(function(a){try{a.cancel()}catch(e){}}); stAnims=[];
     if(on) stage.classList.add('away'); else stage.classList.remove('away');
@@ -1502,9 +1503,16 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
       zeige(hinten); seite=hinten?'hinten':'vorn'; fertig&&fertig();
     })();
   }
+  /* v60: Kamerafahrt im Zeitraffer - Julia gleitet nach links aus dem Bild (e 0..1), null = wieder normal */
+  window.__juliaKamera=function(e,v){
+    if(e===null){ walker.style.translate=''; walker.style.scale=''; wisch(vorn,0,0); if(kameraAn){ kameraAn=false; schauHold=false; } return; }
+    if(!kameraAn){ kameraAn=true; schauHold=true; vornSofort(); if(anim){ var x=new DOMMatrix(getComputedStyle(walker).transform).e; anim.onfinish=anim.oncancel=null; try{anim.cancel()}catch(q){} anim=null; walker.style.transform='translateX('+x.toFixed(2)+'px)'; sSvg.dataset.walk='off'; } glClear(); delete sSvg.dataset.glance; kameraX=new DOMMatrix(getComputedStyle(walker).transform).e; }
+    walker.style.transformOrigin='50% 100%'; walker.style.scale=(1+.75*e).toFixed(4); walker.style.translate=(-(kameraX+215)*e).toFixed(2)+'px '+(22*e).toFixed(2)+'px'; wisch(vorn,7*v,0);
+  };
+  var kameraAn=false, kameraX=0;
   function schauStoert(){ return !isOpen||where!=='stage'||dozing||coffeeRun||sSvg.dataset.pose!=='idle'||!!sSvg.dataset.gesture||!!sSvg.dataset.lookGull||!!input.value.trim(); }
   /* Sobald Julia etwas anderes tun soll (Antwort, Winken, Tippen), steht sie sofort wieder nach vorn */
-  new MutationObserver(function(){ if(seite!=='vorn'&&schauStoert()) vornSofort(); }).observe(sSvg,{attributes:true,attributeFilter:['data-pose','data-gesture','data-look-gull']});
+  new MutationObserver(function(){ if(seite!=='vorn'&&schauStoert()) vornSofort(); if(kameraAn&&schauStoert()) window.JuliaZeit.stopp(); }).observe(sSvg,{attributes:true,attributeFilter:['data-pose','data-gesture','data-look-gull']});
   window.__schau=function(sx,freude){
     var now=performance.now(); if(now-schauT<110) return; schauT=now; schauHold=true;
     if(!anim) schauGeht=false;
@@ -1612,9 +1620,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=59').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=59"').replace(/ href="(cest_logo_(?:metall|glanz|licht)\.webp)"/g,' href="$1?v=59"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=60').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=60"').replace(/ href="(cest_logo_(?:metall|glanz|licht)\.webp)"/g,' href="$1?v=60"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=59'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=60'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
@@ -2263,6 +2271,8 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   function next(){ if(window.__stagePaused&&!demo){ setTimeout(next,1000); return; } if(!(isNight()&&(i%4===1||i%4===2))) Q[i%4](); i++; setTimeout(next,gap); } /* v45: nachts nur Containerschiffe */
   /* v19e: Beim ersten Chat-Oeffnen faehrt das grosse Containerschiff schon zu ~1/4-1/3 sichtbar durchs Fenster (Live & Demo) */
   window.__shipOpen=function(){ if(started) return; started=true; Q[3](4200); i=1; setTimeout(next,gap); };
+  /* Zeitraffer: wer gerade nicht faehrt, faehrt los (Tempo steuert julia-zeit.js) */
+  window.__schiffeRaffer=function(){ [[c1,Q[0],900],[f,Q[1],2300],[bk,Q[2],3500]].forEach(function(q){ setTimeout(function(){ if(window.JuliaZeit&&window.JuliaZeit.laeuft()&&!q[0].getAnimations().length) q[1](); },q[2]); }); };
   if(demo){ started=true; setTimeout(next,300); }
  }
  function isNight(){ return document.getElementById('stage').getAttribute('data-tageszeit')==='nacht'; }

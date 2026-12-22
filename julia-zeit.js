@@ -80,8 +80,8 @@
     var p=moonPhase(d), r=6, k=Math.cos(2*Math.PI*p), wax=p<.5, rx=Math.max(.01,Math.abs(k)*r).toFixed(2);
     /* beleuchteter Rand rechts (zunehmend) oder links (abnehmend) */
     var limb=wax?1:0, term=(k>0)===wax?0:1;
-    return '<circle cx="250" cy="35" r="19" fill="url(#zMoon)"/><circle cx="250" cy="35" r="6" fill="#33446E"/>'+
-      '<path d="M250 29 A6 6 0 0 '+limb+' 250 41 A'+rx+' 6 0 0 '+term+' 250 29 Z" fill="#FFF6DA"/>';
+    return '<g class="z-mond"><circle cx="250" cy="35" r="19" fill="url(#zMoon)"/><circle cx="250" cy="35" r="6" fill="#33446E"/>'+
+      '<path d="M250 29 A6 6 0 0 '+limb+' 250 41 A'+rx+' 6 0 0 '+term+' 250 29 Z" fill="#FFF6DA"/></g>';
   }
   /* Sterne: x, y, Groesse, Helligkeit - bewusst unregelmaessig, mit Haeufungen und Luecken */
   var STARS=[[98,21,.28,.5],[103,33,.4,.8],[105,35.5,.25,.5],[110,23,.25,.45],[113,51,.25,.4],[133,40,.25,.4],[148,46,.25,.45],[166,20.5,.3,.6],[169,37,.45,.9],[171.5,39,.22,.5],[173,35,.22,.45],[181,27,.3,.55],[176,55,.22,.4],
@@ -244,8 +244,8 @@
   function buildClock(){
     var g=document.createElementNS(NS,'g'); g.setAttribute('id','wanduhr'); g.setAttribute('transform','translate(308 25)');
     var t=''; for(var i=0;i<12;i++){ var q=i%3===0; t+='<line x1="0" y1="-9.6" x2="0" y2="'+(q?-7.4:-8.5)+'" stroke="#3B4E66" stroke-width="'+(q?1:.6)+'" transform="rotate('+i*30+')"/>'; }
-    g.innerHTML='<defs><linearGradient id="uRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E8FCB"/><stop offset=".35" stop-color="#27488A"/><stop offset="1" stop-color="#0F1F42"/></linearGradient><linearGradient id="uInnen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0D1B3A"/><stop offset="1" stop-color="#5F80BD"/></linearGradient><radialGradient id="uBlatt" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#F5F7FA"/><stop offset="1" stop-color="#D3DBE6"/></radialGradient><linearGradient id="uGlas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><filter id="uSchatten" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>'+
-      '<circle cx="1.2" cy="2.8" r="12.4" fill="#1B2A4A" opacity=".38" filter="url(#uSchatten)"/><circle r="12.6" fill="url(#uRing)"/><circle r="11.3" fill="url(#uInnen)"/><circle r="10.5" fill="url(#uBlatt)"/><path d="M-10.2 -2.4 A10.5 10.5 0 0 1 10.2 -2.4 A11.6 11.6 0 0 0 -10.2 -2.4 Z" fill="#1B2A4A" opacity=".16"/>'+t+
+    g.innerHTML='<defs><linearGradient id="uRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E8FCB"/><stop offset=".35" stop-color="#27488A"/><stop offset="1" stop-color="#0F1F42"/></linearGradient><linearGradient id="uInnen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0D1B3A"/><stop offset="1" stop-color="#5F80BD"/></linearGradient><radialGradient id="uBlatt" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#F5F7FA"/><stop offset="1" stop-color="#D3DBE6"/></radialGradient><radialGradient id="uLicht"><stop offset="0" stop-color="#FFF3D2" stop-opacity=".25"/><stop offset=".7" stop-color="#FFE2A0" stop-opacity=".38"/><stop offset="1" stop-color="#FFC868" stop-opacity=".85"/></radialGradient><radialGradient id="uHof"><stop offset=".74" stop-color="#FFD38A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD38A" stop-opacity="0"/></radialGradient><linearGradient id="uGlas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><filter id="uSchatten" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>'+
+      '<circle cx="1.2" cy="2.8" r="12.4" fill="#1B2A4A" opacity=".38" filter="url(#uSchatten)"/><circle r="12.6" fill="url(#uRing)"/><circle r="11.3" fill="url(#uInnen)"/><circle r="10.5" fill="url(#uBlatt)"/><path d="M-10.2 -2.4 A10.5 10.5 0 0 1 10.2 -2.4 A11.6 11.6 0 0 0 -10.2 -2.4 Z" fill="#1B2A4A" opacity=".16"/><g id="uhr-schein"><circle r="16.5" fill="url(#uHof)"/><circle r="10.5" fill="url(#uLicht)"/></g>'+t+
       '<line id="uhr-h" x1="0" y1="1.4" x2="0" y2="-5.4" stroke="#1B2A4A" stroke-width="1.7" stroke-linecap="round"/>'+
       '<line id="uhr-m" x1="0" y1="1.8" x2="0" y2="-8.2" stroke="#1B2A4A" stroke-width="1.1" stroke-linecap="round"/><circle cy=".3" r="1.6" fill="#1B2A4A" opacity=".25"/><circle r="1.4" fill="#E85D04"/><circle cx="-.35" cy="-.4" r=".45" fill="#FFB98A"/><path d="M-8.9 -2.6 A9.3 9.3 0 0 1 3.4 -8.6 Q-3.6 -5.6 -5.6 1.6 Q-7.8 .6 -8.9 -2.6 Z" fill="url(#uGlas)"/>'+
       '<rect x="-13.6" y="16.4" width="28" height="7" rx="1" fill="#1B2A4A" opacity=".2"/><rect x="-14" y="15.4" width="28" height="7" rx="1" fill="#FBFCFD" stroke="#B9C5D4" stroke-width=".6"/><path d="M-13 16 H13" stroke="#FFFFFF" stroke-width=".5"/>'+
@@ -325,9 +325,37 @@
   var raffer=null;
   function weich(u){ return u<=0?0:u>=1?1:u*u*(3-2*u); }
   function anteile(d){
-    var s=sun(d), n=weich((-1.5-s.alt)/5.5), t=weich((s.alt-1.5)/5.5), rest=1-n-t;
+    var s=sun(d), n=weich((-3-s.alt)/8), t=weich((s.alt-1)/6), rest=1-n-t;
     return {nacht:n, tag:t, morgen:s.ha<0?rest:0, abend:s.ha<0?0:rest, alt:s.alt, ha:s.ha};
   }
+  /* Moewe von hinten: landet auf der Fensterbank und schaut zusammen mit dem Besucher dem Zeitraffer zu. Fusspunkt ist 0/0 */
+  var MOEWE='<g class="m-fluegel"><path class="m-fl" fill="#B4BFCB"/><path class="m-sl" fill="#23272E"/><path class="m-fr" fill="#A9B5C2"/><path class="m-sr" fill="#23272E"/></g>'+
+    '<path d="M-1.9 -1.6 V.1 M1.9 -1.6 V.1 M-3 .2 H-.9 M.9 .2 H3" stroke="#E9A530" stroke-width=".75" stroke-linecap="round" fill="none"/>'+
+    '<path d="M0 -14.2 C4.6 -13.6 6.3 -9.4 5.6 -5.4 C5 -2.4 2.4 -1 0 -1 C-2.4 -1 -5 -2.4 -5.6 -5.4 C-6.3 -9.4 -4.6 -13.6 0 -14.2 Z" fill="#FFFFFF"/>'+
+    '<g class="m-zu"><path d="M-3.3 -13 C-6.4 -11 -6.6 -6.4 -4.6 -3.4 C-3 -1.9 -.8 -.9 1.5 .9 C1 -2.6 .6 -8 -.3 -12.2 C-1.2 -13.4 -2.4 -13.5 -3.3 -13 Z" fill="#B4BFCB"/><path d="M3.3 -13 C6.4 -11 6.6 -6.4 4.6 -3.4 C3 -1.9 .8 -.9 -1.5 .9 C-1 -2.6 -.6 -8 .3 -12.2 C1.2 -13.4 2.4 -13.5 3.3 -13 Z" fill="#A6B2C0"/>'+
+      '<path d="M-1.9 -1.9 C-.8 -1.1 .6 0 1.6 1.7 C.7 1.3 -.9 .4 -2.4 -1.2 Z M1.9 -1.9 C.8 -1.1 -.6 0 -1.6 1.7 C-.7 1.3 .9 .4 2.4 -1.2 Z" fill="#23272E"/><path d="M-4.9 -9.4 Q-3.6 -6 -1.2 -4 M-5.1 -6.8 Q-3.8 -4.4 -1.4 -2.9 M4.9 -9.4 Q3.6 -6 1.2 -4 M5.1 -6.8 Q3.8 -4.4 1.4 -2.9" stroke="#8794A3" stroke-width=".35" stroke-linecap="round" fill="none"/><path d="M-3 -12.6 Q0 -10.9 3 -12.6 Q1.6 -13.9 0 -14 Q-1.6 -13.9 -3 -12.6 Z" fill="#FFFFFF"/></g>'+
+    '<g class="m-kopf"><g class="m-schnabel"><path d="M2.6 -17.2 L7 -16.7 Q7.7 -16.3 7 -15.7 L2.8 -15.3 Z" fill="#F2BE2C"/><path d="M5.6 -16 L6.8 -15.9 L6.4 -15.5 L5.5 -15.5 Z" fill="#D6453C"/></g><path d="M0 -20.2 C2.6 -20.2 3.9 -18.4 3.8 -16.3 C3.8 -14.4 3.3 -13.2 2.9 -12.2 H-2.9 C-3.3 -13.2 -3.8 -14.4 -3.8 -16.3 C-3.9 -18.4 -2.6 -20.2 0 -20.2 Z" fill="#FFFFFF"/><path d="M-3.7 -15.4 C-3.4 -13.9 -3.2 -13 -2.9 -12.2 H2.9 C1 -12.9 -2.4 -13.4 -3.7 -15.4 Z" fill="#D5DDE6"/><g class="m-auge"><circle cx="2.7" cy="-17.3" r=".62" fill="#23272E"/><circle cx="2.86" cy="-17.5" r=".18" fill="#FFFFFF"/></g></g>';
+  function moeweBauen(){
+    var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=document.createElementNS(NS,'g'); host.setAttribute('id','z-moewe'); host.setAttribute('clip-path','url(#panes)');
+    host.innerHTML='<g class="m">'+MOEWE+'</g>'; vor.parentNode.insertBefore(host,vor.nextSibling); tint(host,null);
+    var g=host.firstChild, q=function(c){ return g.querySelector(c); }, kopf=q('.m-kopf'), sn=q('.m-schnabel'), au=q('.m-auge'), zu=q('.m-zu'), fl=q('.m-fluegel'), P=['.m-fl','.m-fr','.m-sl','.m-sr'].map(q), blick=0;
+    host.style.display='none';
+    function fluegel(a){ /* a -1 unten .. 1 oben */ [-1,1].forEach(function(k,i){ var x=k*15, y=-10-9*a, mx=k*8.5, my=-12.5-6*a;
+      P[i].setAttribute('d','M'+k*2+' -13 Q'+mx+' '+(my-1.4).toFixed(2)+' '+x+' '+y.toFixed(2)+' Q'+k*9.5+' '+(my+4.6).toFixed(2)+' '+k*2.4+' -6 Z');
+      P[i+2].setAttribute('d','M'+x+' '+y.toFixed(2)+' Q'+k*13+' '+(y+.2*(my-y)-.7).toFixed(2)+' '+k*11.6+' '+(y+.42*(my-y)-.3).toFixed(2)+' L'+k*11.4+' '+(y+.42*(my-y)+2.6).toFixed(2)+' Z'); }); }
+    return {host:host, weg:function(){ host.remove(); }, stell:function(t,ms,ziel){
+      /* ankommen 250-1050 ms, zuschauen, abfliegen in der letzten Sekunde */
+      var an=weich((t-250)/800), ab=Math.max(0,(t-(ms-1150))/950), fliegt=an<1||ab>0; host.style.display=t<250||ab>=1?'none':'';
+      var x=222+(1-an)*62-ab*ab*150, y=105.4-(1-an)*34-ab*(2-ab)*58+Math.sin(Math.PI*an)*-3, huepf=an>=1&&ab<=0?Math.max(0,1-(t-1050)/260)*-.9*Math.sin((t-1050)/42):0;
+      zu.style.display=fliegt?'none':''; fl.style.display=fliegt?'':'none'; if(fliegt) fluegel(Math.sin(t/58));
+      g.setAttribute('transform','translate('+x.toFixed(2)+' '+(y+huepf).toFixed(2)+') rotate('+(fliegt?(ab>0?-14*Math.min(1,ab*3):-10*(1-an)):0).toFixed(1)+') scale(1.12)');
+      blick+=((fliegt?-.9:ziel)-blick)*.14; var h=blick, b=Math.abs(h), k=h<0?-1:1;
+      kopf.setAttribute('transform','translate('+(h*.9).toFixed(2)+' 0) rotate('+(h*5).toFixed(1)+' 0 -13) translate(0 0) scale('+k+' 1)'); sn.setAttribute('transform','translate('+(-4.4*(1-b)).toFixed(2)+' 0)'); sn.style.display=b<.12?'none':''; au.setAttribute('transform','translate('+(1.6*(1-Math.min(1,b*1.25))).toFixed(2)+' 0)'); au.style.display=b<.42||t%2300>2210?'none':'';
+      if(window.__wisch) window.__wisch(fl,0,fliegt?.45:0,[-22,-34,44,40]);
+    }};
+  }
+  /* Der Zeitraffer zeigt einen typischen Tag (20. Maerz: hell etwa von 6:30 bis 18:30), damit Uhrzeit und Licht fuer jeden zusammenpassen */
+  function typisch(min){ return new Date(Date.UTC(2027,2,20,0,Math.round(min)-60)); }
   function zeitraffer(ms,fertig){
     if(!svg||raffer) return false;
     var stage=document.getElementById('stage'), START=now(), art0=moodAt(START), A=['tag','morgen','abend','nacht'], EB=['z-himmel','z-lichter','z-terrarium','z-raum','z-rahmen'], bild={}, ebenen=[], q=function(x){ return svg.querySelector(x); };
@@ -347,12 +375,14 @@
     var so=document.createElementNS(NS,'g'); so.innerHTML='<defs><radialGradient id="zSonneR"><stop offset="0" stop-color="#FFD08A" stop-opacity=".9"/><stop offset="1" stop-color="#FFD08A" stop-opacity="0"/></radialGradient></defs><circle r="34" fill="url(#zSonneR)"/><circle r="7.4" fill="#FFF3CF"/>'; q('#z-himmel').appendChild(so);
     var skyG=q('rect[fill="url(#sky)"]').parentNode, stadt=q('#z-himmel-stadt'), c=skyG.cloneNode(true);
     [].slice.call(c.children).forEach(function(e){ if(e.getAttribute('fill')==='url(#sky)') e.remove(); }); stadt.innerHTML=''; stadt.appendChild(c);
+    var moewe=moeweBauen(), scharf=['viewBlur','elphiBlur','bkBlur'].map(function(id){ var b=svg.querySelector('#'+id+' feGaussianBlur'); if(!b.__std) b.__std=+b.getAttribute('stdDeviation'); return b; }), schaerfe=-1;
     /* alle Farben, die sich mit dem Licht aendern, einmal ausrechnen */
-    var F=[];
-    function sammeln(root,ship){ if(!root) return; [root].concat([].slice.call(root.querySelectorAll('*'))).forEach(function(e){ ['fill','stroke'].forEach(function(k){ var o=e.getAttribute('data-tag-'+k); if(!o) return;
-      F.push([e,k,A.map(function(m){ var M=MOODS[m], v=!M?o:ship&&M.lit>.5&&WINDOWS[o.toUpperCase()]?'#FFDD8E':null; if(v) return hex(v); var a=hex(o); return a.map(function(x,j){ return Math.min(255,x*M.mul[j]+M.add[j]); }); }),'']); }); }); }
+    var F=[], mond=q('#z-himmel .z-mond'), sterne=mond.parentNode, dunkel=mond.querySelector('circle[r="6"]'), blickX=0, hinten=q('#stageBg')||document.getElementById('stageBg'), SCHIFFE=['elbe-ship','elbe-ship2','elbe-cs1','elbe-bk'].map(function(id){ return q('#'+id); }), schein=q('#uhr-schein'), schiffT=0;
+    var min0=clock(START).h*60+clock(START).m;
+    function sammeln(root,ship,nah){ if(!root) return; [root].concat([].slice.call(root.querySelectorAll('*'))).forEach(function(e){ ['fill','stroke'].forEach(function(k){ var o=e.getAttribute('data-tag-'+k); if(!o) return;
+      F.push([e,k,A.map(function(m){ var M=MOODS[m], v=!M?o:ship&&M.lit>.5&&WINDOWS[o.toUpperCase()]?'#FFDD8E':null; if(v) return hex(v); var a=hex(o); return a.map(function(x,j){ var y=Math.min(255,x*M.mul[j]+M.add[j]); return nah?y+(x-y)*nah:y; }); }),'']); }); }); }
     sammeln(skyG); sammeln(q('#elphi')); sammeln(stadt);
-    Object.keys(SHIPLIGHT).forEach(function(id){ sammeln(q('#'+id),true); }); sammeln(q('#e-schiff'),true);
+    Object.keys(SHIPLIGHT).forEach(function(id){ sammeln(q('#'+id),true); }); sammeln(q('#e-schiff'),true); sammeln(moewe.host,false,.42); /* sie sitzt im Licht des Zimmers */
     var licht=[].slice.call(svg.querySelectorAll('.z-licht')), glas=[].slice.call(svg.querySelectorAll('#elphiGlass stop'));
     function stop(L,o){ for(var j=1;j<L.length;j++) if(o<=L[j][0]){ var a=L[j-1], b=L[j], u=b[0]===a[0]?1:Math.max(0,(o-a[0])/(b[0]-a[0])), x=hex(a[1]), y=hex(b[1]); return x.map(function(v,n){ return v+(y[n]-v)*u; }); } return hex(L[L.length-1][1]); }
     var OFF=[0,.15,.3,.4,.5,.6,.68,1], himmel=OFF.map(function(o){ return A.map(function(m){ return stop(MOODS[m]?MOODS[m].sky:tagSky,o); }); });
@@ -361,23 +391,33 @@
     function misch(L,w){ var o=[0,0,0]; for(var a=0;a<4;a++) if(w[a]) for(var b=0;b<3;b++) o[b]+=L[a][b]*w[a]; return 'rgb('+Math.round(o[0])+','+Math.round(o[1])+','+Math.round(o[2])+')'; }
 
     /* Tempo: Morgen und Abend bekommen mehr Zeit, als sie wirklich dauern, sonst waeren sie sofort vorbei */
-    var N=480, WANN=[0], teil=[], zahl={}, SOLL={nacht:.27,tag:.25,morgen:.24,abend:.24};
-    for(i=0;i<N;i++){ var w0=anteile(new Date(START.getTime()+(i+.5)*864e5/N)), t0=w0.nacht>.9?'nacht':w0.tag>.9?'tag':w0.ha<0?'morgen':'abend'; teil.push(t0); zahl[t0]=(zahl[t0]||0)+1; }
+    var N=480, WANN=[0], teil=[], zahl={}, SOLL={nacht:.27,tag:.27,morgen:.23,abend:.23};
+    for(i=0;i<N;i++){ var w0=anteile(typisch(min0+(i+.5)*1440/N)), t0=w0.nacht>.9?'nacht':w0.tag>.9?'tag':w0.ha<0?'morgen':'abend'; teil.push(t0); zahl[t0]=(zahl[t0]||0)+1; }
     var roh=teil.map(function(t){ return SOLL[t]/zahl[t]; });
     for(i=0;i<N;i++){ var su=0; for(var k2=-9;k2<=9;k2++) su+=roh[(i+k2+N)%N]; WANN.push(WANN[i]+su/19); }
     function simZeit(u){ var z=u*WANN[N], a=0, b=N; while(b-a>1){ var mi=(a+b)>>1; if(WANN[mi]<=z) a=mi; else b=mi; } return (a+(z-WANN[a])/(WANN[a+1]-WANN[a]))/N; }
 
-    var hU=q('#uhr-h'), mU=q('#uhr-m'), c0=clock(START), min0=c0.h*60+c0.m, tA=performance.now(), bildNr=0, letzte=min0;
-    raffer={ende:function(){ raffer=null; stage.classList.remove('raffer'); ebenen.forEach(function(e){ e[0].remove(); }); ['z-flugzeug','z-eule'].forEach(function(id){ var e=q('#'+id); if(e) e.style.opacity=''; });
+    var hU=q('#uhr-h'), mU=q('#uhr-m'), tA=performance.now(), bildNr=0, letzte=min0;
+    raffer={ende:function(){ raffer=null; stage.classList.remove('raffer'); kamera(0,0,true); moewe.weg(); scharf.forEach(function(b){ b.setAttribute('stdDeviation',b.__std); }); SCHIFFE.forEach(function(e){ e.getAnimations&&e.getAnimations().forEach(function(a){ a.playbackRate=1; }); }); if(schein) schein.style.opacity=''; ebenen.forEach(function(e){ e[0].remove(); }); ['z-flugzeug','z-eule'].forEach(function(id){ var e=q('#'+id); if(e) e.style.opacity=''; });
       if(glow) glow.style.opacity=''; so.remove(); if(window.__wisch) window.__wisch(mU,0,0); refresh(); licht.forEach(function(e){ e.style.opacity=''; }); if(fertig) fertig(); }};
     stage.classList.add('raffer');
-    function malen(u){
-      var sim=simZeit(u), w=anteile(new Date(START.getTime()+sim*864e5)), rand=Math.min(weich(u/.05),weich((1-u)/.05));
+    /* Kamera: faehrt auf Fenster und Uhr zu, Julia gleitet dabei aus dem Bild */
+    function kamera(e,v,schluss){
+      if(schluss&&hinten.style.transform){ hinten.style.transition='transform .3s ease-out'; setTimeout(function(){ hinten.style.transition=''; },340); }
+      var S=1+.6*e; hinten.style.transformOrigin='0 0'; hinten.style.transform=schluss?'':'translate('+(-91*1.6*e).toFixed(2)+'px,'+(-10*1.6*e).toFixed(2)+'px) scale('+S.toFixed(4)+')';
+      if(window.__juliaKamera) window.__juliaKamera(schluss?null:e,v);
+    }
+    function malen(u,ganz){
+      var sim=simZeit(u), w=anteile(typisch(min0+sim*1440)), rand=Math.min(weich(u/.12),weich((1-u)/.12));
       var W=A.map(function(m){ return w[m]*rand+(m===art0?1-rand:0); }), n=W[3], art=A[W.indexOf(Math.max.apply(0,W))];
       if(stage.getAttribute('data-tageszeit')!==art) stage.setAttribute('data-tageszeit',art);
-      ebenen.forEach(function(e){ var o=e[2]?1:W[A.indexOf(e[1])]; if(Math.abs(o-e[3])<.004) return; e[3]=o; e[0].style.display=o<.004?'none':''; e[0].setAttribute('opacity',o.toFixed(3)); });
+      ebenen.forEach(function(e){ var o=e[2]?1:e[0]===sterne?1:W[A.indexOf(e[1])]; if(Math.abs(o-e[3])<.004) return; e[3]=o; e[0].style.display=o<.004?'none':''; e[0].setAttribute('opacity',o.toFixed(3)); });
       licht.forEach(function(e){ e.style.opacity=(W[2]+n).toFixed(2); });
-      so.setAttribute('transform','translate('+(185+Math.max(-1,Math.min(1,w.ha/68))*78).toFixed(1)+' '+Math.max(27,74-w.alt*2.6).toFixed(1)+')'); so.setAttribute('opacity',(weich((w.alt+5)/5)*(1-.45*W[0])*rand).toFixed(3));
+      so.setAttribute('transform','translate('+(185+Math.max(-1.25,Math.min(1.25,w.ha/92))*76).toFixed(1)+' '+(75-w.alt*1.28).toFixed(1)+')'); so.setAttribute('opacity',(weich((w.alt+7)/6)*(1-.35*W[0])*rand).toFixed(3));
+      /* Der Mond steht der Sonne gegenueber: geht sie unter, geht er auf. Die Sterne ziehen langsam mit */
+      var hm=w.ha>0?w.ha-180:w.ha+180, mx=185+Math.max(-1.25,Math.min(1.25,hm/92))*76, my=75+w.alt*1.28, r1=art0==='nacht'?rand:1;
+      mond.setAttribute('transform','translate('+((mx-250)*r1).toFixed(2)+' '+((my-35)*r1).toFixed(2)+')'); dunkel.setAttribute('opacity',n.toFixed(2)); blickX=Math.max(-1,Math.min(1,((n>.5?mx:185+w.ha/92*76)-222)/48)); mond.setAttribute('opacity',(1-(1-weich((-w.alt+6)/9))*r1).toFixed(3));
+      sternDreh(hm/92*4*r1);
       ['z-flugzeug','z-eule'].forEach(function(id){ var e=q('#'+id); if(e) e.style.opacity=n.toFixed(2); });
       if(glow){ var auf=W[0]>.5; if(auf) glow.removeAttribute('clip-path'); else glow.setAttribute('clip-path','url(#zLampe)'); glow.style.opacity=Math.min(1,Math.abs(2*W[0]-1)*1.4).toFixed(2); }
       if(bildNr++%2===0||u>=1){ /* Farben reichen mit halber Bildrate */
@@ -388,8 +428,21 @@
       var min=min0+sim*1440; hU.setAttribute('transform','rotate('+(min/2%360).toFixed(2)+')'); mU.setAttribute('transform','rotate('+(min*6%360).toFixed(2)+')');
       if(window.__wisch){ var b=Math.min(.6,Math.abs(min-letzte)*.02); window.__wisch(mU,b,b,[-16,-16,32,32]); } letzte=min;
     }
+    /* Sterne in eine eigene Gruppe, damit der Mond schon aufgehen kann, bevor es ganz dunkel ist */
+    var stG=document.createElementNS(NS,'g'); [].slice.call(sterne.children).forEach(function(e){ if(e!==mond&&e.tagName!=='defs') stG.appendChild(e); }); sterne.insertBefore(stG,mond); ebenen.push([stG,'nacht',false,-1]);
+    function sternDreh(g){ stG.setAttribute('transform','rotate('+g.toFixed(2)+' 185 150)'); }
+    if(window.__schiffeRaffer) window.__schiffeRaffer();
     malen(0);
-    (function f(){ if(!raffer) return; var u=(performance.now()-tA)/ms; if(u>=1){ raffer.ende(); return; } u=u<.04?u*u/.08+0:u; malen(Math.max(0,Math.min(1,u))); requestAnimationFrame(f); })();
+    (function f(){ if(!raffer) return; var t=performance.now()-tA; if(t>=ms){ raffer.ende(); return; }
+      var rein=weich(t/950), raus=weich((t-(ms-950))/950), e=rein-raus, v=Math.sin(Math.PI*(t<950?t/950:t>ms-950?(t-ms+950)/950:0));
+      kamera(e,v); malen(Math.max(0,Math.min(1,(t-250)/(ms-600))));
+      /* Scharfstellen: je naeher die Kamera, desto klarer der Hafen */
+      if(Math.abs(e-schaerfe)>.03||e===1&&schaerfe!==1){ schaerfe=e; scharf.forEach(function(b){ b.setAttribute('stdDeviation',(b.__std*(1-.72*e)).toFixed(2)); }); }
+      moewe.stell(t,ms,blickX);
+      if(schein) schein.style.opacity=Math.max(e,W0()).toFixed(2);
+      if(t-schiffT>90){ schiffT=t; var tempo=1+8*Math.min(1,e*1.2); SCHIFFE.forEach(function(x){ x.getAnimations&&x.getAnimations().forEach(function(a){ a.playbackRate=tempo; }); }); }
+      requestAnimationFrame(f); })();
+    function W0(){ return stage.getAttribute('data-tageszeit')==='nacht'?1:0; }
     return true;
   }
 
@@ -404,7 +457,7 @@
     close:function(){ if(raffer) raffer.ende(); clearInterval(tickT); nightStop(); },
     /* nur zum Testen: 'nacht' | 'morgen' | 'tag' | 'abend' | null (Echtzeit) */
     test:function(m){ forced=MOODS[m]||m==='tag'?m:null; refresh(); },
-    faerben:function(e){ tint(e,MOODS[moodAt(now())]||null,true); }, zeiger:function(){ hands(now()); }, zeitraffer:zeitraffer, laeuft:function(){ return !!raffer; },
+    faerben:function(e){ tint(e,MOODS[moodAt(now())]||null,true); }, zeiger:function(){ hands(now()); }, zeitraffer:zeitraffer, stopp:function(){ if(raffer) raffer.ende(); }, laeuft:function(){ return !!raffer; },
     moodAt:moodAt, clock:clock, sun:sun, moonPhase:moonPhase
   };
 })();
