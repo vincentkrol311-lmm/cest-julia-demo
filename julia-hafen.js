@@ -37,7 +37,7 @@
   function boot(a,b){ return '<path d="M0 0 H15 Q13.6 3.6 11 3.6 H3.4 Q1 3 0 0 Z" fill="'+a+'"/><path d="M7.6 -.6 V-19" stroke="#6E5A48" stroke-width=".6"/><path d="M7 -18.4 C3.4 -12 1.6 -6 1 -1.4 H7 Z" fill="'+b+'"/><path d="M8.3 -17.4 C11.6 -11 13.6 -6 14.2 -1.4 H8.3 Z" fill="#FFFFFF"/>'; }
 
   /* ----- Dreimaster, Bug links, Nullpunkt an der Wasserlinie ----- */
-  function dreimaster(){
+  function dreimaster(ohneFlaggen){
     var h='<path d="M-15 -11.5 L3 -7.4" stroke="#7A5634" stroke-width=".9" stroke-linecap="round"/>', m='', s='';
     [[15,43],[32,47],[49,41]].forEach(function(q){ var x=q[0], H=q[1]; m+='M'+x+' -6 V-'+H;
       [[7.4,12,20],[6.7,20.6,28.4],[5.6,29,35.6],[4.2,36.2,41]].forEach(function(r){ if(r[2]>H-1) return; var w=r[0], u=-r[1], o=-r[2], ob=w-.8;
@@ -47,7 +47,7 @@
       '<path d="M-2 -8.6 Q2 -5.8 10 -5.8 H54 Q60 -6 66 -9 L63.4 2 H7 Q1 -1 -2 -8.6 Z" fill="#F4F6F8"/><path d="M-.9 -5.6 Q3 -3.4 10 -3.4 H56 Q61 -3.6 65.2 -5.4 L64.8 -3.6 Q60 -1.8 55 -1.8 H9 Q3.4 -1.8 0 -3.8 Z" fill="#22406F"/><path d="M4.6 0 H63.9 L63.4 2 H7 Q5.6 1.4 4.6 0 Z" fill="#A33A30"/><g fill="#F3D489"><circle cx="14" cy="-2.6" r=".5"/><circle cx="21" cy="-2.6" r=".5"/><circle cx="28" cy="-2.6" r=".5"/><circle cx="35" cy="-2.6" r=".5"/><circle cx="42" cy="-2.6" r=".5"/><circle cx="49" cy="-2.6" r=".5"/></g>';
     var K=[[-15,-11.5],[15,-43],[32,-47],[49,-41],[66,-9]], F=['#D8342E','#F5C043','#2F6FC4','#FFFFFF','#2F9E8F'], z='', n=0;
     for(var i=0;i<4;i++){ var a=K[i], b=K[i+1], N=i===1||i===2?4:9; for(var k=0;k<N;k++){ var u=(k+.5)/N, d=2.2*4*u*(1-u)*.5, x=a[0]+(b[0]-a[0])*u, y=a[1]+(b[1]-a[1])*u+d; z+='<path d="M'+(x-1.1).toFixed(1)+' '+(y-.3).toFixed(1)+' h2.2 l-1.1 2.8 Z" fill="'+F[n++%5]+'"/>'; } }
-    return h+z+'<path d="M66 -9 V-17" stroke="#7A5634" stroke-width=".5"/><path d="M66.2 -17 h6.4 v4 h-6.4 Z" fill="#D8342E"/><path d="M68 -13.8 v-1.9 h.5 v.4 h.6 v-1 h.6 v1 h.6 v-.4 h.5 v1.9 Z" fill="#FFFFFF"/>';
+    return ohneFlaggen?h:h+z+'<path d="M66 -9 V-17" stroke="#7A5634" stroke-width=".5"/><path d="M66.2 -17 h6.4 v4 h-6.4 Z" fill="#D8342E"/><path d="M68 -13.8 v-1.9 h.5 v.4 h.6 v-1 h.6 v1 h.6 v-.4 h.5 v1.9 Z" fill="#FFFFFF"/>';
   }
 
   /* Lichterkette ueber die Toppen und am Rumpf, nur nachts */
@@ -113,7 +113,7 @@
       takt(); setInterval(takt,500);
     },
     fenster:function(){ return !!svg&&an()&&(!!schau||ballett(true)); },
-    hafen:hafen, termin:termin, ballett:ballett,
+    hafen:hafen, termin:termin, dreimaster:dreimaster, ballett:ballett,
     /* nur zum Testen */
     test:function(ein){ probe=ein; takt(); }
   };
