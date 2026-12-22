@@ -214,6 +214,16 @@
     });
   }
 
+  /* Tagsueber wandert ab und zu ein Lichtstreifen ueber das Metall-Logo, als haette draussen etwas reflektiert */
+  function logoGlanz(){
+    var g=$('logo-glanz'), r=$('logo-streif'); if(!g||!r) return;
+    setTimeout(function(){
+      if(!nacht()&&document.body.classList.contains('chat-open')&&!document.hidden){
+        g.style.display=''; lauf(1500,function(t){ r.setAttribute('x',(-14+112*weich(t/1500)).toFixed(2)); },function(){ g.style.display='none'; });
+      }
+      logoGlanz();
+    },14000+Math.random()*12000);
+  }
   function flaeche(id,x,y,w,h,vor){ var r=el('rect',{id:id,x:x,y:y,width:w,height:h,fill:'transparent',style:'cursor:pointer;pointer-events:all'}); if(vor) vor.parentNode.insertBefore(r,vor); else svg.appendChild(r); return r; }
   window.JuliaEntdecken={abdruck:abdruck,
     entdeckt:entdeckt,
@@ -228,7 +238,7 @@
         [hb,'<rect x="330.6" y="7.6" width="42.8" height="42.8" rx="1.6" fill="#FFD27A" filter="url(#eWeich)"/>',$('urkunde')],
         [hs,'<rect x="276" y="117.4" width="54" height="35" rx="1" fill="#FFD27A" filter="url(#eWeich)"/>',$('schrank-innen')]
       ]);
-      hinweise();
+      hinweise(); logoGlanz();
     }
   };
 })();

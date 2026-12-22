@@ -281,9 +281,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=56"></script>
-<script src="julia-zeit.js?v=56"></script>
-<script src="julia-entdecken.js?v=56"></script>
+<script src="julia.js?v=57"></script>
+<script src="julia-zeit.js?v=57"></script>
+<script src="julia-entdecken.js?v=57"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1601,9 +1601,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=56').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=56"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=57').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=57"').replace(/ href="(cest_logo_(?:metall|glanz)\.webp)"/g,' href="$1?v=57"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=56'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=57'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
