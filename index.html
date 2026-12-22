@@ -301,7 +301,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <script src="julia.js?v=66"></script>
 <script src="julia-zeit.js?v=66"></script>
 <script src="julia-weihnacht.js?v=66"></script>
-<script src="julia-feste.js?v=68"></script>
+<script src="julia-feste.js?v=69"></script>
 <script src="julia-entdecken.js?v=66"></script>
 <script>
 (function(){
@@ -1495,7 +1495,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   /* Umdrehen: die Figur wird schmal, in der Mitte der Drehung (staerkste Unschaerfe) wechselt vorn gegen hinten */
   var seite='vorn', drehRaf=0, vorn=sSvg.querySelector('.vorn'), rueck=null;
-  function rueckBauen(){ if(rueck) return; vorn.insertAdjacentHTML('afterend',Julia.rueck()); rueck=sSvg.querySelector('.rueck'); if(window.JuliaFeste) window.JuliaFeste.hut(rueck.querySelector('.rk-kopf')); }
+  function rueckBauen(){ if(rueck) return; vorn.insertAdjacentHTML('afterend',Julia.rueck()); rueck=sSvg.querySelector('.rueck'); if(window.JuliaFeste) window.JuliaFeste.hut(rueck.querySelector('.rk-kopf'),true); }
   function zeige(hinten){ vorn.style.display=hinten?'none':''; rueck.style.display=hinten?'':'none'; }
   function breite(el,b,y){ el.setAttribute('transform','translate(120 0) scale('+b.toFixed(4)+' 1) translate(-120 '+(y||0).toFixed(2)+')'); }
   function arme(u){ /* 0 = Arme unten am Koerper, 1 = Haende an der Scheibe */

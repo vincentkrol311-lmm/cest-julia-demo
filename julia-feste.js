@@ -89,7 +89,7 @@
   var naechste=0, gezaehlt=false, offenSeit=0, gezeigt=false;
   function frei(){ var j=document.querySelector('#walker svg.jl'), e=document.querySelector('.inrow textarea'); return !!j&&j.dataset.pose==='idle'&&!j.dataset.gesture&&!stage.classList.contains('away')&&!(e&&e.value.trim())&&!document.getElementById('e-schiff'); }
   function takt(){
-    if(!offen()){ offenSeit=0; gezeigt=false; } else if(!offenSeit) offenSeit=Date.now();
+    if(!offen()){ offenSeit=0; gezeigt=false; } else if(!offenSeit||show||rafft()) offenSeit=Date.now(); /* nach Zeitraffer oder Feuerwerk erst wieder etwas Ruhe */
     if(!an()||!offen()||!nacht()||rafft()||reduce.matches){ naechste=0; return; }
     var t=Date.now(), w=wechsel(t), d=(t-w.t)/1000;
     if(!probe&&d>-10.4&&d<-1.5&&!gezaehlt){ if(vorstellung(-d)) { gezaehlt=true; show.jahr=w.jahr; } return; }
