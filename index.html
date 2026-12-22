@@ -240,7 +240,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </head>
 <body>
 <div class="demo-note">Demo-Mockup – keine echte Website, alle Texte und Preise sind Platzhalter. Nichts wird gesendet.
-  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="regenTest" aria-pressed="false">Regen</button><button type="button" id="weihnachtTest" aria-pressed="false">Weihnachten</button><button type="button" id="silvesterTest" aria-pressed="false">Silvester</button><button type="button" id="laternenTest" aria-pressed="false">Laternen</button><button type="button" id="partyTest" aria-pressed="false">11. März</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
+  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="regenTest" aria-pressed="false">Regen</button><button type="button" id="weihnachtTest" aria-pressed="false">Weihnachten</button><button type="button" id="silvesterTest" aria-pressed="false">Silvester</button><button type="button" id="laternenTest" aria-pressed="false">Laternen</button><button type="button" id="osternTest" aria-pressed="false">Ostern</button><button type="button" id="partyTest" aria-pressed="false">11. März</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
 <header class="site"><div class="bar">
   <div class="logo">CEST <i>GROUP</i></div>
   <nav class="main" aria-label="Hauptnavigation"><a href="#">Schutzwesten</a><a href="#">Helme</a><a href="#">Handschuhe</a><a href="#">Zubehör</a><a href="#">Behörden &amp; Firmen</a></nav>
@@ -301,7 +301,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <script src="julia.js?v=66"></script>
 <script src="julia-zeit.js?v=78"></script>
 <script src="julia-weihnacht.js?v=80"></script>
-<script src="julia-feste.js?v=81"></script>
+<script src="julia-feste.js?v=84"></script>
 <script src="julia-neujahr.js?v=82"></script>
 <script src="julia-regen.js?v=73"></script>
 <script src="julia-entdecken.js?v=81"></script>
@@ -1294,6 +1294,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   $('silvesterTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; $('zeitTest').querySelector(ein?'[data-z="nacht"]':'[data-z=""]').click(); this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.test(ein); });
   /* Laternen und Weihnachtsdeko gibt es nie zusammen, darum pausiert die Weihnachtsdeko beim Testen */
   $('laternenTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testLaternen(ein); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(!isOpen) open(); });
+  $('osternTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testOstern(ein); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(stage.getAttribute('data-tageszeit')==='nacht'&&window.__rhinoSleep) window.__rhinoSleep(); if(!isOpen) open(); });
   $('partyTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testParty(ein); if(!isOpen) open(); });
   (function(){ var k=$('regenTest'); function stand(){ k.setAttribute('aria-pressed',String(stage.classList.contains('regen'))); }
     new MutationObserver(stand).observe(stage,{attributes:true,attributeFilter:['class']}); stand();
@@ -1917,6 +1918,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   var img=document.getElementById('rh-img'), trn=document.getElementById('rh-turn'), lie=document.getElementById('rh-lie'), vp=document.getElementById('rh-vp'), schVp=document.getElementById('rh-sch-vp'), sch=document.getElementById('rh-sch'), stVp=document.getElementById('rh-st-vp'), stImg=document.getElementById('rh-st'), dust=document.getElementById('rh-sdust'), stDust=document.getElementById('rh-stdust'), stSnort=document.getElementById('rh-stsnort'), g=document.getElementById('rh-g'), br=document.getElementById('rh-breath'), sh=document.getElementById('rh-shadow');
   if(!img||!trn||!g||!br) return;
   var FW=36, STEP=0.117168*FW/16, X0=318.44, MIN_CX=320.0, MAX_CX=342.0, cx=328.0, dir=1, f=0, mode='stand', gen=0;
+  /* Ostern: das Nashorn schlaeft neben dem Ei, bleibt in der Naehe und bewacht es */
+  function osterwache(){ return !!(window.JuliaFeste&&window.JuliaFeste.osternAn()); }
+  function ruhX(){ return osterwache()?333:316.5; }
   function setPos(mirror){
    var x=cx-FW/2;
    g.setAttribute('transform', !mirror ? ('translate('+(x-X0)+' 0)') : ('translate('+(x+FW/2)+' 0) scale(-1 1) translate('+(-(X0+FW/2))+' 0)'));
@@ -2065,7 +2069,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    if(t<700) v=0; else if(t<2300) v=ease((t-700)/1600); else if(t<2600) v=1; else if(t<4700) v=1-ease((t-2600)/2100); else v=0;
    atem.setAttribute('x', -120*Math.round(16*v*(tief?1:.5))); atem.style.display=''; lie.style.display='none';
    var h=(t-2750)/1700; /* Hauch beim Ausatmen */
-   if(h>0 && h<1){ hauch.setAttribute('transform','translate('+(330.5+5.5*h).toFixed(2)+' '+(99.9-1.6*h).toFixed(2)+') scale('+(.45+.85*h).toFixed(3)+')'); hauch.setAttribute('opacity',(Math.min(1,h/.18)*(1-h)*(tief?.6:.25)).toFixed(3)); }
+   if(h>0 && h<1){ hauch.setAttribute('transform','translate('+(330.5+cx-316.5+5.5*h).toFixed(2)+' '+(99.9-1.6*h).toFixed(2)+') scale('+(.45+.85*h).toFixed(3)+')'); hauch.setAttribute('opacity',(Math.min(1,h/.18)*(1-h)*(tief?.6:.25)).toFixed(3)); }
    else hauch.setAttribute('opacity','0');
   }
   window.__shResume=function(){ if(!shRun){ shRun=true; requestAnimationFrame(loopSh); } }; shTick(); if(!window.__stagePaused) window.__shResume();
@@ -2074,7 +2078,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
    /* v47: ohne Bewegung - nachts liegt das Nashorn einfach da, sonst steht es wie bisher */
    var stand0=g.getAttribute('transform'), st0=document.getElementById('stage');
-   var still=function(){ if(isNight()){ cx=316.5; drawLie(37); } else if(lie && lie.style.display!=='none'){ cx=328.0; drawWalk(); if(stand0===null) g.removeAttribute('transform'); else g.setAttribute('transform',stand0); shTick(); } };
+   var still=function(){ if(isNight()){ cx=ruhX(); drawLie(37); } else if(lie && lie.style.display!=='none'){ cx=328.0; drawWalk(); if(stand0===null) g.removeAttribute('transform'); else g.setAttribute('transform',stand0); shTick(); } };
    new MutationObserver(still).observe(st0,{attributes:true,attributeFilter:['data-tageszeit']}); still();
    return;
   }
@@ -2213,6 +2217,14 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   function loop(){
    loopActive=true;
    if(isNight() && dir>0){ doStand(5000, function(){ maybeNap(loop); }); return; } /* v47: nachts nur kurz wach, dann legt es sich wieder hin */
+   if(osterwache()){
+    if(dir<0){ doTurn(function(){ doStand(400, loop); }); return; }
+    doWalk(80, function(){ /* bis ans Ei, dort lange stehen und lauschen */
+     if(window.__rhinoOhr) setTimeout(window.__rhinoOhr, 1500);
+     doStand(6500, function(){ doTurn(function(){ doStand(250, function(){ doWalk(36, function(){ doStand(900, function(){ doTurn(function(){ doStand(250, function(){ maybeNap(loop); }); }); }); }); }); }); });
+    });
+    return;
+   }
    doWalk(80, function(){
     doStand(1800, function(){
      doTurn(function(){
@@ -2258,7 +2270,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     else if(tt<1010) sf=14+Math.round(4*((tt-650)/360));
     else sf=Math.min(25, 18+Math.round(7*((tt-1010)/440)));
     drawStomp(sf);
-    if(!hit && sf>=14){ hit=true; puffStompDust(); puffStompSnort(); grassMicroSettle(); }
+    if(!hit && sf>=14){ hit=true; puffStompDust(); puffStompSnort(); grassMicroSettle(); if(window.JuliaFeste) window.JuliaFeste.eiWackelt(); }
    }, function(){
     f=0; drawWalk(); setBreath(true);
     doStand(450, loop);
@@ -2273,7 +2285,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__rhinoSleep=function(){
    if(loopActive && !isNight()) return;
    if(loopActive){ gen++; clearTimeout(napTimer); loopActive=false; turnPhase=0; turnGo2=null; } /* v47: abends noch wach, jetzt Nacht */
-   gen++; napping=true; mode='sleep'; dir=1; cx=316.5; drawLie(37); setBreath(true);
+   gen++; napping=true; mode='sleep'; dir=1; cx=ruhX(); drawLie(37); setBreath(true);
   };
   window.__rhinoWake=function(){
    if(loopActive || isNight()) return; /* v47: nachts schlaeft das Nashorn, bei einem Tipp guckt es nur kurz hoch */
@@ -2282,7 +2294,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   };
   window.__rhinoStartStanding=function(){
    if(isNight()){ window.__rhinoSleep(); return; }
-   gen++; napping=false; loopActive=true; mode='stand'; dir=1; cx=316.5; f=0; drawWalk(); setBreath(true);
+   gen++; napping=false; loopActive=true; mode='stand'; dir=1; cx=ruhX(); f=0; drawWalk(); setBreath(true);
    doStand(900, loop);
   };
   window.__rhinoSettle=function(){
@@ -2317,7 +2329,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     doStand(1400, loop);
    });
   };
-  napping=true; mode='sleep'; dir=1; cx=316.5; drawLie(37); setBreath(true);
+  napping=true; mode='sleep'; dir=1; cx=ruhX(); drawLie(37); setBreath(true);
  }
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
 

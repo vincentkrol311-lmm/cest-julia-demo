@@ -1,6 +1,7 @@
 /* Feste im Buero, automatisch nach Hamburger Datum.
    Silvester (28.12. bis 1.1.): bei Dunkelheit kommen kurz nach dem Oeffnen Countdown, Feuerwerk und Jahreszahl von allein, genau um Mitternacht noch einmal. Dazu Sektglaeser und Gluecksklee.
    Partyhut (11.3.): Julia traegt einen Hut, im Terrarium steht ein kleiner Kuchen.
+   Ostern (Karfreitag bis Ostermontag): buntes Ei im Terrarium, das Nashorn bleibt in seiner Naehe und bewacht es.
    Rote Laternen (Chinesisches Neujahr): Vorabend, Neujahrstag und Tag danach. Nur Deko, keine Schrift. Drache und Tier des Jahres: julia-neujahr.js.
    Alles gezeichnet, keine Bilder, kein Ton. */
 (function(){
@@ -18,6 +19,10 @@
   var NEUJAHR=['2027-02-06','2028-01-26','2029-02-13','2030-02-03','2031-01-23','2032-02-11','2033-01-31','2034-02-19','2035-02-08','2036-01-28','2037-02-15','2038-02-04','2039-01-24','2040-02-12','2041-02-01'].map(function(d){ return Date.parse(d+'T00:00:00Z')-STD; });
   function neujahr(t){ return NEUJAHR.some(function(n){ return t>=n-24*STD&&t<n+2*24*STD; }); }
   function neujahrJahr(){ var t=Date.now(); return new Date((NEUJAHR.filter(function(n){ return n+2*24*STD>t; })[0]||t)+STD).getUTCFullYear(); } /* laufendes oder naechstes Fest */
+
+  /* Ostersonntag nach der gregorianischen Osterformel; gerechnet wird mit dem Hamburger Kalendertag, weil Ostern mal in der Winter- und mal in der Sommerzeit liegt */
+  function ostersonntag(j){ var a=j%19, b=Math.floor(j/100), c=j%100, h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30, l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7, m=Math.floor((a+11*h+22*l)/451), n=h+l-7*m+114; return Date.UTC(j,Math.floor(n/31)-1,n%31+1); }
+  function ostern(t){ var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(t)).forEach(function(p){ o[p.type]=+p.value; }); var d=(Date.UTC(o.year,o.month-1,o.day)-ostersonntag(o.year))/864e5; return d>=-2&&d<=1; }
 
   /* ----- Feuerwerk: eine Rakete = Schweif, Aufblitzen, Funkenkranz und ein Schimmer auf der Elbe. Pro Rakete nur vier Formen ----- */
   var FARBEN=[['#FFD77A','#FFF4CF'],['#FF6B6B','#FFD0B8'],['#7FB6FF','#E3F0FF'],['#7FE3A1','#E9FFE9'],['#D79BFF','#FFE3FF'],['#FFFFFF','#FFE9A8']], aktiv=[], laeuft=false, nr=0;
@@ -120,7 +125,7 @@
   function hut(kopf,hinten){ if(!kopf||kopf.querySelector('.fs-party')) return; var g=el(HUT,null,kopf); g.setAttribute('class','fs-party'); if(hinten) g.setAttribute('transform','translate(240 0) scale(-1 1)'); }
   /* Kuchen auf dem flachen Stein im Terrarium */
   var KUCHEN='<g transform="translate(363.4 99.4)"><ellipse cy=".3" rx="6.2" ry="1" fill="#FFFFFF"/><ellipse cy=".6" rx="6.2" ry=".9" fill="#1B2A4A" opacity=".16"/><path d="M-4.8 -5 V-.2 Q0 1.3 4.8 -.2 V-5 Z" fill="#C98B54"/><path d="M-4.8 -2.9 Q0 -1.4 4.8 -2.9 V-1.9 Q0 -.4 -4.8 -1.9 Z" fill="#FFF3E0"/><path d="M-4.8 -5.2 Q0 -6.8 4.8 -5.2 V-4 Q4 -2.6 3.2 -3.8 Q2.2 -2 1.2 -3.4 Q0 -1.8 -1.2 -3.4 Q-2.4 -2.2 -3.2 -3.8 Q-4.2 -2.8 -4.8 -4 Z" fill="#F4A6B4"/><ellipse cy="-5.2" rx="4.8" ry="1.1" fill="#FBC3CD"/><g fill="#D6453C"><circle cx="-2.9" cy="-5.7" r=".75"/><circle cx="2.9" cy="-5.7" r=".75"/><circle cx="-.9" cy="-4.9" r=".7"/></g><rect x=".1" y="-10" width="1.1" height="4.7" rx=".3" fill="#5F9BE0"/><path d="M.1 -8.8 L1.2 -9.5 M.1 -7.2 L1.2 -7.9" stroke="#FFFFFF" stroke-width=".4"/><circle class="fs-hof" cx=".65" cy="-11.6" r="6.5" fill="url(#fwHof0)"/><path class="fs-flamme" d="M.65 -10.1 C-.5 -10.9 0 -12.2 .65 -13.2 C1.3 -12.2 1.8 -10.9 .65 -10.1 Z" fill="#FFB43A"/><path d="M.65 -10.2 C.2 -10.7 .3 -11.3 .65 -11.8 C1 -11.3 1.1 -10.7 .65 -10.2 Z" fill="#FFF6D2"/></g>';
-  var CSS='.fs-later{display:none}.stage.laternen .fs-later{display:inline}.fs-lhof,.fs-lglut{opacity:.14;transition:opacity .8s}.stage[data-tageszeit="morgen"] :is(.fs-lhof,.fs-lglut),.stage[data-tageszeit="abend"] :is(.fs-lhof,.fs-lglut){opacity:.7}.stage[data-tageszeit="nacht"] :is(.fs-lhof,.fs-lglut){opacity:1}'+
+  var CSS='.fs-ostern{display:none}.stage[data-tageszeit="nacht"] .fs-ostern{opacity:.8}.stage.ostern .z-schimmer{translate:16.5px 0}.stage.ostern .fs-ostern{display:inline}.fs-ei{transform-box:fill-box;transform-origin:50% 100%}.stage.ostern .fs-ei{animation:fsEi 17s ease-in-out infinite}@keyframes fsEi{0%,93%,100%{transform:none}94.5%{transform:rotate(-6deg)}96%{transform:rotate(5deg)}97.5%{transform:rotate(-3deg)}98.8%{transform:rotate(1.5deg)}}.stage.spar .fs-ei{animation:none!important}@media (prefers-reduced-motion:reduce){.stage.ostern .fs-ei{animation:none}}.fs-later{display:none}.stage.laternen .fs-later{display:inline}.fs-lhof,.fs-lglut{opacity:.14;transition:opacity .8s}.stage[data-tageszeit="morgen"] :is(.fs-lhof,.fs-lglut),.stage[data-tageszeit="abend"] :is(.fs-lhof,.fs-lglut){opacity:.7}.stage[data-tageszeit="nacht"] :is(.fs-lhof,.fs-lglut){opacity:1}'+
     '.stage.laternen .fs-schaukel{animation:fsSchaukel 5.2s ease-in-out infinite}@keyframes fsSchaukel{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}.stage.spar .fs-schaukel{animation:none!important}@media (prefers-reduced-motion:reduce){.stage.laternen .fs-schaukel{animation:none}}'+
     '.fs-party{display:none}.party .fs-party{display:inline}.fs-hof{opacity:.45}.stage[data-tageszeit="nacht"] .fs-hof{opacity:1}'+
     '.fs-silv{display:none}.stage.silvester .fs-silv{display:inline}.fs-perl{animation:fsPerl 1.6s linear infinite}@keyframes fsPerl{0%{transform:translateY(1px);opacity:0}25%{opacity:.95}80%{opacity:.9}100%{transform:translateY(-1.8px);opacity:0}}.stage:not(.silvester) .fs-perl,.stage.spar .fs-perl{animation:none}@media (prefers-reduced-motion:reduce){.fs-perl{animation:none}}';
@@ -139,9 +144,14 @@
   var LATERNEN='<defs><radialGradient id="fsLaterne"><stop offset="0" stop-color="#FFB05A" stop-opacity=".62"/><stop offset=".42" stop-color="#FF9A4E" stop-opacity=".2"/><stop offset="1" stop-color="#FFA050" stop-opacity="0"/></radialGradient><radialGradient id="fsPapier" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#EE4B3E"/><stop offset=".55" stop-color="#D42F2C"/><stop offset="1" stop-color="#A31D22"/></radialGradient><radialGradient id="fsGlut" cy=".6"><stop offset="0" stop-color="#FFE9A6"/><stop offset=".35" stop-color="#FFB255" stop-opacity=".85"/><stop offset="1" stop-color="#FF6A3A" stop-opacity="0"/></radialGradient></defs>'+
     laterne(134.5,20,.66,-2.1)+laterne(104.5,27,1,0)+laterne(235.5,20,.66,-3.4)+laterne(265.5,27,1,-1.3); /* rechts bleibt in der Mitte Platz fuer den Mond */
 
-  var probeLaternen=false, probeParty=false;
+  /* Osterei in einem Nest aus Heu, vorn im Sand */
+  var EI='<g transform="translate(355.6 106.6)"><ellipse cy=".2" rx="7.4" ry="1.3" fill="#8C7A5C" opacity=".28"/><path d="M-6.6 -1.6 Q0 -4.2 6.6 -1.6 L5.4 .4 Q0 1.6 -5.4 .4 Z" fill="#B98F4A"/><g class="fs-ei"><clipPath id="fsEi"><path d="M0 -11.8 C2.6 -11.8 4.3 -7.6 4.3 -4.6 C4.3 -1.8 2.4 -.2 0 -.2 C-2.4 -.2 -4.3 -1.8 -4.3 -4.6 C-4.3 -7.6 -2.6 -11.8 0 -11.8 Z"/></clipPath><g clip-path="url(#fsEi)"><rect x="-5" y="-12" width="10" height="12" fill="#3F86D8"/><path d="M-5 -9.2 Q0 -7.8 5 -9.2 V-7.4 Q0 -6 -5 -7.4 Z" fill="#FFD25A"/><path d="M-5 -5.4 L-3.6 -6.4 L-2.2 -4.9 L-.7 -6 L.7 -4.7 L2.2 -6 L3.6 -4.9 L5 -6.4 V-3.6 L3.6 -2.7 L2.2 -3.8 L.7 -2.5 L-.7 -3.8 L-2.2 -2.7 L-3.6 -4.2 L-5 -3.2 Z" fill="#F47A2A"/><g fill="#FFFFFF"><circle cx="-1.7" cy="-10" r=".45"/><circle cx="0" cy="-9.8" r=".45"/><circle cx="1.7" cy="-10" r=".45"/><circle cx="-3" cy="-7" r=".4"/><circle cx="3" cy="-7" r=".4"/></g><path d="M4.4 -9.5 C4.6 -3 2 -.6 -3 -.6 L4.6 1 Z" fill="#1B2A4A" opacity=".17"/><ellipse cx="-1.6" cy="-8.6" rx=".75" ry="1.9" transform="rotate(18 -1.6 -8.6)" fill="#FFFFFF" opacity=".6"/></g></g>'+
+    '<path d="M-6.4 -1.4 L-3.4 -.2 M-7 -.4 L-2.6 .5 M-4.6 -2 L-1 .3 M-2.4 -1.2 L2 .6 M.4 -1 L4.6 .2 M2.4 -1.7 L-1.6 .7 M6.8 -1.5 L2.8 .4 M7 -.3 L3.4 .7 M4.8 -2.1 L6 .3" stroke="#E3C076" stroke-width=".5" stroke-linecap="round"/><path d="M-5.6 -.6 L-1.6 -1 M-.8 -.4 L3.4 -.9 M4 -.6 L6.2 -1" stroke="#9A7434" stroke-width=".4" stroke-linecap="round"/></g>';
+
+  var probeOstern=false, probeLaternen=false, probeParty=false;
   function an(){ return probe||silvester(Date.now()); }
-  function zeige(){ stage.classList.toggle('silvester',an()); stage.classList.toggle('laternen',probeLaternen||neujahr(Date.now())); document.documentElement.classList.toggle('party',probeParty||party(Date.now())); }
+  function osternAn(){ return probeOstern||ostern(Date.now()); }
+  function zeige(){ stage.classList.toggle('ostern',osternAn()); stage.classList.toggle('silvester',an()); stage.classList.toggle('laternen',probeLaternen||neujahr(Date.now())); document.documentElement.classList.toggle('party',probeParty||party(Date.now())); }
   window.JuliaFeste={
     /* nach JuliaZeit.init aufrufen, das Feuerwerk steht zwischen Himmel und Elbphilharmonie */
     init:function(s){
@@ -151,6 +161,7 @@
       schrift=el('',svg.querySelector('#gull-f1').parentNode.parentNode); schrift.setAttribute('clip-path','url(#panes)');
       el(klee()+glas(261.4,-.7)+glas(267,0),null,svg.querySelector('#bank-deko')).setAttribute('class','fs-silv');
       el(LATERNEN,svg.querySelector('#logo-rahmen')).setAttribute('class','fs-later');
+      var tr=svg.querySelector('#terr-rhino'); if(tr) el(EI,null,tr).setAttribute('class','fs-ostern');
       var st2=svg.querySelector('#rh-g'); if(st2) el(KUCHEN,st2).setAttribute('class','fs-party');
       [].forEach.call(document.querySelectorAll('#walker svg.jl,.peeker svg.jl'),function(j){ var k=j.querySelectorAll('.hdsw'); hut(k[k.length-1]); });
       zeige(); setInterval(function(){ zeige(); takt(); },500);
@@ -159,8 +170,12 @@
     fenster:function(){ return !!(svg&&an()&&nacht()&&!reduce.matches&&(show||vorstellung(0))); },
     /* der Zeitraffer laeuft durch Mitternacht */
     raffer:function(){ if(!an()) return; [[150,42,23],[214,46,22],[250,40,24],[128,44,20],[232,50,25]].forEach(function(r,i){ setTimeout(function(){ if(rafft()) rakete(r[0],r[1],r[2]); },i*190); }); },
-    hut:hut, silvester:silvester, wechsel:wechsel, party:party, neujahr:neujahr, neujahrJahr:neujahrJahr, frei:frei,
+    hut:hut, silvester:silvester, wechsel:wechsel, party:party, ostern:ostern, ostersonntag:ostersonntag, osternAn:osternAn,
+    testOstern:function(ein){ probeOstern=ein; zeige(); },
+    neujahr:neujahr, neujahrJahr:neujahrJahr, frei:frei,
     testLaternen:function(ein){ probeLaternen=ein; zeige(); },
+    /* das Nashorn stampft: das Ei wackelt mit */
+    eiWackelt:function(){ var e=svg&&svg.querySelector('.fs-ei'); if(e&&osternAn()&&e.animate&&!reduce.matches) e.animate([{transform:'none'},{transform:'translateY(-1.1px) rotate(-7deg)',offset:.18},{transform:'rotate(6deg)',offset:.42},{transform:'rotate(-3.5deg)',offset:.66},{transform:'rotate(1.5deg)',offset:.84},{transform:'none'}],{duration:900,easing:'ease-out'}); },
     testParty:function(ein){ probeParty=ein; zeige(); },
     /* nur zum Testen: Silvester kurz vor Mitternacht */
     test:function(ein){ probe=ein; if(window.JuliaZeit){ var los0=Date.now(), w=wechsel(los0).t; if(w<los0) w=Date.UTC(new Date(los0+STD).getUTCFullYear()+1,0,1)-STD; window.JuliaZeit.stelle(ein?function(){ return new Date(w-16500+Date.now()-los0); }:null); } show=null; textNr++; if(schrift) schrift.innerHTML=''; zeige(); if(ein) setTimeout(function los(n){ if(!probe) return; if(!vorstellung(10)&&(n||0)<8) setTimeout(function(){ los((n||0)+1); },500); },6500); }
