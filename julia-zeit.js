@@ -389,7 +389,7 @@
     [].slice.call(c.children).forEach(function(e){ if(e.getAttribute('fill')==='url(#sky)') e.remove(); }); stadt.innerHTML=''; stadt.appendChild(c);
     var moewe=moeweBauen(), scharf=['viewBlur','elphiBlur','bkBlur'].map(function(id){ var b=svg.querySelector('#'+id+' feGaussianBlur'); if(!b.__std) b.__std=+b.getAttribute('stdDeviation'); return b; }), schaerfe=-1;
     /* alle Farben, die sich mit dem Licht aendern, einmal ausrechnen */
-    var F=[], mond=q('#z-himmel .z-mond'), sterne=mond.parentNode, dunkel=mond.querySelector('circle[r="6"]'), blickX=0, hinten=q('#stageBg')||document.getElementById('stageBg'), SCHIFFE=['elbe-ship','elbe-ship2','elbe-cs1','elbe-bk'].map(function(id){ return q('#'+id); }), schein=q('#uhr-schein'), schiffT=0;
+    var F=[], mond=q('#z-himmel .z-mond'), sterne=mond.parentNode, dunkel=mond.querySelector('circle[r="6"]'), blickX=0, hinten=q('#stageBg')||document.getElementById('stageBg'), SCHIFFE=['elbe-ship','elbe-ship2','elbe-cs1','elbe-bk','hf-regatta'].map(function(id){ return q('#'+id); }).filter(Boolean), schein=q('#uhr-schein'), schiffT=0;
     var min0=clock(START).h*60+clock(START).m;
     function sammeln(root,ship,nah){ if(!root) return; [root].concat([].slice.call(root.querySelectorAll('*'))).forEach(function(e){ ['fill','stroke'].forEach(function(k){ var o=e.getAttribute('data-tag-'+k); if(!o) return;
       F.push([e,k,A.map(function(m){ var M=MOODS[m], v=!M?o:ship&&M.lit>.5&&WINDOWS[o.toUpperCase()]?'#FFDD8E':null; if(v) return hex(v); var a=hex(o); return a.map(function(x,j){ var y=Math.min(255,x*M.mul[j]+M.add[j]); return nah?y+(x-y)*nah:y; }); }),'']); }); }); }
@@ -449,7 +449,6 @@
     /* Sterne in eine eigene Gruppe, damit der Mond schon aufgehen kann, bevor es ganz dunkel ist */
     var stG=document.createElementNS(NS,'g'); [].slice.call(sterne.children).forEach(function(e){ if(e!==mond&&e.tagName!=='defs') stG.appendChild(e); }); sterne.insertBefore(stG,mond); ebenen.push([stG,'nacht',false,-1]);
     function sternDreh(g){ stG.setAttribute('transform','rotate('+g.toFixed(2)+' 185 150)'); }
-    if(window.__schiffeRaffer) window.__schiffeRaffer();
     malen(0);
     (function f(){ if(!raffer) return; var t=performance.now()-tA; if(t>=ms){ raffer.ende(); return; }
       var rein=weich(t/950), raus=weich((t-(ms-950))/950), e=rein-raus, v=Math.sin(Math.PI*(t<950?t/950:t>ms-950?(t-ms+950)/950:0));

@@ -55,8 +55,10 @@
 
   /* ----- Schau: zwei Schlepper tanzen und spritzen Wasser, dahinter zieht der Dreimaster vorbei ----- */
   var S=.84, LINKS=210, RECHTS=251, Y=93.6;
-  function ballett(){
+  /* sofort = nach einem Tipp; sonst wartet der Auftritt, bis kein anderes Schiff mehr stoert */
+  function ballett(sofort){
     if(schau||rafft()||reduce.matches||document.getElementById('e-schiff')) return false;
+    var lotse=window.__lotse; if(lotse){ if(sofort) lotse.raeume(); else if(!lotse.darf()) return false; lotse.sperre(true); }
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, tug=window.JuliaEntdecken.schlepper, N=window.__spar?14:30, tr='', i;
     for(i=0;i<N;i++) tr+='<circle r="'+(.4+(i*7%5)*.12).toFixed(2)+'" fill="'+['#FFFFFF','#DDF0FF','#BFE0FA'][i%3]+'" opacity="0"/>';
     var host=el('<g class="gr"><ellipse cx="32" cy="2" rx="36" ry="1" fill="#FFFFFF" opacity=".4"/><g class="f">'+dreimaster()+'</g><g class="hf-licht" fill="#FFE2A0">'+lichter()+'</g></g><g class="wa"><path fill="none" stroke="#EAF6FF" stroke-width="1.3" stroke-linecap="round"/><path fill="none" stroke="#EAF6FF" stroke-width="1.3" stroke-linecap="round"/>'+tr+'</g>'+[0,1].map(function(){ return '<g class="tu"><ellipse cy="6.8" rx="22" ry="1.1" fill="#FFFFFF" opacity=".45"/><g class="dr"><g class="f" transform="translate(-19.2 0)">'+tug+'</g></g></g>'; }).join(''),vor,vor.parentNode);
@@ -70,9 +72,9 @@
     if(window.__evtMark) window.__evtMark(ENDE);
     (function f(){
       var t=performance.now()-t0;
-      if(t>=ENDE||!offen()||rafft()||!an()){ ende(); host.remove(); if(schau===ich) schau=null; return; }
+      if(t>=ENDE||!offen()||rafft()||!an()){ ende(); host.remove(); if(schau===ich) schau=null; if(lotse) lotse.sperre(false); return; }
       requestAnimationFrame(f); if(letzt&&t-letzt<(window.__spar?45:15)) return; letzt=t;
-      gross.setAttribute('transform','translate('+(292-(t/ENDE)*262).toFixed(2)+' '+(86.6+Math.sin(t/900)*.35).toFixed(2)+') rotate('+(Math.sin(t/1300)*.7).toFixed(2)+' 32 0)');
+      gross.setAttribute('transform','translate('+(304-(t/ENDE)*274).toFixed(2)+' '+(86.6+Math.sin(t/900)*.35).toFixed(2)+') rotate('+(Math.sin(t/1300)*.7).toFixed(2)+' 32 0)');
       var tanz=weich((t-5000)/800)*(1-weich((t-13000)/800)), P=[], ab=Math.max(0,t-WEG);
       [LINKS,RECHTS].forEach(function(ziel,b){
         var an0=b?700:0, x=ziel+(b?84:104)*Math.pow(1-Math.min(1,Math.max(0,t-an0)/4000),2)-ab*ab/(ENDE-WEG)/(ENDE-WEG)*(b?230:190);
@@ -96,21 +98,21 @@
     stage.classList.toggle('hafen',probe||hafen(Date.now()));
     if(!an()||!offen()){ offenSeit=0; gezeigt=false; return; }
     var t=Date.now(); if(!offenSeit||rafft()) offenSeit=t; if(schau) gezeigt=true; /* schon per Tipp gesehen */
+    if(!gezeigt&&!schau&&window.__lotse&&t-offenSeit<25000) window.__lotse.darf(); /* bis dahin faehrt kein neues Schiff los */
     if(!gezeigt&&!schau&&t-offenSeit>7000&&window.JuliaFeste.frei()&&ballett()) gezeigt=true;
   }
   var CSS='.stage:not([data-tageszeit="nacht"]) .hf-licht{display:none}.hf{display:none}.stage.hafen .hf{display:inline}.stage[data-tageszeit="nacht"] .hf-segel{display:none!important}'+
-    '.stage.hafen .hf-b{animation:hfB 64s linear infinite}.stage.hafen .hf-b2{animation-duration:52s;animation-delay:-31s;animation-direction:reverse}.stage.hafen .hf-b3{animation-duration:78s;animation-delay:-58s}@keyframes hfB{from{transform:translateX(282px)}to{transform:translateX(72px)}}'+
-    '.stage.spar .hf-segel{display:none}@media (prefers-reduced-motion:reduce){.stage.hafen .hf-b{animation:none;transform:translateX(236px)}.stage.hafen .hf-b2{transform:translateX(112px)}.stage.hafen .hf-b3{transform:translateX(205px)}}';
+    '#hf-regatta{transform:translateX(-200px)}.stage.spar .hf-segel{display:none}';
   window.JuliaHafen={
     /* nach JuliaFeste.init und JuliaEntdecken.init aufrufen */
     init:function(s){
       svg=s; stage=document.getElementById('stage'); var rahmen=svg&&svg.querySelector('#logo-rahmen'), schiffe=svg&&svg.querySelector('#elbe-ship2'); if(!stage||!rahmen||!schiffe||!window.JuliaFeste) return;
       var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
       el(wimpel(),rahmen,rahmen.parentNode,'hf');
-      el('<g class="hf-b"><g transform="translate(0 85.4) scale(.82)">'+boot('#F2F5F8','#D8342E')+'</g></g><g class="hf-b hf-b2"><g transform="translate(0 84) scale(.68)">'+boot('#2F4A86','#FBF6EA')+'</g></g><g class="hf-b hf-b3"><g transform="translate(0 86.6) scale(.95)">'+boot('#7A4A2E','#F5C043')+'</g></g>',schiffe,schiffe.parentNode,'hf hf-segel');
+      el('<g transform="translate(0 85.4) scale(.82)">'+boot('#F2F5F8','#D8342E')+'</g><g transform="translate(37 84) scale(.68)">'+boot('#2F4A86','#FBF6EA')+'</g><g transform="translate(76 86.6) scale(.95)">'+boot('#7A4A2E','#F5C043')+'</g>',schiffe,schiffe.parentNode,'hf-segel').setAttribute('id','hf-regatta'); /* drei Boote hintereinander, der Lotse in index.html laesst sie fahren */
       takt(); setInterval(takt,500);
     },
-    fenster:function(){ return !!svg&&an()&&(!!schau||ballett()); },
+    fenster:function(){ return !!svg&&an()&&(!!schau||ballett(true)); },
     hafen:hafen, termin:termin, ballett:ballett,
     /* nur zum Testen */
     test:function(ein){ probe=ein; takt(); }

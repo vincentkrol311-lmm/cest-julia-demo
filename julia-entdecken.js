@@ -83,6 +83,7 @@
     if(schlepper){ if(schlepper.x<262) tuten(); return; }
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=el('g',{id:'e-schiff','clip-path':'url(#panes)'}); vor.parentNode.insertBefore(host,vor);
     host.innerHTML='<g class="w"></g><g class="k"><ellipse cx="20" cy="6.6" rx="24" ry="1.1" fill="#FFFFFF" opacity=".45"/><g class="f">'+MATROSE+SCHLEPPER+'</g><g class="b" fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity="0"><path d="M21.4 -14.6 Q19.9 -12.6 21.4 -10.6 M30 -14.6 Q31.5 -12.6 30 -10.6 M32 -16 Q34.4 -12.6 32 -9.2"/></g></g><g class="d"></g>';
+    if(window.__lotse){ window.__lotse.raeume(); window.__lotse.sperre(true); }
     var s=schlepper={x:277,y:92.6,ruck:0,tutet:false,wasser:host.querySelector('.w'),dampf:host.querySelector('.d'),schall:host.querySelector('.b')}, k=host.querySelector('.k'), arm=host.querySelector('.arm'), ziel=211; /* Julia geht nach links, das Schiff haelt rechts neben ihr */
     if(window.JuliaZeit) window.JuliaZeit.faerben(host.querySelector('.f'));
     var AN=2600+(277-ziel)*11, HALT=8200, AB=1800+(ziel-20)*22, hup=false, spritz=false, zurueck=false, heran=false;
@@ -97,7 +98,7 @@
       if(!spritz&&t>AN+1900){ spritz=true; fontaene(s); }
       if(t>AN+HALT+500){ if(!zurueck){ zurueck=true; if(window.__nah) window.__nah(false); if(window.__schauEnde) window.__schauEnde(); } }
       else if(window.__schau) window.__schau((s.x+28)*(stage.clientWidth/390),t>AN+1900&&t<AN+7100);
-    },function(){ host.remove(); if(schlepper===s) schlepper=null; });
+    },function(){ host.remove(); if(schlepper===s) schlepper=null; if(window.__lotse) window.__lotse.sperre(false); });
   }
   /* Handabdruecke auf der Scheibe, wenn Julia weggeht. Sie verblassen nach ein paar Sekunden */
   function abdruck(haende){

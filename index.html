@@ -299,13 +299,13 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
 <script src="julia.js?v=66"></script>
-<script src="julia-zeit.js?v=78"></script>
+<script src="julia-zeit.js?v=88"></script>
 <script src="julia-weihnacht.js?v=80"></script>
 <script src="julia-feste.js?v=85"></script>
-<script src="julia-neujahr.js?v=87"></script>
-<script src="julia-hafen.js?v=87"></script>
+<script src="julia-neujahr.js?v=88"></script>
+<script src="julia-hafen.js?v=89"></script>
 <script src="julia-regen.js?v=73"></script>
-<script src="julia-entdecken.js?v=85"></script>
+<script src="julia-entdecken.js?v=88"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1294,9 +1294,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   /* Testknopf: Silvesternacht kurz vor Mitternacht, noch einmal tippen beendet sie */
   $('silvesterTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; $('zeitTest').querySelector(ein?'[data-z="nacht"]':'[data-z=""]').click(); this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.test(ein); });
   /* Laternen und Weihnachtsdeko gibt es nie zusammen, darum pausiert die Weihnachtsdeko beim Testen */
-  $('laternenTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testLaternen(ein); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(!isOpen) open(); });
+  $('laternenTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testLaternen(ein); if(ein&&window.__lotse) window.__lotse.raeume(); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(!isOpen) open(); });
   $('osternTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testOstern(ein); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(stage.getAttribute('data-tageszeit')==='nacht'&&window.__rhinoSleep) window.__rhinoSleep(); if(!isOpen) open(); });
-  $('hafenTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaHafen.test(ein); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(!isOpen) open(); });
+  $('hafenTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaHafen.test(ein); if(ein&&window.__lotse) window.__lotse.raeume(); if(window.JuliaWeihnacht) window.JuliaWeihnacht.test(ein?false:null); if(!isOpen) open(); });
   $('partyTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testParty(ein); if(!isOpen) open(); });
   (function(){ var k=$('regenTest'); function stand(){ k.setAttribute('aria-pressed',String(stage.classList.contains('regen'))); }
     new MutationObserver(stand).observe(stage,{attributes:true,attributeFilter:['class']}); stand();
@@ -2335,18 +2335,56 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
  }
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
 
- /* v18l: Hamburger Schiffsverkehr - alle 12 s ein Schiff, Zyklus 48 s, max. 2 gleichzeitig im Fenster: Containerschiff 1 (blau, L->R), Faehre (L->R), Barkasse (R->L), Containerschiff 2 (gruen, R->L) */
+ /* Hamburger Schiffsverkehr mit Lotse: zwei Schiffe ueberdecken sich nie. Das naechste faehrt erst los, wenn das vorige zu mindestens drei Vierteln
+    aus dem Fenster ist und nicht eingeholt wird; kommt es von der anderen Seite, muss das vorige ganz weg sein.
+    Sonderauftritte (Schlepper, Drachenschiff, Dreimaster) haben Vorfahrt und sperren den Verkehr. */
  function ships(){
-  var f=document.getElementById('elbe-ship'), c2=document.getElementById('elbe-ship2'), c1=document.getElementById('elbe-cs1'), bk=document.getElementById('elbe-bk'); if(!f||!c2||!c1||!bk||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var demo=/[?&]demo_ship=1/.test(location.search), gap=demo?4500:12000, i=0, started=false, c1Anim=null;
-  function run(el,x0,x1,ms,y,sc,startAt){ if(demo&&ms>20000) ms=17000; var t=' scale('+(sc||1)+')'; var a=el.animate([{transform:'translate('+x0+'px,'+y+'px)'+t},{transform:'translate('+x1+'px,'+y+'px)'+t}],{duration:ms,easing:'linear'}); if(startAt) a.currentTime=startAt; return a; }
-  var Q=[function(sa){c1Anim=run(c1,-170,282,30000,84,1,sa)},function(){run(f,36,284,12000,96)},function(){run(bk,282,30,11000,99)},function(sa){run(c2,278,-160,30000,81,.86,sa)}];
-  function next(){ if(window.__stagePaused&&!demo){ setTimeout(next,1000); return; } if(!(isNight()&&(i%4===1||i%4===2))) Q[i%4](); i++; setTimeout(next,gap); } /* v45: nachts nur Containerschiffe */
-  /* v19e: Beim ersten Chat-Oeffnen faehrt das grosse Containerschiff schon zu ~1/4-1/3 sichtbar durchs Fenster (Live & Demo) */
-  window.__shipOpen=function(){ if(started) return; started=true; Q[3](4200); i=1; setTimeout(next,gap); };
-  /* Zeitraffer: wer gerade nicht faehrt, faehrt los (Tempo steuert julia-zeit.js) */
-  window.__schiffeRaffer=function(){ [[c1,Q[0],900],[f,Q[1],2300],[bk,Q[2],3500]].forEach(function(q){ setTimeout(function(){ if(window.JuliaZeit&&window.JuliaZeit.laeuft()&&!q[0].getAnimations().length) q[1](); },q[2]); }); };
-  if(demo){ started=true; setTimeout(next,300); }
+  var $s=function(id){ return document.getElementById(id); }, f=$s('elbe-ship'), c2=$s('elbe-ship2'), c1=$s('elbe-cs1'), bk=$s('elbe-bk');
+  if(!f||!c2||!c1||!bk||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var L=96, R=274, TEMPO_SCHAU=30, demo=/[?&]demo_ship=1/.test(location.search), stage=$s('stage'), i=0, started=false, da=null, freiSeit=0, gesperrt=false, bitte=0;
+  /* von, bis = linke Kante in Fenstereinheiten, w = Laenge; nachts fahren nur Containerschiffe */
+  var PLAN=[
+   {el:c2,von:278,bis:-160,w:155,ms:30000,y:81,sc:.86},
+   {el:bk,von:282,bis:30,w:63,ms:11000,y:99,tags:1},
+   {id:'hf-regatta',von:278,bis:0,w:92,ms:27000,y:0,tags:1,hafen:1},
+   {el:c1,von:-184,bis:278,w:180,ms:31500,y:84},
+   {el:f,von:40,bis:278,w:52,ms:12000,y:96,tags:1}];
+  function seite(p){ return p.bis<p.von?-1:1; }
+  function tempo(p){ return Math.abs(p.bis-p.von)/p.ms*1000; }
+  /* wie viel vom Schiff ist noch nicht durch (1 = alles, 0 = weg) */
+  function rest(){
+   if(!da) return 0; var u=da.anim.effect&&da.anim.effect.getComputedTiming().progress; if(u===null||u===undefined||da.anim.playState==='idle'){ da=null; return 0; }
+   var x=da.p.von+(da.p.bis-da.p.von)*u, r=seite(da.p)<0?(x+da.p.w-L)/da.p.w:(R-x)/da.p.w; if(r<=0){ da=null; return 0; } return r;
+  }
+  function frei(richtung,v){
+   var r=rest(); if(!r) return true; if(r>.25||seite(da.p)!==richtung) return false;
+   return (R-L-r*da.p.w)/v>r*da.p.w/tempo(da.p)+.6; /* wird nicht eingeholt */
+  }
+  function fahr(p,ab){
+   var el=p.el||$s(p.id); if(!el) return; var s=' scale('+(p.sc||1)+')';
+   da={p:p,el:el,anim:el.animate([{transform:'translate('+p.von+'px,'+p.y+'px)'+s},{transform:'translate('+p.bis+'px,'+p.y+'px)'+s}],{duration:p.ms,easing:'linear'})};
+   if(ab) da.anim.currentTime=ab;
+  }
+  function takt(){
+   var rafft=!!(window.JuliaZeit&&window.JuliaZeit.laeuft()); setTimeout(takt,rafft?90:400);
+   if((window.__stagePaused&&!demo)||!started||gesperrt||Date.now()-bitte<1500) return;
+   var p=PLAN[i%PLAN.length], n=0; while(((p.tags&&isNight())||(p.hafen&&!stage.classList.contains('hafen')))&&n++<PLAN.length){ i++; p=PLAN[i%PLAN.length]; }
+   if(!frei(seite(p),tempo(p))){ freiSeit=0; return; }
+   if(!freiSeit) freiSeit=Date.now(); if(!rafft&&Date.now()-freiSeit<(demo?300:2200)) return;
+   freiSeit=0; i++; fahr(p);
+  }
+  function festtag(){ return stage.classList.contains('hafen')||stage.classList.contains('laternen'); }
+  window.__lotse={
+   /* Auftritt anmelden: true = freie Fahrt. Solange gefragt wird, faehrt kein neues Schiff los */
+   darf:function(){ bitte=Date.now(); return !gesperrt&&frei(-1,TEMPO_SCHAU); },
+   /* nach einem Tipp soll es sofort losgehen: was noch gross im Bild ist, verschwindet sanft im Dunst */
+   raeume:function(){ if(!rest()||frei(-1,TEMPO_SCHAU)) return; var d=da; da=null; d.el.animate([{opacity:1},{opacity:0}],{duration:1000,easing:'ease-in-out',fill:'forwards'}).onfinish=function(){ d.anim.cancel(); this.cancel(); }; },
+   sperre:function(an){ gesperrt=an; freiSeit=0; if(!an){ bitte=0; i=0; } }
+  };
+  /* Beim ersten Oeffnen faehrt das grosse Containerschiff schon sichtbar durchs Fenster, an Festtagen bleibt die Elbe frei fuer den Auftritt */
+  window.__shipOpen=function(){ if(started) return; started=true; if(!festtag()){ fahr(PLAN[0],4200); i=1; } };
+  if(demo) started=true;
+  takt();
  }
  /* im Zeitraffer zaehlt die echte Tageszeit, sonst legt sich das Nashorn in der kurzen Nacht schlafen */
  function isNight(){ var z=window.JuliaZeit; return (z&&z.laeuft()?z.basis():document.getElementById('stage').getAttribute('data-tageszeit'))==='nacht'; }

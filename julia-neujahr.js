@@ -55,8 +55,10 @@
     g.maul.setAttribute('transform','rotate('+(-9-9*Math.sin(t*.0105)).toFixed(1)+' 2.4 1)');
     g.leute.forEach(function(m,i){ m.setAttribute('transform','translate('+m.__x+' '+(-1.4-Math.max(0,Math.sin(t*.0104+i*1.3))*.7).toFixed(2)+')'); });
   }
-  function tanz(){
+  /* sofort = nach einem Tipp; sonst wartet der Auftritt, bis kein anderes Schiff mehr stoert */
+  function tanz(sofort){
     if(tanzt||rafft()||reduce.matches||document.getElementById('e-schiff')) return false;
+    var lotse=window.__lotse; if(lotse){ if(sofort) lotse.raeume(); else if(!lotse.darf()) return false; lotse.sperre(true); }
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=el('<g><ellipse cx="23" cy="6.3" rx="38" ry="1.1" fill="#FFFFFF" opacity=".45"/><ellipse class="fs-lhof" cx="26" cy="-15" rx="40" ry="17" fill="url(#fsLaterne)"/><g class="f">'+mensch(-7.6,1)+TAENZER.map(mensch).join('')+BOOT+'</g>'+LICHTER+'<path class="stab" fill="none" stroke="#B98A3A" stroke-width=".6" stroke-linecap="round"/><g class="d"><path fill="#2F9E8F"/><path fill="#DE3A34"/><path fill="#F5BE4B"/><path fill="none" stroke="#FFD98A" stroke-width=".55" stroke-linecap="round"/><path fill="#F09A2E"/></g><g class="kopf">'+KOPF+'</g><g class="perle"><circle r="2.3" fill="#FFE7A8" opacity=".5"/><circle r="1.45" fill="#FFF3CF" stroke="#E2B34C" stroke-width=".4"/></g></g>',vor,vor.parentNode);
     host.setAttribute('id','e-drache'); host.setAttribute('clip-path','url(#panes)');
     var k=host.firstChild, q=function(x){ return host.querySelector(x); }, g={k:q('.d').children,stab:q('.stab'),kopf:q('.kopf'),maul:q('.maul'),perle:q('.perle'),leute:[].slice.call(q('.f').children,0,TAENZER.length+1)};
@@ -67,7 +69,7 @@
     if(window.__evtMark) window.__evtMark(AN+HALT+AB);
     (function f(){
       var t=performance.now()-t0;
-      if(t>=AN+HALT+AB||!offen()||rafft()||!an()){ ende(); host.remove(); if(tanzt===ich) tanzt=null; return; }
+      if(t>=AN+HALT+AB||!offen()||rafft()||!an()){ ende(); host.remove(); if(tanzt===ich) tanzt=null; if(lotse) lotse.sperre(false); return; }
       requestAnimationFrame(f); if(t-letzt<(window.__spar?45:15)&&letzt) return; letzt=t;
       var x=t<AN?ZIEL+(START-ZIEL)*Math.pow(1-t/AN,2):t<AN+HALT?ZIEL:ZIEL-(ZIEL-WEG)*Math.pow((t-AN-HALT)/AB,1.7);
       k.setAttribute('transform','translate('+x.toFixed(2)+' '+(92.4+Math.sin(t/520)*.4).toFixed(2)+') rotate('+(Math.sin(t/760)*.5).toFixed(2)+' 24 4) scale('+GROSS+')');
@@ -83,6 +85,7 @@
   function takt(){
     if(!an()||!offen()){ offenSeit=0; gezeigt=false; return; }
     var t=Date.now(); if(!offenSeit||rafft()) offenSeit=t; if(tanzt) gezeigt=true; /* schon per Tipp gesehen */
+    if(!gezeigt&&!tanzt&&window.__lotse&&t-offenSeit<25000) window.__lotse.darf(); /* bis dahin faehrt kein neues Schiff los */
     if(!gezeigt&&!tanzt&&t-offenSeit>7000&&window.JuliaFeste.frei()&&tanz()) gezeigt=true;
   }
   window.JuliaNeujahr={
@@ -93,7 +96,7 @@
       setInterval(takt,500);
     },
     /* Tipp aufs Fenster an diesen Tagen: der Drache kommt noch einmal */
-    fenster:function(){ return !!svg&&an()&&(!!tanzt||tanz()); },
+    fenster:function(){ return !!svg&&an()&&(!!tanzt||tanz(true)); },
     tier:tier, zeichne:falt, tanz:tanz
   };
 })();
