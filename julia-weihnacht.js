@@ -49,7 +49,7 @@
     var h='';
     for(var i=0;i<16;i++){ var lang=i%2===0, R=lang?(i%4===0?8.6:7):4.6, a=i*Math.PI/8, b=.2, p=function(w,r){ return (Math.sin(w)*r).toFixed(2)+' '+(-Math.cos(w)*r).toFixed(2); };
       h=(lang?h:'')+'<path d="M0 0 L'+p(a-b,3)+' L'+p(a,R)+' Z" fill="#FFE9AE"/><path d="M0 0 L'+p(a+b,3)+' L'+p(a,R)+' Z" fill="#F2B84B"/>'+(lang?'':h); }
-    return '<path d="M'+x+' 18 V'+(y-8)+'" stroke="#7C889A" stroke-width=".3"/><circle class="wn-hof" cx="'+x+'" cy="'+y+'" r="19" fill="url(#wnStern)"/><g transform="translate('+x+' '+y+')">'+h+'<circle r="1.5" fill="#FFF8E0"/></g>';
+    return '<path d="M'+x+' 18 V'+(y-4.6)+'" stroke="#7C889A" stroke-width=".3"/><circle class="wn-hof" cx="'+x+'" cy="'+y+'" r="9.5" fill="url(#wnStern)"/><g transform="translate('+x+' '+y+') scale(.55)">'+h+'<circle r="1.5" fill="#FFF8E0"/></g>';
   }
   /* Laengliches Adventsgesteck: Holzschale, Tannengruen und vier Kerzen in einer Reihe. Die Kerzen stehen auf Tellern im Gruen, vorn liegen Zweige darueber */
   function kranz(n){
@@ -75,7 +75,7 @@
       svg=s; stage=document.getElementById('stage'); if(!svg||!stage||!svg.querySelector('#logo-rahmen')) return;
       var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
       var vor=svg.querySelector('#logo-rahmen'), n=zeige()||4;
-      el('<defs><radialGradient id="wnHof"><stop offset="0" stop-color="#FFD98A" stop-opacity=".75"/><stop offset=".4" stop-color="#FFC766" stop-opacity=".26"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient><radialGradient id="wnStern"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient></defs>'+stern(119.8,37)+girlande(),vor);
+      el('<defs><radialGradient id="wnHof"><stop offset="0" stop-color="#FFD98A" stop-opacity=".75"/><stop offset=".4" stop-color="#FFC766" stop-opacity=".26"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient><radialGradient id="wnStern"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".6"/><stop offset="1" stop-color="#FFC766" stop-opacity="0"/></radialGradient></defs>'+stern(119.8,28.5)+girlande(),vor);
       /* Deko auf der Fensterbank steht vor dem Raumschatten, sonst laeuft nachts eine harte Kante quer durch die Kerzen */
       var terr=svg.querySelector('#terrarium'), bank=document.createElementNS(NS,'g'); bank.setAttribute('id','bank-deko'); bank.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(bank,terr); el(kranz(n),null,bank);
       var k=svg.querySelector('#regal-kaktus'), f=svg.querySelector('#elbe-ship'); if(k) el(MUETZE,null,k); if(f) el(BAUM,null,f);
