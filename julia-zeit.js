@@ -216,7 +216,7 @@
   var neon=null;
   function neonRein(e){
     var p=e.querySelector('.z-neon'); if(!p) return;
-    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=62'); }
+    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=63'); }
     p.appendChild(neon);
   }
 
