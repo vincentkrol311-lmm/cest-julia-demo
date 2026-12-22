@@ -209,29 +209,32 @@
     var r=svg.querySelector('#z-raum'), terr=svg.querySelector('#terrarium');
     if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,terr); }
     r.innerHTML=M?'<defs><clipPath id="zLampe"><rect x="90" y="-10" width="190" height="26"/></clipPath><radialGradient id="zRaum" cx="185" cy="8" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+M.room+'" stop-opacity="0"/><stop offset=".45" stop-color="'+M.room+'" stop-opacity="'+M.roomMid+'"/><stop offset="1" stop-color="'+M.room+'" stop-opacity="'+M.roomEnd+'"/></radialGradient></defs>'+
-      '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z'+(mood==='nacht'?' M332 9 V49 H372 V9 Z M6 8 V33 H80 V8 Z':'')+'"/>'+(mood==='nacht'?nachtlicht():''):'';
+      '<path fill-rule="evenodd" fill="url(#zRaum)" class="z-loch" d="'+RAUM+(mood==='nacht'?loch(0,0):'')+'"/>'+(mood==='nacht'?nachtlicht():''):'';
     bilder(mood==='nacht'); neonRein(r);
   }
   /* Das Neon-Logo gibt es nur einmal und wird weitergereicht, statt es bei jedem Malen neu zu laden */
   var neon=null;
   function neonRein(e){
     var p=e.querySelector('.z-neon'); if(!p) return;
-    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=61'); }
+    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=62'); }
     p.appendChild(neon);
   }
 
   /* ----- Nachtlicht: links indirektes Licht hinter dem Logo, rechts eine Museumslampe ueber der Urkunde ----- */
   var LED='M5.4 7.4 H81.2 M81.2 7.4 V34.4 M81.2 34.4 H5.4 M5.4 34.4 V7.4'; /* vier gerade LED-Streifen hinter dem Schild */
+  /* Aussparungen fuer Urkunde und Logo; l und r verschieben sie bei der Kamerafahrt mit */
+  function loch(l,r){ return ' M'+(332+r)+' 9 V49 H'+(372+r)+' V9 Z M'+(6+l)+' 8 V33 H'+(80+l)+' V8 Z'; }
+  var RAUM='M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z', HINTEN='M-60 -20 H450 V70 H-60 Z';
   function nachtlicht(){
     return '<defs><filter id="zLed1" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation=".35"/></filter><filter id="zLed2" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="zLed3" filterUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="90"><feGaussianBlur stdDeviation="3"/></filter><filter id="zNah" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>'+
-      '<linearGradient id="zTafel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141C33"/><stop offset="1" stop-color="#1E2947"/></linearGradient><clipPath id="zHinten"><path clip-rule="evenodd" d="M-20 -20 H110 V70 H-20 Z M6 8 V33 H80 V8 Z M290 -20 H400 V62 H290 Z M332 9 V49 H372 V9 Z"/></clipPath>'+
+      '<linearGradient id="zTafel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141C33"/><stop offset="1" stop-color="#1E2947"/></linearGradient><clipPath id="zHinten"><path class="z-hinten-l" clip-rule="evenodd" d="'+HINTEN+loch(0,0)+'"/></clipPath>'+
       '<linearGradient id="zKegel" x1="0" y1="6" x2="0" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".75"/><stop offset=".5" stop-color="#FFD48A" stop-opacity=".34"/><stop offset="1" stop-color="#FFD48A" stop-opacity="0"/></linearGradient>'+
       '<linearGradient id="zBild" x1="0" y1="9" x2="0" y2="49" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE2A8" stop-opacity=".34"/><stop offset=".45" stop-color="#FFD998" stop-opacity=".16"/><stop offset="1" stop-color="#2A3764" stop-opacity=".2"/></linearGradient>'+
       '<radialGradient id="zSpot" cx="352" cy="9" r="13" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF6DC" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"/></radialGradient></defs>'+
-      '<g clip-path="url(#zHinten)"><rect filter="url(#zNah)" x="9" y="35" width="72" height="5.5" fill="#1B2A4A" opacity=".3"/>'+
-      '<g fill="none" stroke-linecap="round"><path filter="url(#zLed3)" d="'+LED+'" stroke="#FFC878" stroke-width="6" opacity=".42"/><path filter="url(#zLed2)" d="'+LED+'" stroke="#FFD898" stroke-width="2.4" opacity=".8"/><path filter="url(#zLed1)" d="'+LED+'" stroke="#FFF6DF" stroke-width="1.1"/></g>'+
-      '<path filter="url(#zNah)" d="M344 5 H360 L379 56 H325 Z" fill="url(#zKegel)"/><rect filter="url(#zNah)" x="333" y="46" width="38" height="7" fill="#1B2A4A" opacity=".34"/></g>'+
-      '<rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="7.8" y="9.8" width="70.4" height="21.4" fill="url(#zTafel)"/><g class="z-neon"></g><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
+      '<g clip-path="url(#zHinten)"><g class="z-li"><rect filter="url(#zNah)" x="9" y="35" width="72" height="5.5" fill="#1B2A4A" opacity=".3"/>'+
+      '<g fill="none" stroke-linecap="round"><path filter="url(#zLed3)" d="'+LED+'" stroke="#FFC878" stroke-width="6" opacity=".42"/><path filter="url(#zLed2)" d="'+LED+'" stroke="#FFD898" stroke-width="2.4" opacity=".8"/><path filter="url(#zLed1)" d="'+LED+'" stroke="#FFF6DF" stroke-width="1.1"/></g></g>'+
+      '<g class="z-re"><path filter="url(#zNah)" d="M344 5 H360 L379 56 H325 Z" fill="url(#zKegel)"/><rect filter="url(#zNah)" x="333" y="46" width="38" height="7" fill="#1B2A4A" opacity=".34"/></g></g>'+
+      '<g class="z-li"><rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="7.8" y="9.8" width="70.4" height="21.4" fill="url(#zTafel)"/><g class="z-neon"></g></g><g class="z-re"><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/></g>';
   }
   /* Rahmen mit Tiefe: Licht von oben, Schatten unten und innen; dazu die Lampe ueber der Urkunde (tags aus) */
   function rahmen(x,y,w,h,b){
@@ -242,9 +245,9 @@
   function bilder(nacht){
     var g=svg.querySelector('#z-rahmen'); if(!g){ g=document.createElementNS(NS,'g'); g.setAttribute('id','z-rahmen'); g.setAttribute('pointer-events','none'); var t=svg.querySelector('#terrarium'); t.parentNode.insertBefore(g,t); }
     g.innerHTML='<defs><linearGradient id="zMessing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0D9A0"/><stop offset=".45" stop-color="#C9A25A"/><stop offset="1" stop-color="#8F6E35"/></linearGradient></defs>'+
-      '<path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#6B788C"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#8D99AB"/>'+(nacht?'<path fill-rule="evenodd" d="M6 8 H80 V33 H6 Z M7.8 9.8 V31.2 H78.2 V9.8 Z" fill="#141C33"/><path d="M6 33 H80 L80.9 34 H6.9 Z M80 8 L80.9 9 V34 L80 33 Z" fill="#0B1122"/><path d="M6 8 H80 L78.2 9.8 H7.8 Z" fill="#7F93C4" opacity=".5"/><path d="M6 8 L7.8 9.8 V31.2 L6 33 Z" fill="#7F93C4" opacity=".24"/><path d="M6 33 L7.8 31.2 H78.2 L80 33 Z" fill="#000000" opacity=".35"/><rect x="7.8" y="9.8" width="70.4" height=".8" fill="#000000" opacity=".4"/>':rahmen(6,8,74,25,1.8))+'<g id="z-rahmen-u">'+rahmen(332,9,40,40,1.4)+'</g>'+
+      '<g class="z-li"><path d="M6 33 H80 L80.9 34 H6.9 Z" fill="#6B788C"/><path d="M80 8 L80.9 9 V34 L80 33 Z" fill="#8D99AB"/>'+(nacht?'<path fill-rule="evenodd" d="M6 8 H80 V33 H6 Z M7.8 9.8 V31.2 H78.2 V9.8 Z" fill="#141C33"/><path d="M6 33 H80 L80.9 34 H6.9 Z M80 8 L80.9 9 V34 L80 33 Z" fill="#0B1122"/><path d="M6 8 H80 L78.2 9.8 H7.8 Z" fill="#7F93C4" opacity=".5"/><path d="M6 8 L7.8 9.8 V31.2 L6 33 Z" fill="#7F93C4" opacity=".24"/><path d="M6 33 L7.8 31.2 H78.2 L80 33 Z" fill="#000000" opacity=".35"/><rect x="7.8" y="9.8" width="70.4" height=".8" fill="#000000" opacity=".4"/>':rahmen(6,8,74,25,1.8))+'</g><g class="z-re"><g id="z-rahmen-u">'+rahmen(332,9,40,40,1.4)+'</g>'+
       '<path d="M352 9.6 V6.4" stroke="#A98444" stroke-width="1.1" stroke-linecap="round"/><rect x="349.6" y="8.7" width="4.8" height="1.3" rx=".5" fill="url(#zMessing)"/><rect x="341.5" y="3.6" width="21" height="3" rx="1.5" fill="url(#zMessing)"/>'+
-      (nacht?'<rect x="343" y="6" width="18" height=".9" rx=".45" fill="#FFF7DF"/>':'<rect x="343" y="6" width="18" height=".7" rx=".35" fill="#7D6233" opacity=".6"/>');
+      (nacht?'<rect x="343" y="6" width="18" height=".9" rx=".45" fill="#FFF7DF"/>':'<rect x="343" y="6" width="18" height=".7" rx=".35" fill="#7D6233" opacity=".6"/>')+'</g>';
   }
 
   /* ----- Wanduhr: mit der Urkunde zusammen mittig ueber dem Terrarium ----- */
@@ -336,7 +339,7 @@
     return {nacht:n, tag:t, morgen:s.ha<0?rest:0, abend:s.ha<0?0:rest, alt:s.alt, ha:s.ha};
   }
   /* Moewe von hinten: landet auf der Fensterbank und schaut zusammen mit dem Besucher dem Zeitraffer zu. Fusspunkt ist 0/0 */
-  var MOEWE='<g class="m-fluegel"><path class="m-fl" fill="#B4BFCB"/><path class="m-sl" fill="#23272E"/><path class="m-fr" fill="#A9B5C2"/><path class="m-sr" fill="#23272E"/></g>'+
+  var MOEWE='<ellipse class="m-boden" cx=".6" cy=".9" rx="5.4" ry=".9" fill="#1B2A4A" opacity=".28"/><g class="m-fluegel"><path class="m-fl" fill="#B4BFCB"/><path class="m-sl" fill="#23272E"/><path class="m-fr" fill="#A9B5C2"/><path class="m-sr" fill="#23272E"/></g>'+
     '<path d="M-1.9 -1.6 V.1 M1.9 -1.6 V.1 M-3 .2 H-.9 M.9 .2 H3" stroke="#E9A530" stroke-width=".75" stroke-linecap="round" fill="none"/>'+
     '<path d="M0 -14.2 C4.6 -13.6 6.3 -9.4 5.6 -5.4 C5 -2.4 2.4 -1 0 -1 C-2.4 -1 -5 -2.4 -5.6 -5.4 C-6.3 -9.4 -4.6 -13.6 0 -14.2 Z" fill="#FFFFFF"/>'+
     '<g class="m-zu"><path d="M-3.3 -13 C-6.4 -11 -6.6 -6.4 -4.6 -3.4 C-3 -1.9 -.8 -.9 1.5 .9 C1 -2.6 .6 -8 -.3 -12.2 C-1.2 -13.4 -2.4 -13.5 -3.3 -13 Z" fill="#B4BFCB"/><path d="M3.3 -13 C6.4 -11 6.6 -6.4 4.6 -3.4 C3 -1.9 .8 -.9 -1.5 .9 C-1 -2.6 -.6 -8 .3 -12.2 C1.2 -13.4 2.4 -13.5 3.3 -13 Z" fill="#A6B2C0"/>'+
@@ -345,7 +348,7 @@
   function moeweBauen(){
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=document.createElementNS(NS,'g'); host.setAttribute('id','z-moewe'); host.setAttribute('clip-path','url(#panes)');
     host.innerHTML='<g class="m">'+MOEWE+'</g>'; vor.parentNode.insertBefore(host,vor.nextSibling); tint(host,null);
-    var g=host.firstChild, q=function(c){ return g.querySelector(c); }, kopf=q('.m-kopf'), sn=q('.m-schnabel'), au=q('.m-auge'), zu=q('.m-zu'), fl=q('.m-fluegel'), P=['.m-fl','.m-fr','.m-sl','.m-sr'].map(q), blick=0, tV=0, xV=284, yV=71, wx=0, wy=0;
+    var g=host.firstChild, q=function(c){ return g.querySelector(c); }, kopf=q('.m-kopf'), sn=q('.m-schnabel'), au=q('.m-auge'), zu=q('.m-zu'), fl=q('.m-fluegel'), bo=q('.m-boden'), P=['.m-fl','.m-fr','.m-sl','.m-sr'].map(q), blick=0, tV=0, xV=284, yV=71, wx=0, wy=0;
     host.style.display='none';
     function fluegel(a){ /* a -1 unten .. 1 oben */ [-1,1].forEach(function(k,i){ var x=k*15, y=-10-9*a, mx=k*8.5, my=-12.5-6*a;
       P[i].setAttribute('d','M'+k*2+' -13 Q'+mx+' '+(my-1.4).toFixed(2)+' '+x+' '+y.toFixed(2)+' Q'+k*9.5+' '+(my+4.6).toFixed(2)+' '+k*2.4+' -6 Z');
@@ -353,8 +356,8 @@
     return {host:host, weg:function(){ host.remove(); [fl,g].forEach(function(e){ if(e.__wG) e.__wG.parentNode.parentNode.remove(); }); }, stell:function(t,ms,ziel){
       /* ankommen 250-1050 ms, zuschauen, abfliegen in der letzten Sekunde */
       var an=weich((t-250)/800), ab=Math.max(0,(t-(ms-1150))/950), fliegt=an<1||ab>0; host.style.display=t<250||ab>=1?'none':'';
-      var x=222+(1-an)*62-ab*ab*150, y=104.8-(1-an)*34-ab*(2-ab)*58+Math.sin(Math.PI*an)*-3, huepf=an>=1&&ab<=0?Math.max(0,1-(t-1050)/260)*-.9*Math.sin((t-1050)/42):0;
-      zu.style.display=fliegt?'none':''; fl.style.display=fliegt?'':'none'; if(fliegt) fluegel(Math.sin(t/58));
+      var x=222+(1-an)*62-ab*ab*150, y=103-(1-an)*34-ab*(2-ab)*58+Math.sin(Math.PI*an)*-3, huepf=an>=1&&ab<=0?Math.max(0,1-(t-1050)/260)*-.9*Math.sin((t-1050)/42):0;
+      zu.style.display=fliegt?'none':''; bo.style.display=fliegt?'none':''; fl.style.display=fliegt?'':'none'; if(fliegt) fluegel(Math.sin(t/58));
       g.setAttribute('transform','translate('+x.toFixed(2)+' '+(y+huepf).toFixed(2)+') rotate('+(fliegt?(ab>0?-14*Math.min(1,ab*3):-10*(1-an)):0).toFixed(1)+') scale(1.12)');
       blick+=((fliegt?-.9:ziel)-blick)*.14; var h=blick, b=Math.abs(h), k=h<0?-1:1;
       kopf.setAttribute('transform','translate('+(h*.9).toFixed(2)+' 0) rotate('+(h*5).toFixed(1)+' 0 -13) translate(0 0) scale('+k+' 1)'); sn.setAttribute('transform','translate('+(-4.4*(1-b)).toFixed(2)+' 0)'); sn.style.display=b<.12?'none':''; au.setAttribute('transform','translate('+(1.6*(1-Math.min(1,b*1.25))).toFixed(2)+' 0)'); au.style.display=b<.42||t%2300>2210?'none':'';
@@ -406,7 +409,7 @@
     for(i=0;i<N;i++){ var su=0; for(var k2=-9;k2<=9;k2++) su+=roh[(i+k2+N)%N]; WANN.push(WANN[i]+su/19); }
     function simZeit(u){ var z=u*WANN[N], a=0, b=N; while(b-a>1){ var mi=(a+b)>>1; if(WANN[mi]<=z) a=mi; else b=mi; } return (a+(z-WANN[a])/(WANN[a+1]-WANN[a]))/N; }
 
-    var uhrG=q('#wanduhr'), terrG=q('#terrarium'), schrG=q('#sideboard'), hU=q('#uhr-h'), mU=q('#uhr-m'), tA=performance.now(), bildNr=0, letzte=min0;
+    var uhrG=q('#wanduhr'), urkG=q('#urkunde'), terrG=q('#terrarium'), schrG=q('#sideboard'), regG=q('#regal'), logoG=q('#logo-rahmen'), mitL=[].slice.call(svg.querySelectorAll('.z-li')), mitR=[].slice.call(svg.querySelectorAll('.z-re')), lochH=q('.z-hinten-l'), lochN=lochH&&lochH.closest('#z-raum > g').querySelector('.z-loch'), hU=q('#uhr-h'), mU=q('#uhr-m'), tA=performance.now(), bildNr=0, letzte=min0;
     basis=art0;
     raffer={ende:function(){ raffer=null; stage.classList.remove('raffer'); kamera(0,0,true); moewe.weg(); scharf.forEach(function(b){ b.setAttribute('stdDeviation',b.__std); }); SCHIFFE.forEach(function(e){ e.getAnimations&&e.getAnimations().forEach(function(a){ a.playbackRate=1; }); }); if(schein) schein.style.opacity=''; ebenen.forEach(function(e){ e[0].remove(); }); ['z-flugzeug','z-eule'].forEach(function(id){ var e=q('#'+id); if(e) e.style.opacity=''; });
       if(glow) glow.style.opacity=''; so.remove(); if(window.__wisch) window.__wisch(mU,0,0); refresh(); licht.forEach(function(e){ e.style.opacity=''; }); if(fertig) fertig(); }};
@@ -414,9 +417,12 @@
     /* Kamera: faehrt auf Fenster und Uhr zu, Julia gleitet dabei aus dem Bild */
     function kamera(e,v,schluss){
       if(schluss&&hinten.style.transform){ hinten.style.transition='transform .3s ease-out'; setTimeout(function(){ hinten.style.transition=''; },340); }
-      var S=1+.66*e; hinten.style.transformOrigin='0 0'; hinten.style.transform=schluss?'':'translate('+(-81.6*1.66*e).toFixed(2)+'px,'+(-20.5*1.66*e).toFixed(2)+'px) scale('+S.toFixed(4)+')';
-      /* Was naeher steht, zieht schneller vorbei: Uhr, Terrarium und Schrank gleiten rechts aus dem Bild, am Ende ist nur das Fenster da */
-      var r=(37*e).toFixed(2); uhrG.setAttribute('transform','translate('+(308+37*e).toFixed(2)+' 25)'); [terrG,schrG].forEach(function(g){ if(schluss) g.removeAttribute('transform'); else g.setAttribute('transform','translate('+r+' 0)'); });
+      var S=1+.45*e; hinten.style.transformOrigin='0 0'; hinten.style.transform=schluss?'':'translate('+(-50.5*1.45*e).toFixed(2)+'px,'+(-9.4*1.45*e).toFixed(2)+'px) scale('+S.toFixed(4)+')';
+      /* Was naeher steht, zieht schneller vorbei: rechts gleiten Uhr, Urkunde, Terrarium und Schrank gemeinsam hinaus, links Logo und Regal. Am Ende ist nur das ganze Fenster da */
+      var r=54*e, l=-42*e, tr=function(x,y){ return 'translate('+x.toFixed(2)+' '+(y||0)+')'; };
+      uhrG.setAttribute('transform',tr(308+r,25)); urkG.setAttribute('transform',tr(16+r));
+      [terrG,schrG,regG,logoG].forEach(function(g,i){ if(schluss) g.removeAttribute('transform'); else g.setAttribute('transform',tr(i<2?r:l)); });
+      if(!schluss){ mitR.forEach(function(g){ g.setAttribute('transform',tr(r)); }); mitL.forEach(function(g){ g.setAttribute('transform',tr(l)); }); if(lochN){ lochN.setAttribute('d',RAUM+loch(l,r)); lochH.setAttribute('d',HINTEN+loch(l,r)); } }
       if(window.__juliaKamera) window.__juliaKamera(schluss?null:e,v);
     }
     function malen(u,ganz){

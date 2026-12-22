@@ -180,6 +180,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 /* v51: nur Julia selbst ist antippbar, nicht der leere Platz um sie herum */
 .chat .stage .walker svg.jl{pointer-events:none}.chat .stage .walker svg.jl .root *{pointer-events:visiblePainted}
 /* v51: Zaehler fuer die Easter Eggs */
+#pillenPlatz{position:absolute;left:0;top:0;width:390px;height:168px;transform-origin:0 0;pointer-events:none;z-index:3}
 .ei-pille{position:absolute;left:8px;top:131px;z-index:3;display:flex;align-items:center;gap:4px;height:16px;padding:0 8px 0 6px;border-radius:8px;background:rgba(18,32,68,.8);color:#fff;font:600 9px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(14,24,48,.28);opacity:0;transform:translateY(5px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
 .ei-pille i{font-style:normal;color:#F2CF73;font-size:9.5px}.ei-pille.da{opacity:1;transform:none}.ei-pille.voll{background:linear-gradient(180deg,#F6DC97,#D9A94A);color:#2B2006}.ei-pille.voll i{color:#8A5B0B}
 .chat .stage .walker svg.jl .root{cursor:pointer}
@@ -200,9 +201,10 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .stage.raffer[data-tageszeit="nacht"] #terr-lamp path[fill="url(#cone)"]{display:inline;opacity:0!important}
 .stage.raffer #terr-lamp circle,.stage.raffer #rh-grass{transition:fill .7s,stroke .7s}
 #uhr-schein{opacity:0;transition:opacity .5s}.stage[data-tageszeit="nacht"] #uhr-schein{opacity:.55}.stage.raffer{pointer-events:none}.stage.raffer #uhr-schein{transition:none}
-/* v59: weisse Leuchtroehren ueber und unter dem Logo, das Licht atmet leicht (nachts liegt das Neon davor) */
+/* v62: sanfter Lichtschein um Nashorn und Schrift, er atmet leicht (nachts liegt das Neon davor) */
+#bank-dunkel{transition:opacity .6s}.stage[data-tageszeit="morgen"] #bank-dunkel,.stage[data-tageszeit="abend"] #bank-dunkel{opacity:.22}.stage[data-tageszeit="nacht"] #bank-dunkel{opacity:.58}
 #logo-licht{animation:logoLicht 5.5s ease-in-out infinite}
-@keyframes logoLicht{0%,100%{opacity:.82}50%{opacity:1}}
+@keyframes logoLicht{0%,100%{opacity:.6}50%{opacity:1}}
 .stage[data-tageszeit="nacht"]:not(.raffer) #logo-licht{animation:none;display:none}
 @media (prefers-reduced-motion:reduce){#logo-licht{animation:none;opacity:.85}}
 /* v61: Sparmodus fuer schwache Geraete - ohne die teuren Unschaerfen und Dauer-Effekte, alles andere bleibt */
@@ -277,7 +279,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
       <div class="names"><b>Julia</b><span>deine digitale Assistentin</span></div>
       <button class="xb" id="bigBtn" type="button" aria-label="Vergrößern" title="Vergrößern"><svg class="i-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="i-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg></button><button class="x" id="close" type="button" aria-label="Chat schließen">×</button>
     </div>
-    <div class="stage-wrap" id="stageWrap"><div class="stage predark" id="stage"><div class="stage-bg" id="stageBg" aria-hidden="true"></div><div class="bg-rhino" id="bgRhino" aria-hidden="true"></div><div class="walker" id="walker"></div></div></div>
+    <div class="stage-wrap" id="stageWrap"><div class="stage predark" id="stage"><div class="stage-bg" id="stageBg" aria-hidden="true"></div><div class="bg-rhino" id="bgRhino" aria-hidden="true"></div><div class="walker" id="walker"></div></div><div id="pillenPlatz"></div></div>
   </div>
   <div class="msgs" id="msgs" aria-live="polite">
     <p class="sys">Du schreibst mit Julia, einer digitalen Assistentin (KI) – kein Mensch. Demo: Antworten sind Platzhalter, nichts wird gespeichert oder gesendet.</p>
@@ -296,9 +298,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=61"></script>
-<script src="julia-zeit.js?v=61"></script>
-<script src="julia-entdecken.js?v=61"></script>
+<script src="julia.js?v=62"></script>
+<script src="julia-zeit.js?v=62"></script>
+<script src="julia-entdecken.js?v=62"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -595,7 +597,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
       hd.forEach(function(h){ wisch(h,v,0); }); if(u<1) requestAnimationFrame(f); })();
   }
   function stageAway(on, cb){
-    vornSofort(); if(on&&window.JuliaZeit) window.JuliaZeit.stopp();
+    vornSofort(); if(on&&window.JuliaZeit) window.JuliaZeit.stopp(); if(on) window.__nah(false,280);
     var was=stage.classList.contains('away');
     stAnims.forEach(function(a){try{a.cancel()}catch(e){}}); stAnims=[];
     if(on) stage.classList.add('away'); else stage.classList.remove('away');
@@ -1201,7 +1203,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   /* v27: Licht erst an, wenn das Mini-Nashorn (Lauf + Liegen) fertig dekodiert ist - kein Aufploppen (max. 1,5 s warten) */
   function rhReady(cb){ var done=false; function go(){ if(!done){ done=true; cb(); } } setTimeout(go,1500);
-    Promise.all(['nashorn_D_lauf_16f.webp?v=61','nashorn_D_hinlegen.webp?v=61'].map(window.__bild)).then(go); }
+    Promise.all(['nashorn_D_lauf_16f.webp?v=62','nashorn_D_hinlegen.webp?v=62'].map(window.__bild)).then(go); }
   /* v42: Begruessung beim ersten Oeffnen - fehlte bisher im normalen Ablauf mit Rollo und Licht */
   var GREETING='Moin, ich bin Julia. Wobei kann ich helfen?';
   function greet(){
@@ -1287,8 +1289,15 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   /* v23: Gross-Ansicht (Desktop) - Chat flüssig breiter/höher, Bühne skaliert scharf per CSS-zoom */
   var bigBtn=$('bigBtn'), bigRaf=0, BASE_W=420;
   var stageWrap=$('stageWrap'), stScale=1;
-  function fitStage(){ var w=stageWrap.clientWidth||390, s=w/390; stScale=s; stage.style.transform='scale('+s.toFixed(5)+')'; stageWrap.style.height=(stage.offsetHeight*s).toFixed(2)+'px'; }
+  function fitStage(){ var w=stageWrap.clientWidth||390, s=w/390; stScale=s; stage.style.transform=nahAn?'translate('+(-390*s*.72*(NAH-1)).toFixed(2)+'px,'+(-168*s*.3*(NAH-1)).toFixed(2)+'px) scale('+(s*NAH).toFixed(5)+')':'scale('+s.toFixed(5)+')'; $('pillenPlatz').style.transform='scale('+s.toFixed(5)+')'; stageWrap.style.height=(stage.offsetHeight*s).toFixed(2)+'px'; }
   window.__fitStage=fitStage;
+  /* v62: Kamera geht beim Schlepper sanft ein Stueck naeher heran. Nur eine Verschiebung der ganzen Buehne, das kostet fast nichts */
+  var nahAn=false, NAH=1.2, nahT=null;
+  window.__nah=function(an,ms){
+    if(an&&(reduce||schauStoert())||an===nahAn) return;
+    nahAn=an; clearTimeout(nahT); stage.style.transition='transform '+(ms||1700)+'ms cubic-bezier(.45,.05,.25,1)'; fitStage();
+    nahT=setTimeout(function(){ stage.style.transition=''; },(ms||1700)+60);
+  };
   if(reduce||DEMO_V20||DEMO_V21) stage.classList.remove('predark');
   if(window.ResizeObserver){ new ResizeObserver(fitStage).observe(stageWrap); new ResizeObserver(fitStage).observe(stage); }
   fitStage();
@@ -1514,7 +1523,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   var kameraAn=false, kameraX=0;
   function schauStoert(){ return !isOpen||where!=='stage'||dozing||coffeeRun||sSvg.dataset.pose!=='idle'||!!sSvg.dataset.gesture||!!sSvg.dataset.lookGull||!!input.value.trim(); }
   /* Sobald Julia etwas anderes tun soll (Antwort, Winken, Tippen), steht sie sofort wieder nach vorn */
-  new MutationObserver(function(){ if(seite!=='vorn'&&schauStoert()) vornSofort(); if(kameraAn&&schauStoert()) window.JuliaZeit.stopp(); }).observe(sSvg,{attributes:true,attributeFilter:['data-pose','data-gesture','data-look-gull']});
+  new MutationObserver(function(){ if(seite!=='vorn'&&schauStoert()) vornSofort(); if(kameraAn&&schauStoert()) window.JuliaZeit.stopp(); if(nahAn&&schauStoert()) window.__nah(false,500); }).observe(sSvg,{attributes:true,attributeFilter:['data-pose','data-gesture','data-look-gull']});
   window.__schau=function(sx,freude){
     var now=performance.now(); if(now-schauT<110) return; schauT=now; schauHold=true;
     if(!anim) schauGeht=false;
@@ -1654,9 +1663,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=61').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=61"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=62').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=62"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ window.__bildAn(e,u+'?v=61'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ window.__bildAn(e,u+'?v=62'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
@@ -2019,7 +2028,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    if(!ohr){
     var pre=new Image();
     ohr=document.createElementNS('http://www.w3.org/2000/svg','image'); ohr.setAttribute('id','rh-ohr'); ohr.setAttribute('width',2400); ohr.setAttribute('height',79); ohr.style.display='none'; lie.parentNode.appendChild(ohr);
-    pre.onload=function(){ ohr.setAttribute('href',pre.src); ohrOk=true; }; window.__bild('nashorn_D_ohr.webp?v=61').then(function(u){ pre.src=u; });
+    pre.onload=function(){ ohr.setAttribute('href',pre.src); ohrOk=true; }; window.__bild('nashorn_D_ohr.webp?v=62').then(function(u){ pre.src=u; });
    }
    ohrWill=true;
   };
@@ -2032,7 +2041,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var NS='http://www.w3.org/2000/svg', pre=new Image();
     atem=document.createElementNS(NS,'image'); atem.setAttribute('id','rh-atem'); atem.setAttribute('width',120*17); atem.setAttribute('height',79); atem.style.display='none'; lie.parentNode.appendChild(atem);
     hauch=document.createElementNS(NS,'g'); hauch.setAttribute('id','rh-hauch'); hauch.setAttribute('opacity','0'); hauch.innerHTML='<ellipse rx="1.9" ry="1.1" fill="#DCE6F5"/><ellipse cx="1.6" cy="-.6" rx="1.2" ry=".8" fill="#EEF4FC"/>'; g.parentNode.appendChild(hauch);
-    pre.onload=function(){ atem.setAttribute('href',pre.src); atemOk=true; }; window.__bild('nashorn_D_atem.webp?v=61').then(function(u){ pre.src=u; });
+    pre.onload=function(){ atem.setAttribute('href',pre.src); atemOk=true; }; window.__bild('nashorn_D_atem.webp?v=62').then(function(u){ pre.src=u; });
    }
    if(!atemOk) return;
    atemT+=dt;

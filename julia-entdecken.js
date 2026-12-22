@@ -19,7 +19,7 @@
     if(!stage||gefunden[name]) return;
     gefunden[name]=1;
     var n=ALLE.filter(function(k){ return gefunden[k]; }).length, voll=n===ALLE.length;
-    if(!pille){ pille=document.createElement('div'); pille.className='ei-pille'; pille.setAttribute('role','status'); stage.appendChild(pille); }
+    if(!pille){ pille=document.createElement('div'); pille.className='ei-pille'; pille.setAttribute('role','status'); ($('pillenPlatz')||document.getElementById('pillenPlatz')||stage).appendChild(pille); }
     clearTimeout(pilleT);
     pilleT=setTimeout(function(){
       pille.innerHTML='<i aria-hidden="true">★</i>'+(voll?'Alle 7 entdeckt!':n+' von '+ALLE.length+' entdeckt');
@@ -85,16 +85,17 @@
     host.innerHTML='<g class="w"></g><g class="k"><ellipse cx="20" cy="6.6" rx="24" ry="1.1" fill="#FFFFFF" opacity=".45"/><g class="f">'+MATROSE+SCHLEPPER+'</g><g class="b" fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity="0"><path d="M21.4 -14.6 Q19.9 -12.6 21.4 -10.6 M30 -14.6 Q31.5 -12.6 30 -10.6 M32 -16 Q34.4 -12.6 32 -9.2"/></g></g><g class="d"></g>';
     var s=schlepper={x:277,y:92.6,ruck:0,tutet:false,wasser:host.querySelector('.w'),dampf:host.querySelector('.d'),schall:host.querySelector('.b')}, k=host.querySelector('.k'), arm=host.querySelector('.arm'), ziel=211; /* Julia geht nach links, das Schiff haelt rechts neben ihr */
     if(window.JuliaZeit) window.JuliaZeit.faerben(host.querySelector('.f'));
-    var AN=2600+(277-ziel)*11, HALT=8200, AB=1800+(ziel-20)*22, hup=false, spritz=false, zurueck=false;
+    var AN=2600+(277-ziel)*11, HALT=8200, AB=1800+(ziel-20)*22, hup=false, spritz=false, zurueck=false, heran=false;
     if(window.__evtMark) window.__evtMark(AN+HALT+AB);
     lauf(AN+HALT+AB,function(t){
       if(t<AN) s.x=277-(277-ziel)*(1-Math.pow(1-t/AN,2)); else if(t<AN+HALT) s.x=ziel; else s.x=ziel-(ziel-20)*Math.pow((t-AN-HALT)/AB,1.7);
       var y=s.y+Math.sin(t/520)*.4+s.ruck;
       k.setAttribute('transform','translate('+s.x.toFixed(2)+' '+y.toFixed(2)+') rotate('+(Math.sin(t/700)*.6).toFixed(2)+' 20 4) scale('+GROSS+')');
       arm.setAttribute('transform','rotate('+(t>AN-1400?12+26*Math.sin(t/135):150).toFixed(1)+' 1.1 -5)');
+      if(!heran&&t>450){ heran=true; if(window.__nah) window.__nah(true); }
       if(!hup&&t>AN-900){ hup=true; tuten(); }
       if(!spritz&&t>AN+1900){ spritz=true; fontaene(s); }
-      if(t>AN+HALT+500){ if(!zurueck){ zurueck=true; if(window.__schauEnde) window.__schauEnde(); } }
+      if(t>AN+HALT+500){ if(!zurueck){ zurueck=true; if(window.__nah) window.__nah(false); if(window.__schauEnde) window.__schauEnde(); } }
       else if(window.__schau) window.__schau((s.x+28)*(stage.clientWidth/390),t>AN+1900&&t<AN+7100);
     },function(){ host.remove(); if(schlepper===s) schlepper=null; });
   }
@@ -158,7 +159,7 @@
   /* ----- Wanduhr: ein ganzer Tag laeuft im Zeitraffer durch, danach steht alles wieder richtig ----- */
   var uhrAn=false, TAG_MS=6400;
   function uhr(){
-    if(uhrAn||!window.JuliaZeit) return false;
+    if(uhrAn||!window.JuliaZeit) return false; if(window.__nah) window.__nah(false,700);
     if(!window.JuliaZeit.zeitraffer(TAG_MS,function(){ uhrAn=false; })) return false;
     uhrAn=true; if(window.__evtMark) window.__evtMark(TAG_MS);
     return true;
@@ -216,10 +217,10 @@
     var g=$('logo-glanz'), r=$('logo-streif'); if(!g||!r) return;
     setTimeout(function(){
       if(!nacht()&&document.body.classList.contains('chat-open')&&!document.hidden){
-        g.style.display=''; lauf(1500,function(t){ r.setAttribute('x',(-14+112*weich(t/1500)).toFixed(2)); },function(){ g.style.display='none'; });
+        g.style.display=''; lauf(1900,function(t){ r.setAttribute('x',(-14+112*weich(t/1900)).toFixed(2)); },function(){ g.style.display='none'; });
       }
       logoGlanz();
-    },14000+Math.random()*12000);
+    },8000+Math.random()*5000);
   }
   function flaeche(id,x,y,w,h,vor){ var r=el('rect',{id:id,x:x,y:y,width:w,height:h,fill:'transparent',style:'cursor:pointer;pointer-events:all'}); if(vor) vor.parentNode.insertBefore(r,vor); else svg.appendChild(r); return r; }
   window.JuliaEntdecken={abdruck:abdruck,
