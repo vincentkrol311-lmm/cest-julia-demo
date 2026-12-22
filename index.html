@@ -131,6 +131,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .inrow{flex:0 0 auto;display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fff}
 .inrow textarea{flex:1;resize:none;border:1px solid #CBD6E6;border-radius:16px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.35;max-height:130px;min-height:42px;height:42px;outline:none;transition:height .12s}
 .inrow textarea:focus{border-color:var(--blue)}
+.inrow textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#06223a;font-size:20px;cursor:pointer;display:grid;place-items:center}
 .send:disabled{background:#cfd8e6;color:#8a96ad;cursor:default}
 .foot{font-size:10.5px;color:#7a8497;text-align:center;padding:0 10px 8px;background:#fff;position:relative;z-index:5}
@@ -144,7 +145,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 .ghost-msg.show{display:block}
 #caretMirror{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:pre-wrap;word-wrap:break-word;overflow:hidden}
 @media (max-width:820px){.hero .in{grid-template-columns:1fr}.cats,.grid{grid-template-columns:repeat(2,1fr)}.strip{grid-template-columns:1fr}.hero h1{font-size:30px}.tools{display:none}nav.main{gap:14px}.bar{gap:16px;flex-wrap:wrap}}
-@media (max-width:699px){
+@media (max-width:699px),(max-height:520px) and (max-width:960px){
  .xb{display:none!important}.xb+.x{margin-left:auto} /* v43: X rechts, auch ohne Vergroessern-Knopf */
  html,body{overflow-x:hidden}
  .chat{overflow-x:hidden;max-width:100vw}
@@ -156,6 +157,16 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
  .chat.kb .stage{height:104px}
  .chat.kb .foot{display:none}
  .inrow textarea{font-size:16px}
+}
+/* v93: Handy im Querformat - Buehne links, Chat rechts, sonst passt das Eingabefeld nicht mehr auf den Bildschirm */
+@media (min-width:560px) and (max-width:960px) and (max-height:520px) and (orientation:landscape){
+ .chat{display:grid;grid-template-columns:58% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);background:#fff}
+ .chat .chead{grid-column:1;grid-row:1/-1;position:static;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ .chat .msgs{grid-column:2;grid-row:1;margin-top:0;border-radius:0;padding-right:52px}
+ .chat .chips{grid-column:2;grid-row:2}.chat .inrow{grid-column:2;grid-row:3}.chat .foot{grid-column:2;grid-row:4}
+ .chat .stage-wrap{margin:auto 0}
+ .chat .x{position:absolute;top:4px;right:calc(4px + env(safe-area-inset-right));z-index:8;color:var(--navy)}
+ .chat.kb .stage{height:168px}
 }
 @media (prefers-reduced-motion:reduce){
  .chat,.chat.open,.walker>.jpw>svg,.teaser,.jl-launcher,.m,.inrow textarea,.chips,.walker,.peeker,.ghost-msg,.bg-rhino{transition:none!important;animation:none!important}
@@ -640,7 +651,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     peeker.style.width=PEEK_W+'px'; peeker.style.height=PEEK_H+'px';
     /* Namensschild endet etwa bei SVG-y 274; darunter noch ein wenig Bluse sichtbar halten. */
     var badgeBottom=(271+45)/375*PEEK_H;
-    var x=4-PEEK_PAD, y=(ir.top-cr.top)-badgeBottom-16;
+    var x=4-PEEK_PAD+$('form').getBoundingClientRect().left-cr.left, y=(ir.top-cr.top)-badgeBottom-16;
     return {x:x,y:y,w:PEEK_W,h:PEEK_H};
   }
   function stageXY(){
@@ -984,7 +995,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   var teaser=$('teaser');
   function showTeaser(){ if(!isOpen) teaser.classList.add('show') }
   /* ----- Mobile / iOS Safari: sichtbarer Bereich (visualViewport) statt 100vh ----- */
-  var mqMobile=matchMedia('(max-width:699px)'), vv=window.visualViewport, lockY=0, progFocus=false, userCompact=false;
+  var mqMobile=matchMedia('(max-width:699px),(max-height:520px) and (max-width:960px)'), vv=window.visualViewport, lockY=0, progFocus=false, userCompact=false;
   function isMobile(){ return mqMobile.matches; }
   function lockBody(on){
     var b=document.body;
@@ -999,7 +1010,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     chat.style.top=Math.round(vv.offsetTop)+'px';
     chat.style.height=Math.round(vv.height)+'px';
     chat.style.bottom='auto';
-    chat.classList.toggle('kb', kbH>100 || vv.height<600);
+    chat.classList.toggle('kb', kbH>100 || vv.height<440);
     place();
     if(where==='peek'){ lookAtText(); var p=peekXY(); peeker.style.transform='translate('+p.x+'px,'+p.y+'px)'; peeker.style.opacity='1'; }
     msgs.scrollTop=msgs.scrollHeight;
@@ -1330,7 +1341,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var r=chat.getBoundingClientRect(), w0=r.width, h0=r.height;
     chat.classList.toggle('big',on);
     bigBtn.setAttribute('aria-label',on?'Verkleinern':'Vergrößern'); bigBtn.title=on?'Verkleinern':'Vergrößern';
-    var w1=on?Math.min(760,innerWidth-32):BASE_W, h1=on?Math.min(840,innerHeight-110,Math.round(innerHeight*0.88)):Math.min(660,innerHeight-120);
+    var h1=on?Math.min(840,innerHeight-110,Math.round(innerHeight*0.88)):Math.min(660,innerHeight-120);
+    /* v93: auf niedrigen Bildschirmen schmaler, damit unter der Buehne genug Platz fuer den Chat bleibt */
+    var w1=on?Math.min(760,innerWidth-32,Math.max(BASE_W,Math.round((h1-284)*390/168))):BASE_W;
     chat.style.right=(on && innerWidth-w1<48)?Math.max(8,Math.floor((innerWidth-w1)/2))+'px':'';
     if(instant){ chat.style.width=on?w1+'px':''; chat.style.height=on?h1+'px':''; fitStage(); place(); return; }
     var t0=performance.now(), D=340;
@@ -1341,6 +1354,8 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__setBig=setBig;
   bigBtn.addEventListener('click',function(ev){ ev.stopPropagation(); var next=!chat.classList.contains('big'); userCompact=!next; setBig(next); });
   mqMobile.addEventListener&&mqMobile.addEventListener('change',function(e){ if(e.matches&&chat.classList.contains('big')) setBig(false,true); });
+  /* v93: Fenster verkleinert oder Tablet gedreht, waehrend der Chat offen ist: Groesse neu berechnen */
+  window.addEventListener('resize',function(){ if(!isOpen) return; if(chat.classList.contains('big')) setBig(true,true); else if(!isMobile()&&!userCompact) setBig(true,true); msgs.scrollTop=msgs.scrollHeight; });
   /* v23: Auto-Pause - bei verstecktem Tab oder geschlossenem Chat laufen keine Bühnen-Animationen */
   var pausedAn=[];
   function stagePauseSync(){
