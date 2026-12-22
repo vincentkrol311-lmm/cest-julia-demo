@@ -210,7 +210,14 @@
     if(!r){ r=document.createElementNS(NS,'g'); r.setAttribute('id','z-raum'); r.setAttribute('pointer-events','none'); terr.parentNode.insertBefore(r,terr); }
     r.innerHTML=M?'<defs><clipPath id="zLampe"><rect x="90" y="-10" width="190" height="26"/></clipPath><radialGradient id="zRaum" cx="185" cy="8" r="235" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="'+M.room+'" stop-opacity="0"/><stop offset=".45" stop-color="'+M.room+'" stop-opacity="'+M.roomMid+'"/><stop offset="1" stop-color="'+M.room+'" stop-opacity="'+M.roomEnd+'"/></radialGradient></defs>'+
       '<path fill-rule="evenodd" fill="url(#zRaum)" d="M0 0 H390 V168 H0 Z M96 18 V108 H184 V18 Z M188 18 V108 H274 V18 Z'+(mood==='nacht'?' M332 9 V49 H372 V9 Z M6 8 V33 H80 V8 Z':'')+'"/>'+(mood==='nacht'?nachtlicht():''):'';
-    bilder(mood==='nacht');
+    bilder(mood==='nacht'); neonRein(r);
+  }
+  /* Das Neon-Logo gibt es nur einmal und wird weitergereicht, statt es bei jedem Malen neu zu laden */
+  var neon=null;
+  function neonRein(e){
+    var p=e.querySelector('.z-neon'); if(!p) return;
+    if(!neon){ neon=document.createElementNS(NS,'image'); neon.setAttribute('x','7.95'); neon.setAttribute('y','10.49'); neon.setAttribute('width','70.1'); neon.setAttribute('height','20.42'); window.__bildAn(neon,'cest_logo_neon.webp?v=61'); }
+    p.appendChild(neon);
   }
 
   /* ----- Nachtlicht: links indirektes Licht hinter dem Logo, rechts eine Museumslampe ueber der Urkunde ----- */
@@ -224,7 +231,7 @@
       '<g clip-path="url(#zHinten)"><rect filter="url(#zNah)" x="9" y="35" width="72" height="5.5" fill="#1B2A4A" opacity=".3"/>'+
       '<g fill="none" stroke-linecap="round"><path filter="url(#zLed3)" d="'+LED+'" stroke="#FFC878" stroke-width="6" opacity=".42"/><path filter="url(#zLed2)" d="'+LED+'" stroke="#FFD898" stroke-width="2.4" opacity=".8"/><path filter="url(#zLed1)" d="'+LED+'" stroke="#FFF6DF" stroke-width="1.1"/></g>'+
       '<path filter="url(#zNah)" d="M344 5 H360 L379 56 H325 Z" fill="url(#zKegel)"/><rect filter="url(#zNah)" x="333" y="46" width="38" height="7" fill="#1B2A4A" opacity=".34"/></g>'+
-      '<rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="7.8" y="9.8" width="70.4" height="21.4" fill="url(#zTafel)"/><image href="cest_logo_neon.webp?v=52" x="7.95" y="10.49" width="70.1" height="20.42"/><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
+      '<rect x="6" y="8" width="74" height="25" fill="#2A3764" opacity=".13"/><rect x="7.8" y="9.8" width="70.4" height="21.4" fill="url(#zTafel)"/><g class="z-neon"></g><rect x="332" y="9" width="40" height="40" fill="url(#zBild)"/><rect x="332" y="9" width="40" height="24" fill="url(#zSpot)"/>';
   }
   /* Rahmen mit Tiefe: Licht von oben, Schatten unten und innen; dazu die Lampe ueber der Urkunde (tags aus) */
   function rahmen(x,y,w,h,b){
@@ -322,7 +329,7 @@
 
   /* ----- Zeitraffer: ein ganzer Hamburger Tag in wenigen Sekunden, mit echtem Sonnenstand -----
      Die vier Stimmungen werden einmal gemalt, uebereinander gelegt und dann stufenlos gemischt. Am Ende malt paint() wieder den echten Zustand. */
-  var raffer=null;
+  var raffer=null, basis=null;
   function weich(u){ return u<=0?0:u>=1?1:u*u*(3-2*u); }
   function anteile(d){
     var s=sun(d), n=weich((-3-s.alt)/8), t=weich((s.alt-1)/6), rest=1-n-t;
@@ -338,29 +345,31 @@
   function moeweBauen(){
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=document.createElementNS(NS,'g'); host.setAttribute('id','z-moewe'); host.setAttribute('clip-path','url(#panes)');
     host.innerHTML='<g class="m">'+MOEWE+'</g>'; vor.parentNode.insertBefore(host,vor.nextSibling); tint(host,null);
-    var g=host.firstChild, q=function(c){ return g.querySelector(c); }, kopf=q('.m-kopf'), sn=q('.m-schnabel'), au=q('.m-auge'), zu=q('.m-zu'), fl=q('.m-fluegel'), P=['.m-fl','.m-fr','.m-sl','.m-sr'].map(q), blick=0;
+    var g=host.firstChild, q=function(c){ return g.querySelector(c); }, kopf=q('.m-kopf'), sn=q('.m-schnabel'), au=q('.m-auge'), zu=q('.m-zu'), fl=q('.m-fluegel'), P=['.m-fl','.m-fr','.m-sl','.m-sr'].map(q), blick=0, tV=0, xV=284, yV=71, wx=0, wy=0;
     host.style.display='none';
     function fluegel(a){ /* a -1 unten .. 1 oben */ [-1,1].forEach(function(k,i){ var x=k*15, y=-10-9*a, mx=k*8.5, my=-12.5-6*a;
       P[i].setAttribute('d','M'+k*2+' -13 Q'+mx+' '+(my-1.4).toFixed(2)+' '+x+' '+y.toFixed(2)+' Q'+k*9.5+' '+(my+4.6).toFixed(2)+' '+k*2.4+' -6 Z');
       P[i+2].setAttribute('d','M'+x+' '+y.toFixed(2)+' Q'+k*13+' '+(y+.2*(my-y)-.7).toFixed(2)+' '+k*11.6+' '+(y+.42*(my-y)-.3).toFixed(2)+' L'+k*11.4+' '+(y+.42*(my-y)+2.6).toFixed(2)+' Z'); }); }
-    return {host:host, weg:function(){ host.remove(); }, stell:function(t,ms,ziel){
+    return {host:host, weg:function(){ host.remove(); [fl,g].forEach(function(e){ if(e.__wG) e.__wG.parentNode.parentNode.remove(); }); }, stell:function(t,ms,ziel){
       /* ankommen 250-1050 ms, zuschauen, abfliegen in der letzten Sekunde */
       var an=weich((t-250)/800), ab=Math.max(0,(t-(ms-1150))/950), fliegt=an<1||ab>0; host.style.display=t<250||ab>=1?'none':'';
-      var x=222+(1-an)*62-ab*ab*150, y=105.4-(1-an)*34-ab*(2-ab)*58+Math.sin(Math.PI*an)*-3, huepf=an>=1&&ab<=0?Math.max(0,1-(t-1050)/260)*-.9*Math.sin((t-1050)/42):0;
+      var x=222+(1-an)*62-ab*ab*150, y=104.8-(1-an)*34-ab*(2-ab)*58+Math.sin(Math.PI*an)*-3, huepf=an>=1&&ab<=0?Math.max(0,1-(t-1050)/260)*-.9*Math.sin((t-1050)/42):0;
       zu.style.display=fliegt?'none':''; fl.style.display=fliegt?'':'none'; if(fliegt) fluegel(Math.sin(t/58));
       g.setAttribute('transform','translate('+x.toFixed(2)+' '+(y+huepf).toFixed(2)+') rotate('+(fliegt?(ab>0?-14*Math.min(1,ab*3):-10*(1-an)):0).toFixed(1)+') scale(1.12)');
       blick+=((fliegt?-.9:ziel)-blick)*.14; var h=blick, b=Math.abs(h), k=h<0?-1:1;
       kopf.setAttribute('transform','translate('+(h*.9).toFixed(2)+' 0) rotate('+(h*5).toFixed(1)+' 0 -13) translate(0 0) scale('+k+' 1)'); sn.setAttribute('transform','translate('+(-4.4*(1-b)).toFixed(2)+' 0)'); sn.style.display=b<.12?'none':''; au.setAttribute('transform','translate('+(1.6*(1-Math.min(1,b*1.25))).toFixed(2)+' 0)'); au.style.display=b<.42||t%2300>2210?'none':'';
-      if(window.__wisch) window.__wisch(fl,0,fliegt?.45:0,[-22,-34,44,40]);
+      var dt=Math.max(8,t-tV), vx=Math.abs(x-xV)/dt*16.7, vy=Math.abs(y-yV)/dt*16.7; tV=t; xV=x; yV=y; wx+=((fliegt?Math.min(ab>0?2:1.3,vx*.6):0)-wx)*.35; wy+=((fliegt?Math.min(ab>0?1:.7,vy*.6):0)-wy)*.35;
+      if(window.__wisch){ window.__wisch(fl,0,fliegt?.6:0,[-22,-34,44,40]); window.__wisch(g,wx,wy,[-30,-42,60,56]); }
     }};
   }
   /* Der Zeitraffer zeigt einen typischen Tag (20. Maerz: hell etwa von 6:30 bis 18:30), damit Uhrzeit und Licht fuer jeden zusammenpassen */
   function typisch(min){ return new Date(Date.UTC(2027,2,20,0,Math.round(min)-60)); }
   function zeitraffer(ms,fertig){
     if(!svg||raffer) return false;
+    basis=null;
     var stage=document.getElementById('stage'), START=now(), art0=moodAt(START), A=['tag','morgen','abend','nacht'], EB=['z-himmel','z-lichter','z-terrarium','z-raum','z-rahmen'], bild={}, ebenen=[], q=function(x){ return svg.querySelector(x); };
     var glow=q('#tube-glow'), spalt=q('rect[x="92"][y="14"]'), him=q('#sky'), tagSky, i;
-    A.forEach(function(m){ paint(sample(m)); bild[m]=EB.map(function(id){ return q('#'+id).innerHTML; }); });
+    A.forEach(function(m){ paint(sample(m)); bild[m]=EB.map(function(id){ return q('#'+id).innerHTML.replace(/(<g class="z-neon">).*?<\/g>/,'$1</g>'); }); });
     tagSky=[].map.call((function(){ var e=document.createElementNS(NS,'g'); e.innerHTML=him.__day; return e.querySelectorAll('stop'); })(),function(e){ return [+e.getAttribute('offset'),e.getAttribute('stop-color')]; });
     /* gleiche Namen in den vier Bildern auseinanderhalten */
     function eigen(h,m){ var ids={}; h.replace(/ id="([\w-]+)"/g,function(a,b){ if(b!=='zLampe') ids[b]=1; }); Object.keys(ids).forEach(function(b){ h=h.split('id="'+b+'"').join('id="'+b+'-'+m+'"').split('url(#'+b+')').join('url(#'+b+'-'+m+')'); }); return h; }
@@ -368,7 +377,7 @@
       var g=q('#'+id); g.innerHTML='';
       A.forEach(function(m){
         var h=bild[m][k]; if(!h||(k===0&&m!=='nacht')||(k===4&&(m==='morgen'||m==='abend'))) return;
-        var e=document.createElementNS(NS,'g'); e.innerHTML=eigen(h,m); g.appendChild(e); if(k===2&&art0!=='nacht'){ var sch=e.querySelector('.z-schimmer'); if(sch) sch.remove(); } /* das Nashorn legt sich in der kurzen Nacht nicht hin */ ebenen.push([e,m,k===4&&m==='tag',-1]);
+        var e=document.createElementNS(NS,'g'); e.innerHTML=eigen(h,m); neonRein(e); g.appendChild(e); if(k===2&&art0!=='nacht'){ var sch=e.querySelector('.z-schimmer'); if(sch) sch.remove(); } /* das Nashorn legt sich in der kurzen Nacht nicht hin */ ebenen.push([e,m,k===4&&m==='tag',-1]);
       });
     });
     /* Sonne: zieht einmal durchs Fenster, hinter der Stadt */
@@ -397,14 +406,17 @@
     for(i=0;i<N;i++){ var su=0; for(var k2=-9;k2<=9;k2++) su+=roh[(i+k2+N)%N]; WANN.push(WANN[i]+su/19); }
     function simZeit(u){ var z=u*WANN[N], a=0, b=N; while(b-a>1){ var mi=(a+b)>>1; if(WANN[mi]<=z) a=mi; else b=mi; } return (a+(z-WANN[a])/(WANN[a+1]-WANN[a]))/N; }
 
-    var hU=q('#uhr-h'), mU=q('#uhr-m'), tA=performance.now(), bildNr=0, letzte=min0;
+    var uhrG=q('#wanduhr'), terrG=q('#terrarium'), schrG=q('#sideboard'), hU=q('#uhr-h'), mU=q('#uhr-m'), tA=performance.now(), bildNr=0, letzte=min0;
+    basis=art0;
     raffer={ende:function(){ raffer=null; stage.classList.remove('raffer'); kamera(0,0,true); moewe.weg(); scharf.forEach(function(b){ b.setAttribute('stdDeviation',b.__std); }); SCHIFFE.forEach(function(e){ e.getAnimations&&e.getAnimations().forEach(function(a){ a.playbackRate=1; }); }); if(schein) schein.style.opacity=''; ebenen.forEach(function(e){ e[0].remove(); }); ['z-flugzeug','z-eule'].forEach(function(id){ var e=q('#'+id); if(e) e.style.opacity=''; });
       if(glow) glow.style.opacity=''; so.remove(); if(window.__wisch) window.__wisch(mU,0,0); refresh(); licht.forEach(function(e){ e.style.opacity=''; }); if(fertig) fertig(); }};
     stage.classList.add('raffer');
     /* Kamera: faehrt auf Fenster und Uhr zu, Julia gleitet dabei aus dem Bild */
     function kamera(e,v,schluss){
       if(schluss&&hinten.style.transform){ hinten.style.transition='transform .3s ease-out'; setTimeout(function(){ hinten.style.transition=''; },340); }
-      var S=1+.6*e; hinten.style.transformOrigin='0 0'; hinten.style.transform=schluss?'':'translate('+(-91*1.6*e).toFixed(2)+'px,'+(-10*1.6*e).toFixed(2)+'px) scale('+S.toFixed(4)+')';
+      var S=1+.66*e; hinten.style.transformOrigin='0 0'; hinten.style.transform=schluss?'':'translate('+(-81.6*1.66*e).toFixed(2)+'px,'+(-20.5*1.66*e).toFixed(2)+'px) scale('+S.toFixed(4)+')';
+      /* Was naeher steht, zieht schneller vorbei: Uhr, Terrarium und Schrank gleiten rechts aus dem Bild, am Ende ist nur das Fenster da */
+      var r=(37*e).toFixed(2); uhrG.setAttribute('transform','translate('+(308+37*e).toFixed(2)+' 25)'); [terrG,schrG].forEach(function(g){ if(schluss) g.removeAttribute('transform'); else g.setAttribute('transform','translate('+r+' 0)'); });
       if(window.__juliaKamera) window.__juliaKamera(schluss?null:e,v);
     }
     function malen(u,ganz){
@@ -420,7 +432,7 @@
       sternDreh(hm/92*4*r1);
       ['z-flugzeug','z-eule'].forEach(function(id){ var e=q('#'+id); if(e) e.style.opacity=n.toFixed(2); });
       if(glow){ var auf=W[0]>.5; if(auf) glow.removeAttribute('clip-path'); else glow.setAttribute('clip-path','url(#zLampe)'); glow.style.opacity=Math.min(1,Math.abs(2*W[0]-1)*1.4).toFixed(2); }
-      if(bildNr++%2===0||u>=1){ /* Farben reichen mit halber Bildrate */
+      if(bildNr++%(window.__spar?4:2)===0||u>=1){ /* Farben reichen mit halber Bildrate */
         hs.forEach(function(e,j){ e.setAttribute('stop-color',misch(himmel[j],W)); }); glas.forEach(function(e,j){ e.setAttribute('stop-color',misch(glasF[j],W)); });
         F.forEach(function(f){ var v=misch(f[2],W); if(v!==f[3]){ f[3]=v; f[0].setAttribute(f[1],v); } });
         if(spalt) spalt.setAttribute('fill',misch([[243,246,250],[243,246,250],[243,246,250],[195,205,219]],W));
@@ -437,7 +449,7 @@
       var rein=weich(t/950), raus=weich((t-(ms-950))/950), e=rein-raus, v=Math.sin(Math.PI*(t<950?t/950:t>ms-950?(t-ms+950)/950:0));
       kamera(e,v); malen(Math.max(0,Math.min(1,(t-250)/(ms-600))));
       /* Scharfstellen: je naeher die Kamera, desto klarer der Hafen */
-      if(Math.abs(e-schaerfe)>.03||e===1&&schaerfe!==1){ schaerfe=e; scharf.forEach(function(b){ b.setAttribute('stdDeviation',(b.__std*(1-.72*e)).toFixed(2)); }); }
+      if(!window.__spar&&(Math.abs(e-schaerfe)>.03||e===1&&schaerfe!==1)){ schaerfe=e; scharf.forEach(function(b){ b.setAttribute('stdDeviation',(b.__std*(1-.72*e)).toFixed(2)); }); }
       moewe.stell(t,ms,blickX);
       if(schein) schein.style.opacity=Math.max(e,W0()).toFixed(2);
       if(t-schiffT>90){ schiffT=t; var tempo=1+8*Math.min(1,e*1.2); SCHIFFE.forEach(function(x){ x.getAnimations&&x.getAnimations().forEach(function(a){ a.playbackRate=tempo; }); }); }
@@ -457,7 +469,7 @@
     close:function(){ if(raffer) raffer.ende(); clearInterval(tickT); nightStop(); },
     /* nur zum Testen: 'nacht' | 'morgen' | 'tag' | 'abend' | null (Echtzeit) */
     test:function(m){ forced=MOODS[m]||m==='tag'?m:null; refresh(); },
-    faerben:function(e){ tint(e,MOODS[moodAt(now())]||null,true); }, zeiger:function(){ hands(now()); }, zeitraffer:zeitraffer, stopp:function(){ if(raffer) raffer.ende(); }, laeuft:function(){ return !!raffer; },
+    faerben:function(e){ tint(e,MOODS[moodAt(now())]||null,true); }, zeiger:function(){ hands(now()); }, zeitraffer:zeitraffer, stopp:function(){ if(raffer) raffer.ende(); }, laeuft:function(){ return !!raffer; }, basis:function(){ return basis; },
     moodAt:moodAt, clock:clock, sun:sun, moonPhase:moonPhase
   };
 })();

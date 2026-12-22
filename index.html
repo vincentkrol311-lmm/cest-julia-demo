@@ -205,6 +205,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 @keyframes logoLicht{0%,100%{opacity:.82}50%{opacity:1}}
 .stage[data-tageszeit="nacht"]:not(.raffer) #logo-licht{animation:none;display:none}
 @media (prefers-reduced-motion:reduce){#logo-licht{animation:none;opacity:.85}}
+/* v61: Sparmodus fuer schwache Geraete - ohne die teuren Unschaerfen und Dauer-Effekte, alles andere bleibt */
+.stage.spar :is([filter="url(#viewBlur)"],[filter="url(#elphiBlur)"],[filter="url(#bkBlur)"],[filter="url(#gullFar)"],[filter="url(#gullNear)"]){filter:none!important}
+.stage.spar :is(#logo-licht,.z-welle,.z-schimmer){animation:none!important}
 /* v49: am Computer leuchtet Antippbares leicht auf */
 .e-glanz{opacity:0;transition:opacity .28s ease;pointer-events:none}.e-glanz.an{opacity:1}
 @media (hover:hover) and (pointer:fine){.chat .stage .walker>.jpw>svg.jl{transition:filter .28s ease}.chat .stage .walker:hover>.jpw>svg.jl{filter:drop-shadow(0 0 5px rgba(255,214,140,.75))}}
@@ -235,7 +238,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </head>
 <body>
 <div class="demo-note">Demo-Mockup – keine echte Website, alle Texte und Preise sind Platzhalter. Nichts wird gesendet.
-  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button></div></div>
+  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
 <header class="site"><div class="bar">
   <div class="logo">CEST <i>GROUP</i></div>
   <nav class="main" aria-label="Hauptnavigation"><a href="#">Schutzwesten</a><a href="#">Helme</a><a href="#">Handschuhe</a><a href="#">Zubehör</a><a href="#">Behörden &amp; Firmen</a></nav>
@@ -293,9 +296,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=60"></script>
-<script src="julia-zeit.js?v=60"></script>
-<script src="julia-entdecken.js?v=60"></script>
+<script src="julia.js?v=61"></script>
+<script src="julia-zeit.js?v=61"></script>
+<script src="julia-entdecken.js?v=61"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -574,7 +577,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   /* v55: Bewegungsunschaerfe fuer Drehungen und schnelle Teile. wisch() setzt den Wert, bei fast 0 ist der Filter ganz weg (scharf, keine Rechenlast) */
   function wisch(el,x,y,feld){
     if(!el||reduce) return;
-    if(x<.08&&y<.08){ if(el.__wOn){ el.style.filter=''; el.__wOn=false; } return; }
+    if(x<.08&&y<.08||window.__spar){ if(el.__wOn){ el.style.filter=''; el.__wOn=false; } return; }
     if(!el.__wG){
       var NS='http://www.w3.org/2000/svg', f=document.createElementNS(NS,'filter'), g=document.createElementNS(NS,'feGaussianBlur'), d=document.createElementNS(NS,'defs'), b=feld||['-12%','-6%','124%','112%'];
       f.id='wisch'+(++VBID); if(feld) f.setAttribute('filterUnits','userSpaceOnUse');
@@ -1198,8 +1201,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   /* v27: Licht erst an, wenn das Mini-Nashorn (Lauf + Liegen) fertig dekodiert ist - kein Aufploppen (max. 1,5 s warten) */
   function rhReady(cb){ var done=false; function go(){ if(!done){ done=true; cb(); } } setTimeout(go,1500);
-    var u=['nashorn_D_lauf_16f.webp?v=41','nashorn_D_hinlegen.webp?v=41'], n=u.length;
-    u.forEach(function(x){ var im=new Image(); im.src=x; (im.decode?im.decode():Promise.reject()).then(function(){ if(--n===0) go(); },function(){ if(--n===0) go(); }); }); }
+    Promise.all(['nashorn_D_lauf_16f.webp?v=61','nashorn_D_hinlegen.webp?v=61'].map(window.__bild)).then(go); }
   /* v42: Begruessung beim ersten Oeffnen - fehlte bisher im normalen Ablauf mit Rollo und Licht */
   var GREETING='Moin, ich bin Julia. Wobei kann ich helfen?';
   function greet(){
@@ -1274,7 +1276,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   /* v44: Testleiste der Demo - Stimmung waehlen und Chat gleich oeffnen (gehoert nicht in den echten Shop) */
   $('zeitTest').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
-    [].forEach.call(this.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed',x===b); });
+    [].forEach.call(this.querySelectorAll('[data-z]'),function(x){ x.setAttribute('aria-pressed',x===b); });
     if(isOpen) close(); window.JuliaZeit.test(b.dataset.z||null); setTimeout(open,60);
   });
   ['keydown','input'].forEach(function(ev){ input.addEventListener(ev,helloStop); }); $('send').addEventListener('click',helloStop,true);
@@ -1507,7 +1509,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__juliaKamera=function(e,v){
     if(e===null){ walker.style.translate=''; walker.style.scale=''; wisch(vorn,0,0); if(kameraAn){ kameraAn=false; schauHold=false; } return; }
     if(!kameraAn){ kameraAn=true; schauHold=true; vornSofort(); if(anim){ var x=new DOMMatrix(getComputedStyle(walker).transform).e; anim.onfinish=anim.oncancel=null; try{anim.cancel()}catch(q){} anim=null; walker.style.transform='translateX('+x.toFixed(2)+'px)'; sSvg.dataset.walk='off'; } glClear(); delete sSvg.dataset.glance; kameraX=new DOMMatrix(getComputedStyle(walker).transform).e; }
-    walker.style.transformOrigin='50% 100%'; walker.style.scale=(1+.75*e).toFixed(4); walker.style.translate=(-(kameraX+215)*e).toFixed(2)+'px '+(22*e).toFixed(2)+'px'; wisch(vorn,7*v,0);
+    walker.style.transformOrigin='50% 100%'; walker.style.scale=(1+.75*e).toFixed(4); walker.style.translate=(-(kameraX+265)*e).toFixed(2)+'px '+(22*e).toFixed(2)+'px'; wisch(vorn,7*v,0);
   };
   var kameraAn=false, kameraX=0;
   function schauStoert(){ return !isOpen||where!=='stage'||dozing||coffeeRun||sSvg.dataset.pose!=='idle'||!!sSvg.dataset.gesture||!!sSvg.dataset.lookGull||!!input.value.trim(); }
@@ -1618,11 +1620,43 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   place();
 })();
 </script>
+<script>/* v61: Bilder einmal laden, fertig dekodieren und im Speicher behalten. Ein Bild kommt erst auf die Buehne, wenn es wirklich da ist; klappt das Laden nicht, wird es still noch einmal versucht (nie ein Fragezeichen-Symbol) */
+(function(){
+ var fertig={}, halten=[];
+ function pruefen(u){ return new Promise(function(ok,nein){ var im=new Image(); im.onload=function(){ halten.push(im); ok(u); }; im.onerror=nein; im.src=u; }); }
+ function laden(url){ return fetch(url).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ var o=URL.createObjectURL(b); return pruefen(o).catch(function(){ URL.revokeObjectURL(o); return pruefen(url); }); }); }
+ window.__bild=function(url){ return fertig[url]||(fertig[url]=new Promise(function(ok){ var n=0; (function los(){ laden(url).then(ok,function(){ setTimeout(los,Math.min(20000,600*Math.pow(2,n++))); }); })(); })); };
+ window.__bildAn=function(el,url){ window.__bild(url).then(function(u){ el.setAttribute('href',u); }); };
+})();
+</script>
+<script>/* v61: Sparmodus - misst bei offenem Chat ab und zu die Bildrate. Zweimal hintereinander unter 38 Bildern pro Sekunde: teure Effekte aus (bis zum naechsten Laden) */
+(function(){
+ var stage=document.getElementById('stage'), knopf=document.getElementById('sparTest'), schlecht=0, vonHand=false;
+ function setze(an){ window.__spar=an; stage.classList.toggle('spar',an); if(knopf) knopf.setAttribute('aria-pressed',String(an)); }
+ window.__spar=false;
+ if(knopf) knopf.addEventListener('click',function(e){ e.stopPropagation(); vonHand=true; setze(!window.__spar); });
+ function offen(){ return document.body.classList.contains('chat-open')&&!document.hidden; }
+ function messen(){
+  if(vonHand||window.__spar) return;
+  if(!offen()){ schlecht=0; setTimeout(messen,1500); return; }
+  var n=0, t0=0, luecke=false, letzt=0;
+  requestAnimationFrame(function f(t){
+   if(!t0) t0=letzt=t; else n++;
+   if(t-letzt>700) luecke=true; letzt=t; /* Pause (anderer Tab, Tastatur), keine echte Messung */
+   if(t-t0<1200){ requestAnimationFrame(f); return; }
+   if(!luecke&&offen()) schlecht=n*1000/(t-t0)<38?schlecht+1:0;
+   if(schlecht>1){ if(!vonHand) setze(true); return; }
+   setTimeout(messen,schlecht||window.JuliaZeit&&window.JuliaZeit.laeuft()?60:3500);
+  });
+ }
+ setTimeout(messen,3000); /* erst wenn das Laden vorbei ist */
+})();
+</script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=60').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=60"').replace(/ href="(cest_logo_(?:metall|glanz|licht)\.webp)"/g,' href="$1?v=60"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=61').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=61"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=60'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ window.__bildAn(e,u+'?v=61'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
@@ -1985,7 +2019,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
    if(!ohr){
     var pre=new Image();
     ohr=document.createElementNS('http://www.w3.org/2000/svg','image'); ohr.setAttribute('id','rh-ohr'); ohr.setAttribute('width',2400); ohr.setAttribute('height',79); ohr.style.display='none'; lie.parentNode.appendChild(ohr);
-    pre.onload=function(){ ohr.setAttribute('href',pre.src); ohrOk=true; }; pre.src='nashorn_D_ohr.webp?v=49';
+    pre.onload=function(){ ohr.setAttribute('href',pre.src); ohrOk=true; }; window.__bild('nashorn_D_ohr.webp?v=61').then(function(u){ pre.src=u; });
    }
    ohrWill=true;
   };
@@ -1998,7 +2032,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var NS='http://www.w3.org/2000/svg', pre=new Image();
     atem=document.createElementNS(NS,'image'); atem.setAttribute('id','rh-atem'); atem.setAttribute('width',120*17); atem.setAttribute('height',79); atem.style.display='none'; lie.parentNode.appendChild(atem);
     hauch=document.createElementNS(NS,'g'); hauch.setAttribute('id','rh-hauch'); hauch.setAttribute('opacity','0'); hauch.innerHTML='<ellipse rx="1.9" ry="1.1" fill="#DCE6F5"/><ellipse cx="1.6" cy="-.6" rx="1.2" ry=".8" fill="#EEF4FC"/>'; g.parentNode.appendChild(hauch);
-    pre.onload=function(){ atem.setAttribute('href',pre.src); atemOk=true; }; pre.src='nashorn_D_atem.webp?v=48';
+    pre.onload=function(){ atem.setAttribute('href',pre.src); atemOk=true; }; window.__bild('nashorn_D_atem.webp?v=61').then(function(u){ pre.src=u; });
    }
    if(!atemOk) return;
    atemT+=dt;
@@ -2275,7 +2309,8 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   window.__schiffeRaffer=function(){ [[c1,Q[0],900],[f,Q[1],2300],[bk,Q[2],3500]].forEach(function(q){ setTimeout(function(){ if(window.JuliaZeit&&window.JuliaZeit.laeuft()&&!q[0].getAnimations().length) q[1](); },q[2]); }); };
   if(demo){ started=true; setTimeout(next,300); }
  }
- function isNight(){ return document.getElementById('stage').getAttribute('data-tageszeit')==='nacht'; }
+ /* im Zeitraffer zaehlt die echte Tageszeit, sonst legt sich das Nashorn in der kurzen Nacht schlafen */
+ function isNight(){ var z=window.JuliaZeit; return (z&&z.laeuft()?z.basis():document.getElementById('stage').getAttribute('data-tageszeit'))==='nacht'; }
 /* v18n: Moewen mit echten Fluegelschlaegen (getrennte Fluegel, Rotation an der Schulter, nie scaleY), Parallaxe fern/nah, Fensterbank-Moewe (einmal pro Besuch nach 40-55 s); Demo ?demo_v18n=1 */
  function gulls(){
   var NS='http://www.w3.org/2000/svg', demo=/[?&]demo_v18[nop]=1/.test(location.search);
