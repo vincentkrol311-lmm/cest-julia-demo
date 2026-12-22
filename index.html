@@ -240,7 +240,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </head>
 <body>
 <div class="demo-note">Demo-Mockup – keine echte Website, alle Texte und Preise sind Platzhalter. Nichts wird gesendet.
-  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="weihnachtTest" aria-pressed="false">Weihnachten</button><button type="button" id="silvesterTest" aria-pressed="false">Silvester</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
+  <div class="zeit-test" id="zeitTest" role="group" aria-label="Stimmung im Fenster testen"><span>Nur zum Testen:</span><button type="button" data-z="" aria-pressed="true">Jetzt in Hamburg</button><button type="button" data-z="morgen" aria-pressed="false">Sonnenaufgang</button><button type="button" data-z="tag" aria-pressed="false">Tag</button><button type="button" data-z="abend" aria-pressed="false">Sonnenuntergang</button><button type="button" data-z="nacht" aria-pressed="false">Nacht</button><button type="button" id="weihnachtTest" aria-pressed="false">Weihnachten</button><button type="button" id="silvesterTest" aria-pressed="false">Silvester</button><button type="button" id="partyTest" aria-pressed="false">11. März</button><button type="button" id="sparTest" aria-pressed="false">Sparmodus</button></div></div>
 <header class="site"><div class="bar">
   <div class="logo">CEST <i>GROUP</i></div>
   <nav class="main" aria-label="Hauptnavigation"><a href="#">Schutzwesten</a><a href="#">Helme</a><a href="#">Handschuhe</a><a href="#">Zubehör</a><a href="#">Behörden &amp; Firmen</a></nav>
@@ -301,7 +301,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <script src="julia.js?v=66"></script>
 <script src="julia-zeit.js?v=66"></script>
 <script src="julia-weihnacht.js?v=66"></script>
-<script src="julia-feste.js?v=67"></script>
+<script src="julia-feste.js?v=68"></script>
 <script src="julia-entdecken.js?v=66"></script>
 <script>
 (function(){
@@ -1290,6 +1290,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     k.addEventListener('click',function(e){ e.stopPropagation(); window.JuliaWeihnacht.test(!window.JuliaWeihnacht.an()); if(!isOpen) open(); }); })();
   /* Testknopf: Silvesternacht kurz vor Mitternacht, noch einmal tippen beendet sie */
   $('silvesterTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; $('zeitTest').querySelector(ein?'[data-z="nacht"]':'[data-z=""]').click(); this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.test(ein); });
+  $('partyTest').addEventListener('click',function(e){ e.stopPropagation(); var ein=this.getAttribute('aria-pressed')!=='true'; this.setAttribute('aria-pressed',String(ein)); window.JuliaFeste.testParty(ein); if(!isOpen) open(); });
   $('teaserGo').addEventListener('click',open);
   $('teaserX').addEventListener('click',function(){teaser.classList.remove('show')});
   $('close').addEventListener('click',close);
@@ -1494,7 +1495,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   }
   /* Umdrehen: die Figur wird schmal, in der Mitte der Drehung (staerkste Unschaerfe) wechselt vorn gegen hinten */
   var seite='vorn', drehRaf=0, vorn=sSvg.querySelector('.vorn'), rueck=null;
-  function rueckBauen(){ if(rueck) return; vorn.insertAdjacentHTML('afterend',Julia.rueck()); rueck=sSvg.querySelector('.rueck'); }
+  function rueckBauen(){ if(rueck) return; vorn.insertAdjacentHTML('afterend',Julia.rueck()); rueck=sSvg.querySelector('.rueck'); if(window.JuliaFeste) window.JuliaFeste.hut(rueck.querySelector('.rk-kopf')); }
   function zeige(hinten){ vorn.style.display=hinten?'none':''; rueck.style.display=hinten?'':'none'; }
   function breite(el,b,y){ el.setAttribute('transform','translate(120 0) scale('+b.toFixed(4)+' 1) translate(-120 '+(y||0).toFixed(2)+')'); }
   function arme(u){ /* 0 = Arme unten am Koerper, 1 = Haende an der Scheibe */
