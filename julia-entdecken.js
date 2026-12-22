@@ -76,16 +76,14 @@
       r.setAttribute('opacity',(.34*weich((t-900)/1200)*(1-weich((t-MS+1300)/1200))).toFixed(3));
     },function(){ g.innerHTML=''; });
   }
-  function freierPlatz(){ /* rechts oder links von Julia, damit man alles sieht */
-    try{ var r=document.querySelector('#walker svg.jl .hd').getBoundingClientRect(), x=new DOMPoint(r.left+r.width/2,r.top).matrixTransform(svg.getScreenCTM().inverse()).x; return x>192?105:211; }catch(e){ return 211; }
-  }
   function schiff(){
     if(schlepper){ if(schlepper.x<262) tuten(); return; }
     var vor=svg.querySelector('#gull-f1').parentNode.parentNode, host=el('g',{id:'e-schiff','clip-path':'url(#panes)'}); vor.parentNode.insertBefore(host,vor);
     host.innerHTML='<g class="w"></g><g class="k"><ellipse cx="20" cy="6.6" rx="24" ry="1.1" fill="#FFFFFF" opacity=".45"/><g class="f">'+MATROSE+SCHLEPPER+'</g><g class="b" fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity="0"><path d="M21.4 -14.6 Q19.9 -12.6 21.4 -10.6 M30 -14.6 Q31.5 -12.6 30 -10.6 M32 -16 Q34.4 -12.6 32 -9.2"/></g></g><g class="d"></g>';
-    var s=schlepper={x:277,y:92.6,ruck:0,tutet:false,wasser:host.querySelector('.w'),dampf:host.querySelector('.d'),schall:host.querySelector('.b')}, k=host.querySelector('.k'), arm=host.querySelector('.arm'), ziel=freierPlatz();
+    var s=schlepper={x:277,y:92.6,ruck:0,tutet:false,wasser:host.querySelector('.w'),dampf:host.querySelector('.d'),schall:host.querySelector('.b')}, k=host.querySelector('.k'), arm=host.querySelector('.arm'), ziel=203; /* Julia geht nach links, das Schiff haelt rechts neben ihr */
     if(window.JuliaZeit) window.JuliaZeit.faerben(host.querySelector('.f'));
     var AN=2600+(277-ziel)*11, HALT=8200, AB=1800+(ziel-20)*22, hup=false, spritz=false;
+    if(window.__evtMark) window.__evtMark(AN+HALT+AB);
     lauf(AN+HALT+AB,function(t){
       if(t<AN) s.x=277-(277-ziel)*(1-Math.pow(1-t/AN,2)); else if(t<AN+HALT) s.x=ziel; else s.x=ziel-(ziel-20)*Math.pow((t-AN-HALT)/AB,1.7);
       var y=s.y+Math.sin(t/520)*.4+s.ruck;
@@ -93,7 +91,8 @@
       arm.setAttribute('transform','rotate('+(t>AN-1400?12+26*Math.sin(t/135):150).toFixed(1)+' 1.1 -5)');
       if(!hup&&t>AN-900){ hup=true; tuten(); }
       if(!spritz&&t>AN+1900){ spritz=true; fontaene(s); }
-    },function(){ host.remove(); if(schlepper===s) schlepper=null; });
+      if(window.__schau) window.__schau((s.x+28)*(stage.clientWidth/390),t>AN+1900&&t<AN+7100);
+    },function(){ host.remove(); if(schlepper===s) schlepper=null; if(window.__schauEnde) window.__schauEnde(); });
   }
   function fenster(ev){
     var x=230; try{ var p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); if(isFinite(p.x)) x=p.x; }catch(e){}
@@ -108,14 +107,20 @@
     var fest=$('schrank-tuer'), g=$('schrank-3d');
     if(grad<=.05){ fest.style.display=''; g.style.display='none'; g.innerHTML=''; return; }
     fest.style.display='none'; g.style.display='';
-    var a=grad*Math.PI/180, C=Math.cos(a), S=Math.sin(a), D=250, my=134.9;
+    var a=grad*Math.PI/180, C=Math.cos(a), S=Math.sin(a), D=250, my=134.9, T=1.7*weich(grad/30); /* Dicke, Schatten und Kante laufen bis 0 aus: das letzte Bild ist gleich der festen Tuer */
     function pt(u,v,w){ var z=u*S+w*C, k=D/(D-z), x=277+(u*C-w*S)*1; return ((x-277)*k+277).toFixed(2)+' '+(my+v*k).toFixed(2); }
     function vier(u0,v0,u1,v1,w,f,extra){ return '<path d="M'+pt(u0,v0,w)+' L'+pt(u1,v0,w)+' L'+pt(u1,v1,w)+' L'+pt(u0,v1,w)+' Z" fill="'+f+'"'+(extra||'')+'/>'; }
-    var vorn=C>0.02, T=1.7, h='', dunkel;
+    var vorn=C>0.02, h='';
+    function linie(p,f,b){ return '<path d="M'+p.map(function(q){ return pt(q[0],q[1],T); }).join(' L')+'" fill="none" stroke="'+f+'" stroke-width="'+b+'"/>'; }
+    function griff(u0,v0,u1,v1,w,f){ /* runde Enden wie bei der festen Tuer */
+      var r=(v1-v0)/2, p=[], i, b; for(i=0;i<=6;i++){ b=Math.PI*(i/6-.5); p.push(pt(u1-r+r*Math.cos(b),v0+r+r*Math.sin(b),w)); } for(i=0;i<=6;i++){ b=Math.PI*(i/6+.5); p.push(pt(u0+r+r*Math.cos(b),v0+r+r*Math.sin(b),w)); }
+      return '<path d="M'+p.join(' L')+' Z" fill="'+f+'"/>';
+    }
     if(vorn){
-      dunkel=.05+.3*S;
-      h+=vier(0,-16.5,52,16.5,T,'#EEF2F8',' stroke="#B9C6D6" stroke-width=".4"')+vier(4,-12.5,48,15.5,T,'#E4EAF2',' stroke="#AFBDCE" stroke-width=".6"')+vier(41.4,-7.1,49.6,-5.3,T+.8,'#C9A25A');
-      h+=vier(0,-16.5,52,16.5,T,'#1B2A4A',' opacity="'+dunkel.toFixed(3)+'"');
+      h+=vier(0,-16.5,52,16.5,T,'url(#mFront)',' stroke="#B9C6D6" stroke-width=".5"')+vier(4,-12.5,48,15.5,T,'#EDF2F7');
+      h+=linie([[4,16.1],[4,-12.5],[48,-12.5]],'#AFBDCE',.7)+linie([[48,-12.5],[48,16.1]],'#FFFFFF',.8);
+      h+=griff(41.5,-5.9,49.9,-4.2,T,'#1B2A4A" opacity=".2')+griff(41,-7.1,49.4,-5.3,T*1.5,'url(#mGold)');
+      h+=vier(0,-16.5,52,16.5,T,'#1B2A4A',' opacity="'+(.32*S*S).toFixed(3)+'"');
     }else h+=vier(0,-16.5,52,16.5,0,'#CDB08A',' stroke="#A98357" stroke-width=".4"')+vier(3.4,-13.2,48.6,13.2,0,'#BE9E75',' stroke="#9A7850" stroke-width=".5"')+vier(0,-16.5,52,16.5,0,'#1B2A4A',' opacity=".12"');
     /* Holzkante an der freien Seite */
     h+='<path d="M'+pt(52,-16.5,0)+' L'+pt(52,-16.5,T)+' L'+pt(52,16.5,T)+' L'+pt(52,16.5,0)+' Z" fill="#D9BC92"/>';
@@ -124,8 +129,8 @@
   function schrank(){
     if(schrankAn) return false; schrankAn=true;
     var innen=$('schrank-innen'), kar=$('e-karton'), we=$('e-weste'), l=$('e-klappe-l'), r=$('e-klappe-r'); innen.style.display='';
-    lauf(5800,function(t){
-      var auf=weich(t/900), zu=weich((t-4850)/900); tuer(112*(auf-zu));
+    lauf(6000,function(t){
+      var auf=weich(t/900), zu=weich((t-4850)/1100); tuer(112*(auf-zu));
       var h=t>620&&t<980?Math.sin((t-620)/360*Math.PI)*2.2:0; kar.setAttribute('transform','translate(0 '+(-h).toFixed(2)+')');
       var k=weich((t-1000)/320)-weich((t-4300)/350); l.setAttribute('transform','rotate('+(-118*k).toFixed(1)+' 290 133)'); r.setAttribute('transform','rotate('+(118*k).toFixed(1)+' 316 133)');
       var u=(t-1250)/520, w=u<=0?0:u>=1?1:1+2.4*Math.pow(u-1,3)+1.4*Math.pow(u-1,2); w-=weich((t-3900)/420); /* leicht ueberschwingen */

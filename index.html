@@ -281,9 +281,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <div id="caretMirror" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="jumpBlur" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur id="jumpBlurDev" stdDeviation="0 0"/></filter><filter id="waveBlur" x="-80%" y="-20%" width="260%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur id="waveBlurDev" stdDeviation="0 0"/></filter><filter id="turnBlur" x="-60%" y="-10%" width="220%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur id="turnBlurDev" stdDeviation="0 0"/></filter></svg>
 
-<script src="julia.js?v=53"></script>
-<script src="julia-zeit.js?v=53"></script>
-<script src="julia-entdecken.js?v=53"></script>
+<script src="julia.js?v=54"></script>
+<script src="julia-zeit.js?v=54"></script>
+<script src="julia-entdecken.js?v=54"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -327,7 +327,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
   var glanceSide='r';
   (function glanceLoop(){
     setTimeout(function(){
-      if(!reduce && isOpen && where==='stage' && sSvg.dataset.pose==='idle' && (sSvg.dataset.walk!=='on'&&sSvg.dataset.walk!=='pause') && !sSvg.dataset.lookGull){
+      if(!reduce && isOpen && where==='stage' && sSvg.dataset.pose==='idle' && (sSvg.dataset.walk!=='on'&&sSvg.dataset.walk!=='pause') && !sSvg.dataset.lookGull && !sSvg.dataset.schau){
         glanceSide = glanceSide==='l'?'r':'l';
         sSvg.dataset.glance=glanceSide;
         setTimeout(function(){ delete sSvg.dataset.glance; }, 900);
@@ -492,8 +492,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var l=$('launcher'); l.classList.remove('hop'); void l.offsetWidth; l.classList.add('hop');
     setTimeout(function(){l.classList.remove('hop')},900);
   }
+  var glT=[]; function glClear(){ glT.forEach(clearTimeout); glT=[]; }
   function walkOnce(){
-    if(dozing||coffeeRun||gullHold) return;
+    if(dozing||coffeeRun||gullHold||schauHold) return;
     if(reduce||!isOpen||where!=='stage'||sSvg.dataset.pose!=='idle'||(anim&&anim.playState!=='finished'))return;
     /* v24: feste Buehnen-Koordinaten (390px) mit harter Links-/Rechts-Barriere - Julia verlaesst nie die Buehne und winkt nie abgeschnitten */
     var W=stage.clientWidth||390, w=walker.clientWidth||108, c=(W-w)/2, x0=new DOMMatrix(getComputedStyle(walker).transform).e;
@@ -506,7 +507,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var r2=c+(r-c)*0.6, l2=c+(l-c)*0.6, ST=680, PZ=260;
     var legs=[[x0,r2,2],[r2,l2,4],[l2,c,3]], T=0, segs=[];
     legs.forEach(function(L,i){ segs.push({a:L[0],b:L[1],t0:T,d:L[2]*ST,n:L[2]}); T+=L[2]*ST; if(i<2){ segs.push({a:L[1],b:L[1],t0:T,d:PZ,pause:1}); T+=PZ; } });
-    var D=T, glT=[], fr=[];
+    var D=T, fr=[]; glClear();
     segs.forEach(function(s){ var K=s.pause?1:s.n*8; for(var j=0;j<=K;j++){ if(j===0&&fr.length) continue; var u=j/K, up=s.pause?0:u-(0.6/(2*Math.PI*s.n))*Math.sin(2*Math.PI*s.n*u);
       fr.push({transform:'translateX('+(s.a+(s.b-s.a)*up).toFixed(2)+'px)',offset:Math.min(1,(s.t0+u*s.d)/D),easing:'linear'}); } });
     sSvg.dataset.walk='on';
@@ -1424,6 +1425,44 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
     var tx=Math.min(x,96); if(x-tx>0.5){ var gn=Math.max(2,Math.ceil((x-tx)/14)), gf=[]; for(var gj=0;gj<=gn*8;gj++){ var gu=gj/(gn*8), gp=gu-(0.6/(2*Math.PI*gn))*Math.sin(2*Math.PI*gn*gu); gf.push({transform:'translateX('+(x+(tx-x)*gp).toFixed(2)+'px)',offset:gu,easing:'linear'}); } var g=walker.animate(gf,{duration:gn*680}); /* v39f: kein schneller 900-ms-Slide mehr, sondern ganze Schritte */ walker.style.transform='translateX('+tx+'px)'; sSvg.dataset.walk='on'; g.onfinish=function(){ sSvg.dataset.walk='off'; }; }
   };
   window.__gullDone=function(){ gullHold=false; };
+  /* v54: Schlepper am Fenster - Julia geht nach links aus dem Weg, dreht sich halb um und schaut ihm nach.
+     schau(x,freude) kommt laufend vom Schiff (x = Schiffsmitte in Buehnen-px), schauEnde() wenn es weg ist. */
+  var schauHold=false, schauGeht=false, schauT=0, schauOutT=null, SCHAU_X=58;
+  function schauGehe(tx){
+    var x=new DOMMatrix(getComputedStyle(walker).transform).e;
+    if(anim){ anim.onfinish=anim.oncancel=null; try{anim.cancel()}catch(e){} anim=null; }
+    glClear(); delete sSvg.dataset.glance;
+    walker.style.transform='translateX('+tx.toFixed(2)+'px)';
+    if(reduce||Math.abs(tx-x)<4){ sSvg.dataset.walk='off'; return; }
+    var n=Math.max(2,Math.round(Math.abs(tx-x)/22)), K=n*8, fr=[];
+    for(var j=0;j<=K;j++){ var u=j/K, p=u-(0.6/(2*Math.PI*n))*Math.sin(2*Math.PI*n*u); fr.push({transform:'translateX('+(x+(tx-x)*p).toFixed(2)+'px)',offset:u,easing:'linear'}); }
+    schauGeht=true; sSvg.dataset.walk='on'; sSvg.dataset.glance=tx<x?'l':'r';
+    anim=walker.animate(fr,{duration:n*680});
+    anim.onfinish=anim.oncancel=function(){ anim=null; schauGeht=false; sSvg.dataset.walk='off'; delete sSvg.dataset.glance; };
+  }
+  function schauWeg(){
+    if(sSvg.dataset.schau!=='1') return;
+    sSvg.dataset.schau='out'; clearTimeout(schauOutT);
+    schauOutT=setTimeout(function(){ if(sSvg.dataset.schau==='out') delete sSvg.dataset.schau; },480);
+  }
+  window.__schau=function(sx,freude){
+    var now=performance.now(); if(now-schauT<110) return; schauT=now; schauHold=true;
+    if(!anim) schauGeht=false;
+    if(!isOpen||where!=='stage'||dozing||coffeeRun||sSvg.dataset.pose!=='idle'||sSvg.dataset.gesture||sSvg.dataset.lookGull||input.value.trim()){ schauWeg(); return; }
+    if(schauGeht) return;
+    var x=new DOMMatrix(getComputedStyle(walker).transform).e;
+    if(anim||x>SCHAU_X+4){ schauWeg(); schauGehe(Math.min(x,SCHAU_X)); return; }
+    var s=Math.max(-1,Math.min(1,(sx-(x+walker.clientWidth/2))/70));
+    clearTimeout(schauOutT); sSvg.dataset.schau='1';
+    sSvg.style.setProperty('--s',s.toFixed(2)); sSvg.style.setProperty('--f',freude?'1':'0');
+  };
+  window.__schauEnde=function(){
+    schauWeg();
+    setTimeout(function(){
+      schauHold=false; if(!isOpen||where!=='stage'||anim||dozing||coffeeRun||sSvg.dataset.pose!=='idle') return;
+      schauGehe((stage.clientWidth-walker.clientWidth)/2); scheduleWalk();
+    },700);
+  };
   function gullLookBusy(){
     return !isOpen || where!=='stage' || !!input.value.trim() || (Date.now()-lastTypeAt<2500) || dozing || sSvg.dataset.pose!=='idle' || (sSvg.dataset.walk==='on'||sSvg.dataset.walk==='pause') || !!sSvg.dataset.gesture;
   }
@@ -1512,9 +1551,9 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=53').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=53"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=54').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="(nashorn_D_(?:lauf_16f|hinlegen)\.webp)"/g,' href="$1?v=54"').replace('href="cest_logo_wand.png"','href="cest_logo_wand.png?v=41"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
-  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=53'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
+  var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ e.setAttribute('href',u+'?v=54'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});
  /* v17d: Schiffe - live: Schiff 1 nach 6 s (L->R, 16 s), grosses Schiff 2 nach 25 s (R->L, 31 s), danach abwechselnd alle 50 s; Demo ?demo_ship=1: Schiff 2 ab 2 s */
  /* v17f: Faehre 12 Einheiten tiefer (y 96, vor dem Containerschiff); live Containerschiff ab 12 s, Faehre ab 22 s (alle 40 s). v17e: live - langes Containerschiff zuerst nach 4 s (R->L, 34 s), HADAG-Faehre nach 13 s (L->R, 12 s); dann Faehre alle 38 s, Containerschiff alle 60 s. Demo ?demo_ship=1: Containerschiff ab 1 s, Faehre ab 5.5 s */
