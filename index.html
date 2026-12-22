@@ -301,9 +301,10 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 <script src="julia.js?v=66"></script>
 <script src="julia-zeit.js?v=78"></script>
 <script src="julia-weihnacht.js?v=80"></script>
-<script src="julia-feste.js?v=78"></script>
+<script src="julia-feste.js?v=81"></script>
+<script src="julia-neujahr.js?v=82"></script>
 <script src="julia-regen.js?v=73"></script>
-<script src="julia-entdecken.js?v=66"></script>
+<script src="julia-entdecken.js?v=81"></script>
 <script>
 (function(){
   /* v23: Kollisionsschutz - globaler Event-Lock + Mindest-Ruhepause zwischen Buehnen-Events */
@@ -1678,7 +1679,7 @@ body.chat-open .jl-launcher{opacity:0;pointer-events:none}
 </script>
 <script>/* v17 Entwurf: Buero-Hintergrund per ?bg=A|B|C (Bodenkante = Oberkante Chat-Karte) */
 (function(){var m=/[?&]bg=([ABC])/.exec(location.search)||[0,'A']; /* v23g: Standard = Buero A, auch ohne ?bg= */
- fetch('buehne_bg_'+m[1]+'.svg?v=66').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=66"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaWeihnacht) window.JuliaWeihnacht.init(document.querySelector('#stageBg svg')); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg')); if(window.JuliaFeste) window.JuliaFeste.init(document.querySelector('#stageBg svg')); if(window.JuliaRegen) window.JuliaRegen.init(document.querySelector('#stageBg svg'));
+ fetch('buehne_bg_'+m[1]+'.svg?v=66').then(function(r){return r.text()}).then(function(t){ t=t.replace(/ href="(nashorn_D_(?:schreck|stampf|dreh)\.webp)"/g,' data-lazy-href="$1"').replace(/ href="((?:nashorn|cest)_[\w.]+)(?:\?v=\d+)?"/g,' data-bild="$1?v=66"'); t=t.replace('<svg xmlns="http://www.w3.org/2000/svg"','<svg xmlns="http://www.w3.org/2000/svg" width="390" height="168"'); document.getElementById('stageBg').innerHTML=t; [].forEach.call(document.querySelectorAll('#stageBg [data-bild]'),function(e){ window.__bildAn(e,e.getAttribute('data-bild')); }); if(window.JuliaWeihnacht) window.JuliaWeihnacht.init(document.querySelector('#stageBg svg')); if(window.JuliaZeit) window.JuliaZeit.init(document.querySelector('#stageBg svg')); if(window.JuliaFeste) window.JuliaFeste.init(document.querySelector('#stageBg svg')); if(window.JuliaNeujahr) window.JuliaNeujahr.init(document.querySelector('#stageBg svg')); if(window.JuliaRegen) window.JuliaRegen.init(document.querySelector('#stageBg svg'));
   /* v23: Lazy Loading - Nashorn-Spritesheets erst beim Oeffnen (Lauf/Dreh/Hinlegen sofort, Schreck/Stampf kurz danach) */
   var lz=false; window.__lazyStage=function(){ if(lz) return; lz=true; var L=[].slice.call(document.querySelectorAll('#stageBg [data-lazy-href]')); function go(f){ L.forEach(function(e){ var u=e.getAttribute('data-lazy-href'); if(u&&f(u)){ window.__bildAn(e,u+'?v=66'); e.removeAttribute('data-lazy-href'); } }); } go(function(u){ return !/schreck|stampf/.test(u); }); setTimeout(function(){ go(function(){return true;}); },1200); };
   if(document.body.classList.contains('chat-open')) window.__lazyStage(); ships(); rhinoWalk(); roomLight(); binderTip(); if(window.JuliaEntdecken) window.JuliaEntdecken.init(document.querySelector('#stageBg svg')); if(window.__pendingRoomLight){ var pr=window.__pendingRoomLight; window.__pendingRoomLight=null; pr(); }});

@@ -1,7 +1,7 @@
 /* Feste im Buero, automatisch nach Hamburger Datum.
    Silvester (28.12. bis 1.1.): bei Dunkelheit kommen kurz nach dem Oeffnen Countdown, Feuerwerk und Jahreszahl von allein, genau um Mitternacht noch einmal. Dazu Sektglaeser und Gluecksklee.
    Partyhut (11.3.): Julia traegt einen Hut, im Terrarium steht ein kleiner Kuchen.
-   Rote Laternen (Chinesisches Neujahr): vom Vorabend bis zum Laternenfest, 14 Tage nach Neujahr. Nur Deko, keine Schrift.
+   Rote Laternen (Chinesisches Neujahr): Vorabend, Neujahrstag und Tag danach. Nur Deko, keine Schrift. Drache und Tier des Jahres: julia-neujahr.js.
    Alles gezeichnet, keine Bilder, kein Ton. */
 (function(){
   var NS='http://www.w3.org/2000/svg', svg=null, stage=null, himmel=null, schrift=null, probe=false, STD=36e5, reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +16,8 @@
 
   /* Chinesisches Neujahr 2027 bis 2041 (Neumond nach Pekinger Zeit, nachgerechnet; die Kalender der Browser liegen 2027 und 2030 einen Tag daneben) */
   var NEUJAHR=['2027-02-06','2028-01-26','2029-02-13','2030-02-03','2031-01-23','2032-02-11','2033-01-31','2034-02-19','2035-02-08','2036-01-28','2037-02-15','2038-02-04','2039-01-24','2040-02-12','2041-02-01'].map(function(d){ return Date.parse(d+'T00:00:00Z')-STD; });
-  function neujahr(t){ return NEUJAHR.some(function(n){ return t>=n-24*STD&&t<n+15*24*STD; }); }
+  function neujahr(t){ return NEUJAHR.some(function(n){ return t>=n-24*STD&&t<n+2*24*STD; }); }
+  function neujahrJahr(){ var t=Date.now(); return new Date((NEUJAHR.filter(function(n){ return n+2*24*STD>t; })[0]||t)+STD).getUTCFullYear(); } /* laufendes oder naechstes Fest */
 
   /* ----- Feuerwerk: eine Rakete = Schweif, Aufblitzen, Funkenkranz und ein Schimmer auf der Elbe. Pro Rakete nur vier Formen ----- */
   var FARBEN=[['#FFD77A','#FFF4CF'],['#FF6B6B','#FFD0B8'],['#7FB6FF','#E3F0FF'],['#7FE3A1','#E9FFE9'],['#D79BFF','#FFE3FF'],['#FFFFFF','#FFE9A8']], aktiv=[], laeuft=false, nr=0;
@@ -158,7 +159,7 @@
     fenster:function(){ return !!(svg&&an()&&nacht()&&!reduce.matches&&(show||vorstellung(0))); },
     /* der Zeitraffer laeuft durch Mitternacht */
     raffer:function(){ if(!an()) return; [[150,42,23],[214,46,22],[250,40,24],[128,44,20],[232,50,25]].forEach(function(r,i){ setTimeout(function(){ if(rafft()) rakete(r[0],r[1],r[2]); },i*190); }); },
-    hut:hut, silvester:silvester, wechsel:wechsel, party:party, neujahr:neujahr,
+    hut:hut, silvester:silvester, wechsel:wechsel, party:party, neujahr:neujahr, neujahrJahr:neujahrJahr, frei:frei,
     testLaternen:function(ein){ probeLaternen=ein; zeige(); },
     testParty:function(ein){ probeParty=ein; zeige(); },
     /* nur zum Testen: Silvester kurz vor Mitternacht */
