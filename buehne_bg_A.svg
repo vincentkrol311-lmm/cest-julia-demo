@@ -127,6 +127,7 @@
     <path d="M5 11 H79 V36.4 H5 Z" fill="#1B2A4A" opacity=".10"/><path d="M5.4 10 H79.6 V35 H5.4 Z" fill="#1B2A4A" opacity=".14"/>
     <rect x="6" y="8" width="74" height="25" fill="url(#lgStahl)"/>
     <image href="cest_logo_metall.webp" x="7.8" y="9.8" width="70.4" height="21.4" preserveAspectRatio="none"/>
+    <image id="logo-licht" href="cest_logo_licht.webp" x="7.8" y="9.8" width="70.4" height="21.4" preserveAspectRatio="none"/>
     <g id="logo-glanz" mask="url(#lgMaske)" style="display:none"><image href="cest_logo_glanz.webp" x="7.8" y="9.8" width="70.4" height="21.4" preserveAspectRatio="none"/></g>
   </g>
   <!-- Regal links -->
@@ -172,7 +173,7 @@
     <rect x="316" y="9" width="40" height="40" rx="1" fill="#C9D3DF"/>
     <rect x="317.4" y="10.4" width="37.2" height="37.2" fill="#FBFCFD"/>
     <rect x="319.6" y="12.6" width="32.8" height="32.8" fill="none" stroke="#E3D3A8" stroke-width=".8"/>
-    <text x="336" y="16.3" font-family="Arial,Helvetica,sans-serif" font-size="3.3" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="29" lengthAdjust="spacingAndGlyphs">MITARBEITERIN</text><text x="336" y="20.3" font-family="Arial,Helvetica,sans-serif" font-size="3.3" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="21" lengthAdjust="spacingAndGlyphs">DES MONATS</text>
+    <text x="336" y="16.3" text-rendering="geometricPrecision" font-family="Arial,Helvetica,sans-serif" font-size="3.3" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="29" lengthAdjust="spacingAndGlyphs">MITARBEITERIN</text><text x="336" y="20.3" text-rendering="geometricPrecision" font-family="Arial,Helvetica,sans-serif" font-size="3.3" font-weight="800" text-anchor="middle" fill="#3B4E66" textLength="21" lengthAdjust="spacingAndGlyphs">DES MONATS</text>
     <g id="urkunde-portrait" transform="translate(336 28.9) scale(1.36) translate(-336 -27.3)"><circle cx="336" cy="27.6" r="4.6" fill="#DCE5F0"/>
     <path d="M331.4 27.4 Q331.6 22 336 22 Q340.4 22 340.6 27.4 L340.6 31 Q338 29.6 336 29.6 Q334 29.6 331.4 31 Z" fill="#8A5A3C"/>
     <circle cx="336" cy="27" r="2.6" fill="#F0C9A8"/><g id="urkunde-gesicht">
@@ -183,10 +184,11 @@
       <path d="M335.2 28.3 Q336 29 336.8 28.3" fill="none" stroke="#C0504A" stroke-width=".26" stroke-linecap="round"/>
       <circle cx="333.45" cy="27.9" r=".3" fill="#FFFFFF" stroke="#D5DCE4" stroke-width=".06"/><circle cx="338.55" cy="27.9" r=".3" fill="#FFFFFF" stroke="#D5DCE4" stroke-width=".06"/>
     </g>
-    <path d="M332.2 32 Q336 30.4 339.8 32 L339.8 32.4 L332.2 32.4 Z" fill="#2E4370"/><path id="uk-stern" opacity="0" d="M0 -2.6 Q.25 -.25 2.6 0 Q.25 .25 0 2.6 Q-.25 .25 -2.6 0 Q-.25 -.25 0 -2.6 Z" fill="#FFC93C" stroke="#E08A1E" stroke-width=".12"/></g>
-    <text x="331" y="42.2" font-family="Arial,Helvetica,sans-serif" font-size="5" font-weight="800" text-anchor="middle" fill="#1F2E45">JULIA</text>
+    <path d="M332.2 32 Q336 30.4 339.8 32 L339.8 32.4 L332.2 32.4 Z" fill="#2E4370"/><path id="uk-stern" opacity="0" d="M0 -2.6 Q.25 -.25 2.6 0 Q.25 .25 0 2.6 Q-.25 .25 -2.6 0 Q-.25 -.25 0 -2.6 Z" fill="#FFFFFF" stroke="#FFC93C" stroke-width=".22"/></g>
+    <text x="331" y="42.2" text-rendering="geometricPrecision" font-family="Arial,Helvetica,sans-serif" font-size="5" font-weight="800" text-anchor="middle" fill="#1F2E45">JULIA</text>
     <circle cx="347" cy="39" r="3.6" fill="#E6B84C"/><circle cx="347" cy="39" r="2.2" fill="#F2CF73"/>
     <path d="M345.4 41.8 L344.6 45 L346.4 44 L347 45.6 L347.6 44 L349.4 45 L348.6 41.8" fill="#D9A43A"/>
+    <path id="uk-medaille" opacity="0" d="M0 -2.6 Q.25 -.25 2.6 0 Q.25 .25 0 2.6 Q-.25 .25 -2.6 0 Q-.25 -.25 0 -2.6 Z" fill="#FFFFFF" stroke="#FFE9A8" stroke-width=".12"/>
   </g>
   <!-- Sideboard rechts -->
   <rect x="268.6" y="115" width="5" height="37" fill="url(#mSeite)" transform="matrix(-1 0 0 1 542.2 0)"/>

@@ -109,6 +109,7 @@
     }catch(e){}
   }
   function fenster(ev){
+    if(uhrAn) return false;
     var x=230; try{ var p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); if(isFinite(p.x)) x=p.x; }catch(e){}
     if(nacht()) sternschnuppe(x); else schiff();
     return true;
@@ -154,30 +155,26 @@
     return true;
   }
 
-  /* ----- Wanduhr: die Zeiger drehen eine schnelle Runde und stehen dann wieder richtig ----- */
-  var uhrAn=false;
+  /* ----- Wanduhr: ein ganzer Tag laeuft im Zeitraffer durch, danach steht alles wieder richtig ----- */
+  var uhrAn=false, TAG_MS=17000;
   function uhr(){
-    if(uhrAn) return false; uhrAn=true;
-    var h=$('uhr-h'), m=$('uhr-m'), w=function(e){ return parseFloat((/rotate\(([-\d.]+)/.exec(e.getAttribute('transform'))||[0,0])[1]); }, h0=w(h), m0=w(m);
-    var vM=tempo(); lauf(2500,function(t){
-      var u=t/2500, e=u<.82?weich(u/.82):1, n=u>.82?Math.sin((u-.82)/.18*Math.PI*2.5)*7*(1-(u-.82)/.18):0;
-      m.setAttribute('transform','rotate('+(m0+360*6*e+n).toFixed(2)+')'); h.setAttribute('transform','rotate('+(h0+360*e+n*.35).toFixed(2)+')');
-      var b=Math.min(.55,vM(m0+360*6*e+n,t)*.35); wisch(m,b,b,[-16,-16,32,32]);
-    },function(){ uhrAn=false; wisch(m,0,0); if(window.JuliaZeit) window.JuliaZeit.zeiger(); });
+    if(uhrAn||!window.JuliaZeit) return false;
+    if(!window.JuliaZeit.zeitraffer(TAG_MS,function(){ uhrAn=false; })) return false;
+    uhrAn=true; if(window.__evtMark) window.__evtMark(TAG_MS);
     return true;
   }
-
-  /* ----- Mitarbeiterin des Monats: das Bild wackelt, Julia zwinkert, am Auge blitzt ein Stern ----- */
+  /* ----- Urkunde: Julia auf dem Bild zwinkert, am Augenwinkel blitzt ein Stern, danach funkelt die Medaille ----- */
   var bildAn=false;
   function wackeln(a){ var t='rotate('+a.toFixed(2)+' 352 9)', r=$('z-rahmen-u'); $('urkunde').setAttribute('transform',t+' translate(16 0)'); if(r) r.setAttribute('transform',t); }
+  function funkeln(e,s,x,y,g){ var an=s>0&&s<1, k=an?Math.sin(s*Math.PI):0; e.setAttribute('opacity',k.toFixed(3)); if(an) e.setAttribute('transform','translate('+x+' '+y+') rotate('+(s*70).toFixed(1)+') scale('+(k*g).toFixed(3)+')'); }
   function urkunde(){
     if(bildAn) return false; bildAn=true;
-    var po=$('urkunde-portrait'), auf=$('uk-auge'), zu=$('uk-zwinker'), st=$('uk-stern');
-    lauf(2300,function(t){
-      wackeln(1.7*Math.sin(t/95)*Math.exp(-t/420));
-      var g=weich((t-250)/260)-weich((t-1850)/380); po.setAttribute('transform','translate(336 '+(28.9+.7*g).toFixed(2)+') scale('+(1.36+.3*g).toFixed(3)+') translate(-336 -27.3)');
+    var po=$('urkunde-portrait'), auf=$('uk-auge'), zu=$('uk-zwinker'), st=$('uk-stern'), ruhig=false;
+    lauf(2700,function(t){
+      if(t<1150) wackeln(1.7*Math.sin(t/95)*Math.exp(-t/420)*(1-weich((t-650)/450))); else if(!ruhig){ ruhig=true; wackeln(0); } /* danach haengt alles ganz still, die Schrift zittert nicht */
+      var g=weich((t-250)/260)-weich((t-1850)/380); po.setAttribute('transform','translate(336 '+(28.9-.3*g).toFixed(2)+') scale('+(1.36+.26*g).toFixed(3)+') translate(-336 -27.3)');
       var z=t>640&&t<1500; auf.style.display=z?'none':''; zu.style.display=z?'':'none';
-      var s=(t-680)/760; st.setAttribute('opacity',s>0&&s<1?Math.sin(s*Math.PI).toFixed(3):'0'); if(s>0&&s<1) st.setAttribute('transform','translate(339.6 24.9) rotate('+(s*70).toFixed(1)+') scale('+(Math.sin(s*Math.PI)*1.1).toFixed(3)+')');
+      funkeln(st,(t-660)/800,338.25,25.6,.44); funkeln($('uk-medaille'),(t-1720)/820,348.3,37.6,1.1);
     },function(){ wackeln(0); bildAn=false; });
     return true;
   }
