@@ -1,5 +1,5 @@
 /* Hamburger Schietwetter: ein paar Tropfen an der Scheibe, einzelne laufen herunter, draussen feiner Regen.
-   Kein echtes Wetter und keine Abfrage im Internet: es regnet in etwa jeder dritten Stunde (tags 40 %, nachts 20 %, Hamburger Zeit), fuer alle Besucher gleich. Nie an Silvester (Feuerwerk) und am 11.3. */
+   Kein echtes Wetter und keine Abfrage im Internet: es regnet in etwa jeder dritten Stunde (tags 40 %, nachts 20 %, Hamburger Zeit), fuer alle Besucher gleich. Nie an Silvester (Feuerwerk), am 11.3. und bei Sonnenuntergang. */
 (function(){
   var NS='http://www.w3.org/2000/svg', svg=null, stage=null, host=null, fest=null, lauf=null, T=[], L=[], probe=null, an=false, raf=0, naechster=0, letzt=0, zuletzt=0, ruhig=matchMedia('(prefers-reduced-motion: reduce)');
   var FELD=[[97.5,182.5],[189.5,272.5]], SCHEIBE=[[20,60.4],[64.6,107]]; /* vier Scheiben: links/rechts und ueber/unter der Sprosse */
@@ -8,8 +8,9 @@
   function stunde(t){ try{ return +new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',hour:'2-digit',hourCycle:'h23'}).format(t); }catch(e){ return new Date(t).getHours(); } }
   function regenStunde(t){ var s=stunde(t), h=Math.floor(t/36e5), x=(h*7919+104729)%2147483647; x=(x*48271)%2147483647; x=(x*48271)%2147483647; return x%100<(s>=7&&s<22?40:20); }
   function soll(){
+    /* feste Regeln, gelten auch fuer den Testknopf: trocken an Silvester, am 11.3., bei Sonnenuntergang und im Zeitraffer */
+    if(stage.classList.contains('silvester')||stage.classList.contains('raffer')||stage.getAttribute('data-tageszeit')==='abend'||document.documentElement.classList.contains('party')) return false;
     if(probe!==null) return probe;
-    if(stage.classList.contains('silvester')||document.documentElement.classList.contains('party')) return false;
     return regenStunde(Date.now());
   }
   /* Tropfen: unten hell (dort spiegelt sich der Himmel), oben dunkler Rand, links oben ein Lichtpunkt */
@@ -54,7 +55,7 @@
   }
   function schnuere(n,dx,op){ var d=''; for(var i=0;i<n;i++){ var x=(i*61.7)%196+92, y=(i*37.3)%96+14, l=5+(i*7)%5; [0,-96].forEach(function(v){ d+='M'+x.toFixed(1)+' '+(y+v).toFixed(1)+'l'+(-l*.16).toFixed(1)+' '+l; }); } return '<path class="rg-fall'+dx+'" d="'+d+'" stroke="#EAF1F8" stroke-width="'+(dx?.32:.22)+'" stroke-linecap="round" opacity="'+op+'" fill="none"/>'; }
   var CSS='.rg{opacity:0;visibility:hidden;transition:opacity 1.8s ease,visibility 0s 1.8s}.stage.regen .rg{opacity:1;visibility:visible;transition:opacity 1.8s ease}'+
-    '.rg-grau{fill:#7E8DA0;fill-opacity:.24}.stage[data-tageszeit="nacht"] .rg-grau{fill:#0D1733;fill-opacity:.26}.stage[data-tageszeit="nacht"] .rg-tropfen{opacity:.72}'+
+    '.stage.raffer .rg{transition-duration:.6s,0s;transition-delay:0s,.6s}.rg-grau{fill:#7E8DA0;fill-opacity:.24}.stage[data-tageszeit="nacht"] .rg-grau{fill:#0D1733;fill-opacity:.26}.stage[data-tageszeit="nacht"] .rg-tropfen{opacity:.72}'+
     '#z-himmel{transition:opacity 1.8s ease}.stage.regen[data-tageszeit="nacht"]:not(.raffer) #z-himmel{opacity:.38}'+ /* Wolken vor Mond und Sternen */
     '.rg-fall0,.rg-fall1{animation:rgFall .95s linear infinite}.rg-fall1{animation-duration:.72s}@keyframes rgFall{to{transform:translate(-15.4px,96px)}}'+
     '.rg-neu{animation:rgNeu .5s ease-out both}@keyframes rgNeu{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}'+
@@ -66,6 +67,7 @@
       el('<rect class="rg-grau" x="94" y="16" width="182" height="94"/>'+schnuere(20,0,.5)+schnuere(13,1,.62),moewen,'rg-draussen');
       host=el('<defs><linearGradient id="rgTropfen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F839B" stop-opacity=".5"/><stop offset=".5" stop-color="#C6D5E4" stop-opacity=".34"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".9"/></linearGradient></defs><g></g><g></g>',moewen.nextSibling,'rg-tropfen');
       lauf=host.children[1]; fest=host.children[2]; pruefe(); setInterval(pruefe,1000);
+      new MutationObserver(pruefe).observe(stage,{attributes:true,attributeFilter:['class','data-tageszeit']});
     },
     regenStunde:regenStunde,
     /* nur zum Testen: true, false oder null (von selbst) */
