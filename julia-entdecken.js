@@ -172,9 +172,9 @@
     var po=$('urkunde-portrait'), auf=$('uk-auge'), zu=$('uk-zwinker'), st=$('uk-stern'), ruhig=false;
     lauf(2700,function(t){
       if(t<1150) wackeln(1.7*Math.sin(t/95)*Math.exp(-t/420)*(1-weich((t-650)/450))); else if(!ruhig){ ruhig=true; wackeln(0); } /* danach haengt alles ganz still, die Schrift zittert nicht */
-      var g=weich((t-250)/260)-weich((t-1850)/380); po.setAttribute('transform','translate(336 '+(28.9-.3*g).toFixed(2)+') scale('+(1.36+.26*g).toFixed(3)+') translate(-336 -27.3)');
+      var g=weich((t-250)/260)-weich((t-1850)/380); po.setAttribute('transform','translate(336 '+(28.9+.35*g).toFixed(2)+') scale('+(1.36+.2*g).toFixed(3)+') translate(-336 -27.3)');
       var z=t>640&&t<1500; auf.style.display=z?'none':''; zu.style.display=z?'':'none';
-      funkeln(st,(t-660)/800,338.25,25.6,.44); funkeln($('uk-medaille'),(t-1720)/820,348.3,37.6,1.1);
+      funkeln(st,(t-660)/800,338.2,26.1,.42); funkeln($('uk-medaille'),(t-1720)/820,348.3,37.6,1.1);
     },function(){ wackeln(0); bildAn=false; });
     return true;
   }
